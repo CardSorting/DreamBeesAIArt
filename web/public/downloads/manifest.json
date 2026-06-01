@@ -1,13 +1,13 @@
 {
-  "version": "1.4.16",
-  "generatedAt": "2026-05-30T22:58:39.410Z",
+  "version": "1.4.17",
+  "generatedAt": "2026-06-01T22:55:08.233Z",
   "files": {
     "mac": {
       "stable": "/downloads/dreambees-lite-mac.dmg",
-      "versioned": "/downloads/dreambees-lite-1.4.16-mac.dmg",
-      "sourceFile": "DreamBees-Lite-1.4.16-arm64.dmg",
-      "sizeBytes": 149852741,
-      "sha256": "addc84b32a883c27d602afdba7f427b233a4225ffd533606b5c6275796fa29f5"
+      "versioned": "/downloads/dreambees-lite-1.4.17-mac.dmg",
+      "sourceFile": "DreamBees-Lite-1.4.17-arm64.dmg",
+      "sizeBytes": 152753648,
+      "sha256": "6b4d887038a1c2e446ec7277913ea3c91f6b7b1bdd02690abf0bf819c9a9d48f"
     }
   }
 }

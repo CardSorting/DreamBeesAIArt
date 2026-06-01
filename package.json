@@ -3,7 +3,7 @@
   "private": true,
   "description": "DreamBees Lite desktop app",
   "author": "DreamBeesAI",
-  "version": "1.4.16",
+  "version": "1.4.17",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
