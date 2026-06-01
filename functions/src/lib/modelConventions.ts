@@ -21,8 +21,7 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima',
-    FLUX_2_MAX: 'flux-2-max'
+    ANIMA: 'anima'
 } as const;
 
 export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
@@ -33,8 +32,7 @@ export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
 
 export const MODEL_ENDPOINTS = {
     [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
-    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run',
-    [MODEL_IDS.FLUX_2_MAX]: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID || '[account]'}/ai/run`
+    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run'
 } as const;
 
 export function isValidModelId(id: string): id is ModelID {
@@ -70,7 +68,7 @@ export const MODEL_GENERATION_PARAMS = {
 // ==============================================================================
 
 export const MODEL_CATEGORIES = {
-    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-max'],
+    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl'],
     FAST: ['z-image-turbo-a100'],
     STANDARD: [
         'nova-furry-xl',

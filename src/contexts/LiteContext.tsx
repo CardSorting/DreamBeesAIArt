@@ -106,18 +106,6 @@ const BUILTIN_MODELS: AIModel[] = [
         isActive: true
     },
     {
-        id: 'flux-2-max',
-        name: 'Flux 2 Max',
-        description: 'High-fidelity image generation powered by black-forest-labs/flux-2-max on Cloudflare Workers AI.',
-        image: '/models/z-image-turbo-a100.jpg',
-        type: 'Image',
-        provider: 'Cloudflare Workers AI',
-        providerModelId: 'black-forest-labs/flux-2-max',
-        endpoint: 'https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run',
-        order: 18.5,
-        isActive: true
-    },
-    {
         id: 'crystal-cuteness',
         name: 'Crystal Cuteness',
         description: 'Adorable and sparkling aesthetics for high-quality cute art.',
@@ -1143,7 +1131,7 @@ export function LiteProvider({ children }: { children: ReactNode }) {
     const calculateEstimatedCost = (modelId: string, tier: string) => {
         if (modelId === 'anima') return 0;
         if (tier === 'pro' || tier === 'architect') return 0;
-        if (['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-max'].includes(modelId)) return 1.0;
+        if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) return 1.0;
         return 0.5;
     };
 

@@ -389,49 +389,6 @@
     margin-top: 2px;
 }
 
-.style-endpoint {
-    display: flex;
-    gap: 8px;
-    color: var(--color-zinc-400);
-    font-size: 0.68rem;
-    line-height: 1.35;
-    font-weight: 800;
-    padding: 9px 10px;
-    border-radius: 12px;
-    background: rgba(14, 165, 233, 0.08);
-    border: 1px solid rgba(14, 165, 233, 0.18);
-}
-
-.style-endpoint svg {
-    color: #38bdf8;
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.style-endpoint div {
-    min-width: 0;
-}
-
-.style-endpoint span,
-.style-endpoint code {
-    display: block;
-}
-
-.style-endpoint span {
-    color: #bae6fd;
-    text-transform: uppercase;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-}
-
-.style-endpoint code {
-    margin-top: 3px;
-    color: var(--color-zinc-300);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.66rem;
-    overflow-wrap: anywhere;
-}
-
 .use-style-btn {
     width: 100%;
     margin-top: 2px;

@@ -3,7 +3,7 @@ import { Link, useNavigate, type NavigateFunction } from 'react-router-dom';
 import { useLite } from '../contexts/LiteContext';
 import './ModelFeed.css';
 import { getOptimizedImageUrl, getModelMetadata, type AIModel } from '../lite-utils';
-import { IconImage, IconLayers, IconMagic, IconSparkles, IconUser, IconZap } from '../icons';
+import { IconImage, IconMagic, IconSparkles, IconUser, IconZap } from '../icons';
 
 type CategoryId = 'all' | 'beginner' | 'realistic' | 'illustration' | 'creative';
 
@@ -233,7 +233,7 @@ function EmptyState({ title, body, actionLabel, onAction }: { title: string; bod
 
 const getBaseZapCost = (modelId: string): string => {
     if (modelId === 'anima') return 'Free';
-    if (['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-max'].includes(modelId)) return '1.0 Zap';
+    if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) return '1.0 Zap';
     return '0.5 Zap';
 };
 
@@ -302,15 +302,6 @@ function ModelCard({
                     <IconSparkles size={13} />
                     <span><strong>Best for:</strong> {profile.bestFor}</span>
                 </div>
-                {model.endpoint && (
-                    <div className="style-endpoint" title={`${model.providerModelId || model.id} via ${model.endpoint}`}>
-                        <IconLayers size={13} />
-                        <div>
-                            <span>{model.provider || 'External endpoint'}</span>
-                            <code>{model.endpoint}</code>
-                        </div>
-                    </div>
-                )}
                 <button
                     type="button"
                     className="use-style-btn"
