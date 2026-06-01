@@ -185,16 +185,34 @@ export const processImageTask = async (req) => {
                 finalScheduler = scheduler || 'FlowMatchEuler';
                 hires_fix = false;
             }
-            const body = modelId === 'z-image-turbo-a100'
-                ? {
-                    prompt: finalPrompt,
-                    negative_prompt,
-                    steps: finalSteps,
-                    aspect_ratio: safeAspectRatio,
-                    width: resolution.width,
-                    height: resolution.height
+            else if (modelId === 'lens') {
+                finalSteps = steps || 20;
+                finalCfg = cfg || 5.0;
+                hires_fix = false;
+            }
+            const body = (() => {
+                if (modelId === 'z-image-turbo-a100') {
+                    return {
+                        prompt: finalPrompt,
+                        negative_prompt,
+                        steps: finalSteps,
+                        aspect_ratio: safeAspectRatio,
+                        width: resolution.width,
+                        height: resolution.height
+                    };
                 }
-                : {
+                if (modelId === 'lens') {
+                    return {
+                        prompt: finalPrompt,
+                        model: 'lens',
+                        negative_prompt,
+                        steps: finalSteps,
+                        cfg: finalCfg,
+                        base_resolution: 1440,
+                        aspect_ratio: safeAspectRatio
+                    };
+                }
+                return {
                     prompt: finalPrompt,
                     model: modelId || "wai-illustrious",
                     negative_prompt,
@@ -205,6 +223,7 @@ export const processImageTask = async (req) => {
                     scheduler: finalScheduler,
                     hires_fix
                 };
+            })();
             const { getModelEndpoint } = await import("../lib/modelConventions.js");
             const endpoint = getModelEndpoint(modelId);
             const submitResponse = await fetchWithTimeout(`${endpoint}/generate`, {

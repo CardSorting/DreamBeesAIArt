@@ -21,7 +21,8 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima'
+    ANIMA: 'anima',
+    LENS: 'lens'
 } as const;
 
 export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
@@ -32,7 +33,8 @@ export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
 
 export const MODEL_ENDPOINTS = {
     [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
-    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run'
+    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run',
+    [MODEL_IDS.LENS]: 'https://mariecoderinc--lens-inference-lensinference-web.modal.run'
 } as const;
 
 export function isValidModelId(id: string): id is ModelID {
@@ -60,6 +62,13 @@ export const MODEL_GENERATION_PARAMS = {
         defaultScheduler: 'FlowMatchEuler',
         defaultCfg: 4.5,
         hiresFix: false
+    },
+    [MODEL_IDS.LENS]: {
+        defaultSteps: 20,
+        defaultCfg: 5.0,
+        baseResolution: 1440,
+        aspectRatio: '1:1',
+        hiresFix: false
     }
 } as const;
 
@@ -78,7 +87,8 @@ export const MODEL_CATEGORIES = {
         'rin-anime-popcute',
         'crystal-cuteness',
         'veretoon-v10',
-        'anima'
+        'anima',
+        'lens'
     ]
 } as const;
 

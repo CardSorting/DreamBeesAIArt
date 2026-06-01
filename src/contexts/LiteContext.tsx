@@ -131,6 +131,15 @@ const BUILTIN_MODELS: AIModel[] = [
         type: 'Generator',
         order: 22,
         isActive: true
+    },
+    {
+        id: 'lens',
+        name: 'Lens',
+        description: 'High-resolution image generation powered by microsoft/Lens.',
+        image: '/models/lens.jpg',
+        type: 'Image',
+        order: 23,
+        isActive: true
     }
 ];
 

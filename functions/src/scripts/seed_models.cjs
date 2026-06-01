@@ -131,6 +131,17 @@ const MODELS = [
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png']
+    },
+    {
+        id: 'lens',
+        name: 'Lens',
+        description: 'High-resolution image generation powered by microsoft/Lens.',
+        type: 'Image',
+        order: 23,
+        isActive: true,
+        image: '/models/lens.jpg',
+        thumbnail: '/models/lens.jpg',
+        previewImages: ['/models/lens.jpg']
     }
 ];
 
