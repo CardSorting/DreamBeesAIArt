@@ -28,12 +28,14 @@ const SECRET_ENV_KEYS = [
     "B2_APP_KEY",
     "B2_KEY_ID",
     "OPENROUTER_API_KEY",
-    "REPLICATE_API_TOKEN"
+    "REPLICATE_API_TOKEN",
+    "CLOUDFLARE_API_TOKEN"
 ] as const;
 
 const CONFIG_ENV_KEYS = [
     "B2_BUCKET",
     "B2_PUBLIC_URL",
+    "CLOUDFLARE_ACCOUNT_ID",
     "GCLOUD_PROJECT",
     "GCP_PROJECT"
 ] as const;

@@ -12,6 +12,8 @@ type ModelPollResult =
     | { kind: 'empty' }
     | { kind: 'image'; buffer: Buffer };
 
+const CLOUDFLARE_FLUX_2_MAX_MODEL = 'black-forest-labs/flux-2-max';
+
 function findImagePayload(value: unknown): string | null {
     if (!value) return null;
 
@@ -119,6 +121,71 @@ async function parseModelPollResponse(res: Response): Promise<ModelPollResult> {
     return { kind: 'empty' };
 }
 
+async function runCloudflareFlux2MaxGeneration(
+    prompt: string,
+    width: number,
+    height: number,
+    seed?: number
+): Promise<Buffer> {
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+
+    if (!accountId || !apiToken) {
+        throw new Error("Cloudflare Workers AI credentials are not configured");
+    }
+
+    const input: Record<string, unknown> = {
+        prompt,
+        width,
+        height,
+        output_format: 'jpeg'
+    };
+    const normalizedSeed = typeof seed === 'number' ? seed : Number(seed);
+    if (Number.isFinite(normalizedSeed) && normalizedSeed >= 0) {
+        input.seed = normalizedSeed;
+    }
+
+    const response = await fetchWithTimeout(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run`, {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${apiToken}`,
+            "Content-Type": "application/json",
+            "User-Agent": "DreamBees/1.1"
+        },
+        body: JSON.stringify({
+            model: CLOUDFLARE_FLUX_2_MAX_MODEL,
+            input
+        }),
+        timeout: 180000
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    if (response.ok && contentType.includes('image/')) {
+        return Buffer.from(await response.arrayBuffer());
+    }
+
+    if (contentType.includes('application/json')) {
+        const payload = await response.json() as Record<string, unknown>;
+        if (!response.ok || payload.success === false) {
+            const error = payload.error || payload.errors || payload.message || `status ${response.status}`;
+            throw new Error(`Cloudflare Flux generation failed: ${JSON.stringify(error).slice(0, 300)}`);
+        }
+
+        const imagePayload = findImagePayload(payload);
+        if (!imagePayload) {
+            throw new Error("Cloudflare Flux generation completed without an image payload");
+        }
+        return imagePayloadToBuffer(imagePayload);
+    }
+
+    if (!response.ok) {
+        const body = await response.text().catch(() => '');
+        throw new Error(`Cloudflare Flux request failed (${response.status})${body ? `: ${body.slice(0, 300)}` : ''}`);
+    }
+
+    throw new Error("Cloudflare Flux generation returned an unsupported response");
+}
+
 /**
  * Main worker for image generation tasks
  */
@@ -126,7 +193,7 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
     const {
         requestId, userId, modelId, negative_prompt,
         steps = 30, cfg = 7, aspectRatio = DEFAULT_ASPECT_RATIO,
-        scheduler, promptHash, promptMetadata
+        scheduler, seed, promptHash, promptMetadata
     } = req.data;
 
     let prompt: string = req.data.prompt;
@@ -191,6 +258,12 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
         }
 
             imageBuffer = await (async () => {
+                if (modelId === 'flux-2-max') {
+                    logger.info(`[${requestId}] Running Cloudflare Flux generation for model: ${modelId}`);
+                    await docRef.update({ stage: "generating", progress: 35 }).catch(() => { });
+                    return runCloudflareFlux2MaxGeneration(prompt, resolution.width, resolution.height, seed);
+                }
+
                 logger.info(`[${requestId}] Running SDXL generation for model: ${modelId}`);
 
                 let finalSteps = steps || 30;

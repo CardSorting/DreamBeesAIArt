@@ -17,14 +17,16 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima'
+    ANIMA: 'anima',
+    FLUX_2_MAX: 'flux-2-max'
 };
 // ==============================================================================
 // 2. Backend Endpoint Mapping (Infrastructure Layer)
 // ==============================================================================
 export const MODEL_ENDPOINTS = {
     [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
-    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run'
+    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run',
+    [MODEL_IDS.FLUX_2_MAX]: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID || '[account]'}/ai/run`
 };
 export function isValidModelId(id) {
     return Object.values(MODEL_IDS).includes(id);
@@ -55,7 +57,7 @@ export const MODEL_GENERATION_PARAMS = {
 // 4. Model Categories & Costs (Domain Layer)
 // ==============================================================================
 export const MODEL_CATEGORIES = {
-    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl'],
+    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-max'],
     FAST: ['z-image-turbo-a100'],
     STANDARD: [
         'nova-furry-xl',

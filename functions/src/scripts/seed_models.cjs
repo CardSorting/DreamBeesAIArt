@@ -100,6 +100,20 @@ const MODELS = [
         previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png']
     },
     {
+        id: 'flux-2-max',
+        name: 'Flux 2 Max',
+        description: 'High-fidelity image generation powered by black-forest-labs/flux-2-max on Cloudflare Workers AI.',
+        type: 'Image',
+        provider: 'Cloudflare Workers AI',
+        providerModelId: 'black-forest-labs/flux-2-max',
+        endpoint: 'https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run',
+        order: 18.5,
+        isActive: true,
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
+        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
+        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png']
+    },
+    {
         id: 'crystal-cuteness',
         name: 'Crystal Cuteness',
         description: 'Adorable and sparkling aesthetics for high-quality cute art.',

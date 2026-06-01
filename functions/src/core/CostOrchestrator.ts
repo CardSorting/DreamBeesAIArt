@@ -77,7 +77,7 @@ export class CostOrchestrator {
    * Check if model is classified as premium
    */
   private static isPremiumModel(modelId: string): boolean {
-    const premiumModels = ['wai-illustrious', 'nova-3d-cg-xl'];
+    const premiumModels = ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-max'];
     return premiumModels.includes(modelId);
   }
 }

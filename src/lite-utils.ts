@@ -9,6 +9,9 @@ export interface AIModel {
     description: string;
     image: string;
     type?: string;
+    provider?: string;
+    providerModelId?: string;
+    endpoint?: string;
     isActive?: boolean;
     order?: number;
 }
@@ -122,7 +125,7 @@ export const getModelMetadata = (model: AIModel) => {
     const isAnime = n.includes('anime');
 
     return {
-        isFlagship: n.includes('illustrious') || n.includes('turbo'),
+        isFlagship: n.includes('illustrious') || n.includes('turbo') || n.includes('flux'),
         tag: isReal ? "Precision" : (isAnime ? "Aesthetic" : "Creative"),
         insight: isReal ? "Portrait & Product Detail" : (isAnime ? "Anime & Character Art" : "Digital Art Mastery"),
         shortDesc: model.description.length > 80 ? model.description.substring(0, 77) + "..." : model.description
