@@ -45,23 +45,17 @@ export const handleStripeWebhook = async (req, res) => {
                     // One-time Payment
                     const amount = session.amount_total;
                     let zapsToAdd = 0;
-                    if (amount === 500) {
+                    if (amount === 499 || amount === 500) {
                         zapsToAdd = 50;
                     }
-                    else if (amount === 2000) {
-                        zapsToAdd = 250;
+                    else if (amount === 999) {
+                        zapsToAdd = 120;
                     }
-                    else if (amount === 499) {
-                        zapsToAdd = 20;
-                    }
-                    else if (amount === 1999) {
-                        zapsToAdd = 80;
+                    else if (amount === 1999 || amount === 2000) {
+                        zapsToAdd = 300;
                     }
                     else if (amount === 4999) {
-                        zapsToAdd = 200;
-                    }
-                    else if (amount === 999) {
-                        zapsToAdd = 100;
+                        zapsToAdd = 900;
                     }
                     if (zapsToAdd > 0) {
                         await Wallet.credit(userId, zapsToAdd, requestId, { type: 'purchase', currency: 'zaps', amount: amount }, 'zaps', t);

@@ -25,7 +25,31 @@ export default function DashboardPage() {
   const [userImages, setUserImages] = React.useState<any[]>([]);
   const [imagesLoading, setImagesLoading] = React.useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
+  const [claimLoading, setClaimLoading] = React.useState(false);
   const router = useRouter();
+
+  const getTodayDateId = () => {
+    const now = new Date();
+    return `${now.getUTCFullYear()}${(now.getUTCMonth() + 1).toString().padStart(2, '0')}${now.getUTCDate().toString().padStart(2, '0')}`;
+  };
+
+  const handleClaimDailyZaps = async () => {
+    setClaimLoading(true);
+    try {
+      const claim = httpsCallable(functions, 'api');
+      const res: any = await claim({ action: 'claimDailyZaps' });
+      if (res.data?.success) {
+        toast.success(res.data.message || 'Successfully claimed 10 Zaps!');
+      } else {
+        throw new Error(res.data?.message || 'Failed to claim daily Zaps');
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Failed to claim daily Zaps');
+    } finally {
+      setClaimLoading(false);
+    }
+  };
 
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -271,6 +295,43 @@ export default function DashboardPage() {
                     </div>
                   </section>
                 </div>
+
+                {/* Daily Reward claim section for free/Dreamer tier */}
+                {tier === 'free' && (
+                  <section className="p-8 rounded-[40px] border border-amber-500/20 bg-amber-500/5 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-6 hover:border-amber-500/30 transition-all duration-200">
+                    <div className="flex items-center gap-4 text-left">
+                      <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-black shrink-0">
+                        <Zap size={24} fill="black" />
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-black flex items-center gap-2">
+                          <span>Daily Reward Available</span>
+                          <span className="text-[10px] font-black uppercase tracking-widest bg-amber-500 text-black px-2 py-0.5 rounded-full">
+                            +10 Zaps
+                          </span>
+                        </h4>
+                        <p className="text-zinc-400 text-xs mt-1 leading-relaxed max-w-lg">
+                          Claim your 10 free daily Zaps to keep creating standard or fast models. Zaps carry over and never expire.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleClaimDailyZaps}
+                      disabled={claimLoading || userData?.lastDailyClaimId === getTodayDateId()}
+                      className="w-full md:w-auto py-3 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center gap-2"
+                    >
+                      {claimLoading ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : userData?.lastDailyClaimId === getTodayDateId() ? (
+                        'Already Claimed'
+                      ) : (
+                        'Claim Daily Zaps'
+                      )}
+                    </button>
+                  </section>
+                )}
 
                 {/* Live Gallery Feed */}
                 <section className="p-8 rounded-[40px] border border-white/10 bg-white/5 backdrop-blur-xl">

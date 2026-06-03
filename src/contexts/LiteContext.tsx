@@ -1140,9 +1140,30 @@ export function LiteProvider({ children }: { children: ReactNode }) {
 
     const calculateEstimatedCost = (modelId: string, tier: string) => {
         if (modelId === 'anima') return 0;
-        if (tier === 'pro' || tier === 'architect') return 0;
-        if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) return 1.0;
-        return 0.5;
+        const isPremiumUser = tier === 'pro' || tier === 'architect';
+        
+        // 1. ULTRA: ideogram-4-nf4 (always costs 2.0 zaps for all tiers)
+        if (modelId === 'ideogram-4-nf4') {
+            return 2.0;
+        }
+        
+        // 2. PREMIUM: wai-illustrious, nova-3d-cg-xl (always costs 1.0 zaps for all tiers)
+        if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) {
+            return 1.0;
+        }
+        
+        // For FAST and STANDARD tiers: free/unlimited (0) for subscribers (isPremiumUser), standard cost for free users
+        if (isPremiumUser) {
+            return 0;
+        }
+        
+        // 3. FAST: z-image-turbo-a100 (costs 0.5 zaps)
+        if (modelId === 'z-image-turbo-a100') {
+            return 0.5;
+        }
+        
+        // 4. STANDARD: others (costs 0.25 zaps)
+        return 0.25;
     };
 
     const generate = useCallback(async (prompt: string, params: any = {}): Promise<boolean> => {

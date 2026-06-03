@@ -220,7 +220,6 @@ export async function checkUserRequestGuards(uid, action, cost = 1, capacity = 1
     const quotaKey = `quota:${uid}:${action}`.replace(/[:.]/g, '_');
     const quotaRef = db.collection('rate_limits').doc(`ratelimit_${quotaKey}`);
     const ipWindowMillis = 60 * 1000;
-    const dailyLimit = 100;
     const quotaWindowMillis = 86400 * 1000;
     const userData = await db.runTransaction(async (t) => {
         const [userDoc, scoreDoc, ipDoc, ipRateDoc, bucketDoc, quotaDoc] = await Promise.all([
@@ -234,6 +233,27 @@ export async function checkUserRequestGuards(uid, action, cost = 1, capacity = 1
         const resolvedUserData = userDoc.exists ? userDoc.data() || {} : createUserData || null;
         if (!resolvedUserData) {
             throw new HttpsError('not-found', 'User not found.');
+        }
+        const tier = resolvedUserData.tier || 'free';
+        let dailyLimit = 500;
+        if (action === 'createGenerationRequest') {
+            if (tier === 'pro') {
+                dailyLimit = 1000;
+            }
+            else if (tier === 'architect') {
+                dailyLimit = 5000;
+            }
+            else {
+                dailyLimit = 10; // Free user daily limit: 10 generations
+            }
+        }
+        else {
+            if (tier === 'pro') {
+                dailyLimit = 5000;
+            }
+            else if (tier === 'architect') {
+                dailyLimit = 10000;
+            }
         }
         if (!userDoc.exists && createUserData) {
             t.set(userRef, createUserData);

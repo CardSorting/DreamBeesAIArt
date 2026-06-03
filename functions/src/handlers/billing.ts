@@ -81,7 +81,7 @@ export const handleClaimDailyZaps = async (request: RequestWithAuth<any>) => {
             createdAt: FieldValue.serverTimestamp()
         });
         batch.update(userRef, {
-            zaps: FieldValue.increment(100),
+            zaps: FieldValue.increment(10),
             lastFreeClaimAt: now,
             lastDailyClaimId: dateId
         });
@@ -92,8 +92,8 @@ export const handleClaimDailyZaps = async (request: RequestWithAuth<any>) => {
 
         return {
             success: true,
-            zapsAdded: 100,
-            message: "Successfully claimed 100 Zaps!"
+            zapsAdded: 10,
+            message: "Successfully claimed 10 Zaps!"
         };
 
     } catch (error: any) {

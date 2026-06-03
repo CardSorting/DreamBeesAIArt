@@ -43,6 +43,7 @@ export async function createCheckoutSession(
         ],
         metadata: {
             userId: userId,
+            priceId: priceId
         },
         success_url: successUrl,
         cancel_url: cancelUrl,

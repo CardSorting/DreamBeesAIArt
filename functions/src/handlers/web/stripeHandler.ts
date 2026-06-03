@@ -33,10 +33,14 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                 const requestId = `stripe_evt_${event.id}`;
 
                 if (mode === 'subscription') {
-                    // Subscription Activation - 500 Zaps Bonus
+                    // Subscription Activation - credit Zaps bonus based on plan
+                    const priceId = session.metadata?.priceId;
+                    const tier = priceId === 'price_architect_pro' ? 'architect' : 'pro';
+                    const zapsToCredit = tier === 'architect' ? 2500 : 500;
+
                     const creditResult = await Wallet.credit(
                         userId,
-                        500,
+                        zapsToCredit,
                         requestId,
                         { type: 'subscription_activation', stripeSessionId: session.id },
                         'zaps',
@@ -44,11 +48,12 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                     );
 
                     if (!creditResult.idempotent) {
-                        logger.info(`[Subscription] Activated for user ${userId}. Credited 500 Zaps.`);
+                        logger.info(`[Subscription] Activated ${tier} for user ${userId}. Credited ${zapsToCredit} Zaps.`);
                         t.update(db.collection('users').doc(userId), {
                             subscriptionStatus: 'active',
                             subscriptionId: session.subscription,
-                            stripeCustomerId: customerId
+                            stripeCustomerId: customerId,
+                            tier: tier
                         });
                     } else {
                         logger.info(`[Subscription] Already processed event ${event.id}`);
@@ -59,12 +64,10 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                     const amount = session.amount_total;
                     let zapsToAdd = 0;
 
-                    if (amount === 500) { zapsToAdd = 50; }
-                    else if (amount === 2000) { zapsToAdd = 250; }
-                    else if (amount === 499) { zapsToAdd = 20; }
-                    else if (amount === 1999) { zapsToAdd = 80; }
-                    else if (amount === 4999) { zapsToAdd = 200; }
-                    else if (amount === 999) { zapsToAdd = 100; }
+                    if (amount === 499 || amount === 500) { zapsToAdd = 50; }
+                    else if (amount === 999) { zapsToAdd = 120; }
+                    else if (amount === 1999 || amount === 2000) { zapsToAdd = 300; }
+                    else if (amount === 4999) { zapsToAdd = 900; }
 
                     if (zapsToAdd > 0) {
                         await Wallet.credit(
@@ -92,11 +95,14 @@ export const handleStripeWebhook = async (req: any, res: any) => {
 
                     if (!userSnapshot.empty) {
                         const userDoc = userSnapshot.docs[0];
+                        const userData = userDoc.data() as any;
                         const userId = userDoc.id;
+                        const tier = userData.tier || 'free';
+                        const zapsToCredit = tier === 'architect' ? 2500 : 500;
 
                         const creditResult = await Wallet.credit(
                             userId,
-                            500,
+                            zapsToCredit,
                             requestId,
                             { type: 'subscription_cycle', invoiceId: invoice.id },
                             'zaps',
@@ -105,7 +111,7 @@ export const handleStripeWebhook = async (req: any, res: any) => {
 
                         if (!creditResult.idempotent) {
                             t.update(userDoc.ref, { subscriptionStatus: 'active' });
-                            logger.info(`[Invoice] Renewed subscription for ${userId}`);
+                            logger.info(`[Invoice] Renewed subscription (${tier}) for ${userId}`);
                         }
                     }
                 });
@@ -117,7 +123,10 @@ export const handleStripeWebhook = async (req: any, res: any) => {
             const userSnapshot = await db.collection('users').where('stripeCustomerId', '==', customerId).limit(1).get();
             if (!userSnapshot.empty) {
                 const userId = userSnapshot.docs[0].id;
-                await db.collection('users').doc(userId).update({ subscriptionStatus: 'inactive' });
+                await db.collection('users').doc(userId).update({ 
+                    subscriptionStatus: 'inactive',
+                    tier: 'free'
+                });
             }
         }
         res.json({ received: true });

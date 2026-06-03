@@ -65,8 +65,63 @@ function displayName(user: { displayName?: string | null; email?: string | null 
   return null;
 }
 
+type ZapPack = {
+  id: string;
+  name: string;
+  zaps: number;
+  price: string;
+  priceId: string;
+  description: string;
+  popular: boolean;
+  color: string;
+};
+
+const zapPacks: ZapPack[] = [
+  {
+    id: 'starter',
+    name: 'Starter Pack',
+    zaps: 50,
+    price: '4.99',
+    priceId: 'price_zaps_50',
+    description: 'Ideal for trying out specific styles.',
+    popular: false,
+    color: 'rgba(255, 255, 255, 0.05)',
+  },
+  {
+    id: 'booster',
+    name: 'Pro Booster',
+    zaps: 120,
+    price: '9.99',
+    priceId: 'price_zaps_120',
+    description: 'Great for active visual design work.',
+    popular: true,
+    color: 'rgba(139, 92, 246, 0.15)',
+  },
+  {
+    id: 'vault',
+    name: 'Studio Vault',
+    zaps: 300,
+    price: '19.99',
+    priceId: 'price_zaps_300',
+    description: 'Excellent value booster for your library.',
+    popular: false,
+    color: 'rgba(245, 158, 11, 0.12)',
+  },
+  {
+    id: 'infinite',
+    name: 'Infinite Source',
+    zaps: 900,
+    price: '49.99',
+    priceId: 'price_zaps_900',
+    description: 'Ultimate power for production workflows.',
+    popular: false,
+    color: 'rgba(16, 185, 129, 0.12)',
+  },
+];
+
 export default function PricingPage() {
   const [loadingPlan, setLoadingPlan] = React.useState<string | null>(null);
+  const [loadingPack, setLoadingPack] = React.useState<string | null>(null);
   const { user, userData, loading } = useAuth();
   const router = useRouter();
 
@@ -115,6 +170,36 @@ export default function PricingPage() {
       toast.error(err.message || 'Payment portal unavailable');
     } finally {
       setLoadingPlan(null);
+    }
+  };
+
+  const handleBuyPack = async (pack: ZapPack) => {
+    if (!user) {
+      router.push('/auth');
+      return;
+    }
+
+    setLoadingPack(pack.id);
+    try {
+      const createStripeCheckout = httpsCallable(functions, 'api');
+      const res: any = await createStripeCheckout({
+        action: 'createStripeCheckout',
+        priceId: pack.priceId,
+        successUrl: window.location.origin + '/dashboard?success=true',
+        cancelUrl: window.location.origin + '/pricing?canceled=true',
+        mode: 'payment',
+      });
+
+      if (res.data?.url) {
+        window.location.href = res.data.url;
+      } else {
+        throw new Error('Failed to create checkout session');
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Payment portal unavailable');
+    } finally {
+      setLoadingPack(null);
     }
   };
 
@@ -183,7 +268,7 @@ export default function PricingPage() {
           {plans.map((plan, index) => {
             const isCurrent = plan.tierKey === currentTier;
             const cta = planCta(plan);
-            const disabled = loadingPlan !== null || isCurrent || (currentTier === 'architect' && plan.tierKey !== 'architect');
+            const disabled = loadingPlan !== null || loadingPack !== null || isCurrent || (currentTier === 'architect' && plan.tierKey !== 'architect');
 
             return (
               <motion.article
@@ -256,7 +341,92 @@ export default function PricingPage() {
           })}
         </div>
 
-        <p className="mt-8 flex items-center justify-center gap-2 text-zinc-500 text-xs font-medium">
+        {/* Credit Top-Up Section */}
+        <div className="mt-20 text-center mb-10">
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-2xl md:text-3xl font-black tracking-tight mb-3"
+          >
+            Need More Zaps? Top up your Creative Power
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.05 }}
+            className="text-zinc-400 text-sm md:text-base max-w-md mx-auto leading-relaxed"
+          >
+            Running low on generation credits? Grab a one-time booster pack. Zaps never expire and carry over.
+          </motion.p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {zapPacks.map((pack, index) => {
+            const disabled = loadingPlan !== null || loadingPack !== null;
+            return (
+              <motion.article
+                key={pack.id}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 + index * 0.05 }}
+                className={`relative p-5 rounded-3xl border flex flex-col justify-between ${
+                  pack.popular
+                    ? 'border-purple-500/40 ring-1 ring-purple-500/30'
+                    : 'border-white/10'
+                } bg-white/[0.03] backdrop-blur-xl hover:border-white/20 transition-all hover:scale-[1.02] duration-200`}
+                style={{ background: `linear-gradient(160deg, ${pack.color}, transparent 80%)` }}
+              >
+                {pack.popular && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-purple-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full">
+                    Best Value
+                  </span>
+                )}
+
+                <div>
+                  <div className="flex items-center justify-between mb-2 gap-2">
+                    <h3 className="text-base font-black leading-tight">{pack.name}</h3>
+                    <div className="flex items-center gap-1 text-amber-400 font-bold text-[10px] bg-amber-400/10 px-2.5 py-0.5 rounded-full shrink-0">
+                      <Sparkles size={10} fill="currentColor" /> {pack.zaps} Zaps
+                    </div>
+                  </div>
+                  <p className="text-zinc-500 text-[11px] leading-relaxed mb-4">{pack.description}</p>
+                </div>
+
+                <div className="mt-auto">
+                  <div className="mb-4">
+                    <span className="text-2xl font-black">${pack.price}</span>
+                    <span className="text-zinc-500 text-[10px] font-bold ml-1">one-time</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleBuyPack(pack)}
+                    disabled={disabled}
+                    className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer ${
+                      pack.popular
+                        ? 'bg-purple-500 hover:bg-purple-400 text-white'
+                        : 'bg-white/10 hover:bg-white/15 text-white'
+                    }`}
+                  >
+                    {loadingPack === pack.id ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      <>
+                        Buy {pack.zaps} Zaps
+                        <ArrowRight size={12} />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </motion.article>
+            );
+          })}
+        </div>
+
+        <p className="mt-12 flex items-center justify-center gap-2 text-zinc-500 text-xs font-medium">
           <Shield size={14} className="text-amber-500/80 shrink-0" />
           Payments encrypted and processed by Stripe.
         </p>

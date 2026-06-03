@@ -5,7 +5,7 @@
  * HARDENED: Zero-latency via flattened User document usage tracking.
  * ALIGNED: Uses ZAP_COSTS from lib/costs.ts exclusively.
  */
-import { ZAP_COSTS } from '../lib/costs.js';
+import { MODEL_CATEGORIES, MODEL_COSTS } from '../lib/modelConventions.js';
 export class CostOrchestrator {
     /**
      * Calculate final generation cost based on model and user status
@@ -14,10 +14,22 @@ export class CostOrchestrator {
         if (modelId === 'anima') {
             return 0;
         }
-        if (this.isPremiumModel(modelId)) {
-            return ZAP_COSTS.IMAGE_GENERATION_PREMIUM;
+        // 1. ULTRA tier (ideogram-4-nf4) is running on H100 and always costs 2.0 zaps for all users
+        if (MODEL_CATEGORIES.ULTRA.includes(modelId)) {
+            return MODEL_COSTS.ULTRA;
         }
-        return isPremiumUser ? 0 : ZAP_COSTS.IMAGE_GENERATION;
+        // 2. PREMIUM tier (wai-illustrious, nova-3d-cg-xl) costs 1.0 zaps for all users
+        if (MODEL_CATEGORIES.PREMIUM.includes(modelId)) {
+            return MODEL_COSTS.PREMIUM;
+        }
+        // For FAST and STANDARD tiers: free/unlimited for subscribers (isPremiumUser), costs credits for standard/free users
+        if (isPremiumUser) {
+            return 0;
+        }
+        if (MODEL_CATEGORIES.FAST.includes(modelId)) {
+            return MODEL_COSTS.FAST;
+        }
+        return MODEL_COSTS.STANDARD;
     }
     /**
      * Validate if user has sufficient cost budget for generation
@@ -47,13 +59,6 @@ export class CostOrchestrator {
             };
         }
         return { allowed: true, estimatedCost: finalCost };
-    }
-    /**
-     * Check if model is classified as premium
-     */
-    static isPremiumModel(modelId) {
-        const premiumModels = ['wai-illustrious', 'nova-3d-cg-xl'];
-        return premiumModels.includes(modelId);
     }
 }
 //# sourceMappingURL=CostOrchestrator.js.map
