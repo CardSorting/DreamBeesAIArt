@@ -47,6 +47,38 @@ export default function AppContent() {
     const timer = globalThis.setTimeout(prefetchRoutes, 1800);
     return () => globalThis.clearTimeout(timer);
   }, [currentUser]);
+  
+  useEffect(() => {
+    const isElectron = typeof window !== 'undefined' && Boolean(window.electronAPI);
+    if (!isElectron) return;
+
+    const checkUpdatesSilently = async () => {
+      try {
+        let currentVersion = '1.4.11';
+        if (window.electronAPI?.lite?.health) {
+          const health = await window.electronAPI.lite.health();
+          currentVersion = health.appVersion || currentVersion;
+        }
+
+        const response = await fetch('https://dreambees-alchemist.firebaseapp.com/downloads/manifest.json?cb=' + Date.now());
+        if (!response.ok) return;
+
+        const manifest = await response.json();
+        if (manifest.version && manifest.version !== currentVersion) {
+          const { default: toast } = await import('./utils/lazyToast');
+          toast.success(
+            `Update available: v${manifest.version}! Please download the latest installer from our web portal.`,
+            { duration: 10000, id: 'electron-update-notifier' }
+          );
+        }
+      } catch (err) {
+        console.warn('[Update Check] Silent check failed:', err);
+      }
+    };
+
+    const timer = setTimeout(checkUpdatesSilently, 5000);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className={`app-container ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
