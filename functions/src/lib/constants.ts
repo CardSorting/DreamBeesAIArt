@@ -10,7 +10,7 @@ export const VALID_MODELS: string[] = [
     'wai-illustrious',
     'rin-anime-blend', 'rin-anime-popcute',
     'crystal-cuteness', 'veretoon-v10',
-    'nova-3d-cg-xl', 'z-image-turbo-a100', 'anima', 'lens'
+    'nova-3d-cg-xl', 'z-image-turbo-a100', 'anima', 'ideogram-4-nf4'
 ];
 
 /**
@@ -35,7 +35,7 @@ export const MODEL_IDS = {
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
     ANIMA: 'anima',
-    LENS: 'lens'
+    IDEOGRAM_4_NF4: 'ideogram-4-nf4'
 }
 
 export const MODELS_DB = VALID_MODELS;

@@ -133,15 +133,15 @@ const MODELS = [
         previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png']
     },
     {
-        id: 'lens',
-        name: 'Lens',
-        description: 'High-resolution image generation powered by microsoft/Lens.',
+        id: 'ideogram-4-nf4',
+        name: 'Ideogram 4 NF4',
+        description: 'State-of-the-art fast image generation model with high quality text rendering.',
         type: 'Image',
         order: 23,
         isActive: true,
-        image: '/models/lens.jpg',
-        thumbnail: '/models/lens.jpg',
-        previewImages: ['/models/lens.jpg']
+        image: '/models/ideogram-4-nf4.jpg',
+        thumbnail: '/models/ideogram-4-nf4.jpg',
+        previewImages: ['/models/ideogram-4-nf4.jpg']
     }
 ];
 

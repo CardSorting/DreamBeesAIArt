@@ -133,10 +133,10 @@ const BUILTIN_MODELS: AIModel[] = [
         isActive: true
     },
     {
-        id: 'lens',
-        name: 'Lens',
-        description: 'High-resolution image generation powered by microsoft/Lens.',
-        image: '/models/lens.jpg',
+        id: 'ideogram-4-nf4',
+        name: 'Ideogram 4 NF4',
+        description: 'State-of-the-art fast image generation model with high quality text rendering.',
+        image: '/models/ideogram-4-nf4.jpg',
         type: 'Image',
         order: 23,
         isActive: true

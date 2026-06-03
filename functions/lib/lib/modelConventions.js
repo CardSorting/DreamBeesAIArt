@@ -18,7 +18,7 @@ export const MODEL_IDS = {
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
     ANIMA: 'anima',
-    LENS: 'lens'
+    IDEOGRAM_4_NF4: 'ideogram-4-nf4'
 };
 // ==============================================================================
 // 2. Backend Endpoint Mapping (Infrastructure Layer)
@@ -26,7 +26,7 @@ export const MODEL_IDS = {
 export const MODEL_ENDPOINTS = {
     [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
     [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run',
-    [MODEL_IDS.LENS]: 'https://mariecoderinc--lens-inference-lensinference-web.modal.run'
+    [MODEL_IDS.IDEOGRAM_4_NF4]: 'https://mariecoderinc--ideogram-4-nf4-inference-ideogram-web.modal.run'
 };
 export function isValidModelId(id) {
     return Object.values(MODEL_IDS).includes(id);
@@ -52,11 +52,10 @@ export const MODEL_GENERATION_PARAMS = {
         defaultCfg: 4.5,
         hiresFix: false
     },
-    [MODEL_IDS.LENS]: {
-        defaultSteps: 20,
-        defaultCfg: 5.0,
-        baseResolution: 1440,
-        aspectRatio: '1:1',
+    [MODEL_IDS.IDEOGRAM_4_NF4]: {
+        defaultWidth: 1024,
+        defaultHeight: 1024,
+        samplerPreset: 'V4_DEFAULT_20',
         hiresFix: false
     }
 };
@@ -75,7 +74,7 @@ export const MODEL_CATEGORIES = {
         'crystal-cuteness',
         'veretoon-v10',
         'anima',
-        'lens'
+        'ideogram-4-nf4'
     ]
 };
 export const MODEL_COSTS = {

@@ -185,9 +185,7 @@ export const processImageTask = async (req) => {
                 finalScheduler = scheduler || 'FlowMatchEuler';
                 hires_fix = false;
             }
-            else if (modelId === 'lens') {
-                finalSteps = steps || 20;
-                finalCfg = cfg || 5.0;
+            else if (modelId === 'ideogram-4-nf4') {
                 hires_fix = false;
             }
             const body = (() => {
@@ -201,16 +199,22 @@ export const processImageTask = async (req) => {
                         height: resolution.height
                     };
                 }
-                if (modelId === 'lens') {
-                    return {
+                if (modelId === 'ideogram-4-nf4') {
+                    const payload = {
                         prompt: finalPrompt,
-                        model: 'lens',
+                        model: 'ideogram-4-nf4',
                         negative_prompt,
-                        steps: finalSteps,
-                        cfg: finalCfg,
-                        base_resolution: 1440,
-                        aspect_ratio: safeAspectRatio
+                        width: resolution.width,
+                        height: resolution.height
                     };
+                    if (steps)
+                        payload.steps = steps;
+                    if (cfg)
+                        payload.cfg = cfg;
+                    if (!steps && !cfg) {
+                        payload.sampler_preset = 'V4_DEFAULT_20';
+                    }
+                    return payload;
                 }
                 return {
                     prompt: finalPrompt,

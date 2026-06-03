@@ -158,6 +158,9 @@ showcase_results/
 *.tar
 *.iso
 *.dmg
+*.AppImage
+*.exe
+web/public/downloads/
 
 # --- Project Specific ---
 functions/lib/
