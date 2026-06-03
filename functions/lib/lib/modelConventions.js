@@ -63,6 +63,7 @@ export const MODEL_GENERATION_PARAMS = {
 // 4. Model Categories & Costs (Domain Layer)
 // ==============================================================================
 export const MODEL_CATEGORIES = {
+    ULTRA: ['ideogram-4-nf4'],
     PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl'],
     FAST: ['z-image-turbo-a100'],
     STANDARD: [
@@ -73,11 +74,11 @@ export const MODEL_CATEGORIES = {
         'rin-anime-popcute',
         'crystal-cuteness',
         'veretoon-v10',
-        'anima',
-        'ideogram-4-nf4'
+        'anima'
     ]
 };
 export const MODEL_COSTS = {
+    ULTRA: 2.0,
     PREMIUM: 1.0,
     FAST: 0.5,
     STANDARD: 0.25
@@ -85,6 +86,8 @@ export const MODEL_COSTS = {
 export function getModelCost(modelId) {
     if (modelId === 'anima')
         return 0;
+    if (MODEL_CATEGORIES.ULTRA.some(id => id === modelId))
+        return MODEL_COSTS.ULTRA;
     if (MODEL_CATEGORIES.PREMIUM.some(id => id === modelId))
         return MODEL_COSTS.PREMIUM;
     if (MODEL_CATEGORIES.FAST.some(id => id === modelId))
