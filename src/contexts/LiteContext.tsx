@@ -810,7 +810,8 @@ export function LiteProvider({ children }: { children: ReactNode }) {
         };
 
         const cachedAt = Number(localStorage.getItem('lite_cached_models_fetched_at') || '0');
-        if (cachedAt && Date.now() - cachedAt < MODEL_CACHE_TTL_MS && availableModels.length > 0) {
+        const hasStaleModel = availableModels.some(m => m.id === 'lens') || !availableModels.some(m => m.id === 'ideogram-4-nf4');
+        if (cachedAt && Date.now() - cachedAt < MODEL_CACHE_TTL_MS && availableModels.length > 0 && !hasStaleModel) {
             pickDefaultModel(availableModels);
             return () => {
                 cancelled = true;

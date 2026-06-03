@@ -74,6 +74,7 @@ export default function DownloadsPage() {
   const [installerName, setInstallerName] = useState('dreambees-lite-mac.dmg');
   const [downloadUrl, setDownloadUrl] = useState('/downloads/dreambees-lite-mac.dmg');
   const [appVersion, setAppVersion] = useState('1.4.11');
+  const [manifestData, setManifestData] = useState<DownloadManifest | null>(null);
 
   // Step 1: Compatibility Terminal
   const [compatLogs, setCompatLogs] = useState<string[]>([]);
@@ -161,6 +162,7 @@ export default function DownloadsPage() {
       fetch('/downloads/manifest.json', { cache: 'no-cache' })
         .then(res => res.json())
         .then((data: DownloadManifest) => {
+          setManifestData(data);
           if (data.version) setAppVersion(data.version);
           const fallback = fallbackDownloadForOS(os);
           const platformFile = os === 'mac' || os === 'windows' || os === 'linux'
@@ -180,6 +182,24 @@ export default function DownloadsPage() {
         });
     }
   }, []);
+
+  const changeOS = (os: DownloadOS) => {
+    playSound('click');
+    setDetectedOS(os);
+    const fallback = fallbackDownloadForOS(os);
+    const platformFile = manifestData && (os === 'mac' || os === 'windows' || os === 'linux')
+      ? manifestData.files?.[os]
+      : undefined;
+    const manifestHref = platformFile?.versioned || platformFile?.stable;
+    if (manifestHref) {
+      const resolvedHref = resolveDownloadUrl(manifestHref);
+      setDownloadUrl(resolvedHref);
+      setInstallerName(fileNameFromUrl(manifestHref, fallback.name));
+    } else {
+      setDownloadUrl(resolveDownloadUrl(fallback.href));
+      setInstallerName(fallback.name);
+    }
+  };
 
   useEffect(() => {
     downloadUrlRef.current = downloadUrl;
@@ -1600,6 +1620,62 @@ export default function DownloadsPage() {
             <span className="developer-badge">Editors' Choice</span>
             <h1>DreamBees Lite</h1>
             <p className="featured-subtitle">Use DreamBees in the browser now, or install the focused desktop studio when you want a native workspace.</p>
+            
+            <div className="platform-switchers" style={{ display: 'flex', gap: '8px', marginBottom: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600, marginRight: '4px' }}>Available for:</span>
+              <button 
+                onClick={() => changeOS('mac')} 
+                style={{
+                  background: detectedOS === 'mac' ? '#8b5cf6' : 'rgba(255,255,255,0.05)',
+                  color: '#fff',
+                  border: detectedOS === 'mac' ? '1px solid #a78bfa' : '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '16px',
+                  padding: '6px 14px',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: detectedOS === 'mac' ? '0 0 12px rgba(139, 92, 246, 0.4)' : 'none'
+                }}
+              >
+                macOS (DMG)
+              </button>
+              <button 
+                onClick={() => changeOS('windows')} 
+                style={{
+                  background: detectedOS === 'windows' ? '#8b5cf6' : 'rgba(255,255,255,0.05)',
+                  color: '#fff',
+                  border: detectedOS === 'windows' ? '1px solid #a78bfa' : '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '16px',
+                  padding: '6px 14px',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: detectedOS === 'windows' ? '0 0 12px rgba(139, 92, 246, 0.4)' : 'none'
+                }}
+              >
+                Windows (EXE)
+              </button>
+              <button 
+                onClick={() => changeOS('linux')} 
+                style={{
+                  background: detectedOS === 'linux' ? '#8b5cf6' : 'rgba(255,255,255,0.05)',
+                  color: '#fff',
+                  border: detectedOS === 'linux' ? '1px solid #a78bfa' : '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '16px',
+                  padding: '6px 14px',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                  boxShadow: detectedOS === 'linux' ? '0 0 12px rgba(139, 92, 246, 0.4)' : 'none'
+                }}
+              >
+                Linux (AppImage)
+              </button>
+            </div>
+
             <div className="featured-actions">
               <Link href={webAppHref} className="btn btn-secondary">
                 <ArrowRight size={16} strokeWidth={2.5} />
