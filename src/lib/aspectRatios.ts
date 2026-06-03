@@ -45,7 +45,12 @@ export function normalizeAspectRatio(value: unknown): AspectRatio {
 }
 
 export function getAspectRatioOption(value: unknown) {
-  return aspectRatioOptions.find((option) => option.value === value);
+  return aspectRatioOptions.find((option) => option.value === value) as {
+    readonly label: string;
+    readonly value: string;
+    readonly useCase: string;
+    readonly badge?: string;
+  } | undefined;
 }
 
 export function toCssAspectRatio(value: unknown): string {
