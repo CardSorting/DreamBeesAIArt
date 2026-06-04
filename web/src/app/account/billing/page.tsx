@@ -9,7 +9,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { BillingSubNav } from '@/components/BillingSubNav';
-import './AccountBilling.css';
+import '../AccountBilling.css';
 
 export default function BillingPage() {
     const { userData } = useAuth();

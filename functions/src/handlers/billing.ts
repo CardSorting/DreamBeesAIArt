@@ -24,7 +24,7 @@ const DYNAMIC_PACK_MAX_ZAPS = 10000;
 const DYNAMIC_PACK_CENTS_PER_ZAP = 5;
 
 // Helper for logging lifecycle events (churn, retention, etc.)
-async function logBillingEvent(uid: string, event: { type: string; [key: string]: any }) {
+async function logBillingEvent(uid: string, event: { type: string;[key: string]: any }) {
     try {
         await db.collection('users').doc(uid).collection('churnEvents').add({
             ...event,
@@ -35,8 +35,8 @@ async function logBillingEvent(uid: string, event: { type: string; [key: string]
     }
 }
 
-const getStripe = () => new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { 
-    apiVersion: '2023-10-16' as any 
+const getStripe = () => new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', {
+    apiVersion: '2023-10-16' as any
 });
 
 // ----------------------------------------------------------------------------
@@ -389,14 +389,14 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
             const sub = await stripe.subscriptions.retrieve(userData.stripeSubscriptionId);
             const itemId = sub.items.data[0]?.id;
             if (!itemId) throw new Error("Subscription has no items to update.");
-            
+
             const isAnnual = sub.items.data[0]?.price?.recurring?.interval === 'year';
             const isQuarterly = sub.items.data[0]?.price?.recurring?.interval === 'month' && sub.items.data[0]?.price?.recurring?.interval_count === 3;
-            
+
             let newPriceId = plan.priceIdMonthly;
             if (isAnnual) newPriceId = plan.priceIdAnnual;
             else if (isQuarterly) newPriceId = plan.priceIdQuarterly;
-            
+
             if (!newPriceId) throw new Error("No price ID for target tier.");
 
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {

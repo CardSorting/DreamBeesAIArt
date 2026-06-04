@@ -14,7 +14,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { BillingSubNav } from '@/components/BillingSubNav';
-import './AccountBilling.css';
+import '../AccountBilling.css';
 
 export default function AccountSubscriptionPage() {
     const { userData } = useAuth();
@@ -141,7 +141,7 @@ export default function AccountSubscriptionPage() {
                                 </div>
                                 <div>
                                     <h2 style={{ fontSize: '24px', fontWeight: 900 }}>{planNames[tier]}</h2>
-                                    <p className="billing-card-subtitle">{tier === 'free' ? 'Standard Personal Account' : 'Professional Creator Atelier'}</p>
+                                    <p className="billing-card-subtitle">{tier === 'free' ? 'Dreamer (Free)' : 'Professional Creator Atelier'}</p>
                                 </div>
                             </div>
                             <span className={`status-badge ${tier === 'free' ? 'muted' : 'active'}`} style={{ 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Sparkles, Zap, Loader2, ArrowRight, ShoppingCart, RefreshCw, Info, CreditCard, ShieldCheck, History, Minus, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { httpsCallable } from 'firebase/functions';
@@ -9,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { BillingSubNav } from '@/components/BillingSubNav';
-import './AccountBilling.css';
+import '../AccountBilling.css';
 
 type Pack = { 
     id: string; 
@@ -142,7 +143,7 @@ export default function AccountCreditsPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '32px', position: 'relative', zIndex: 1 }}>
                             <div style={{ 
                                 width: '96px', height: '96px', borderRadius: '32px', backgroundColor: 'var(--billing-primary)', 
-                                display: 'flex', alignItems: 'center', justifyCenter: 'center', color: '#000',
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000',
                                 boxShadow: '0 0 50px -10px rgba(245, 158, 11, 0.5)'
                             }} className="flex items-center justify-center">
                                 <Zap size={48} fill="black" />
@@ -324,7 +325,7 @@ export default function AccountCreditsPage() {
                             <span>50</span><span>5k</span><span>10k</span>
                         </div>
 
-                        <div style={{ marginTop: '40px', padding: '24px', borderRadius: '32px', backgroundColor: 'rgba(0, 0, 0, 0.4)', border: '1px solid var(--billing-border)', display: 'flex', alignItems: 'center', justifyBetween: 'space-between' }} className="flex justify-between items-center">
+                        <div style={{ marginTop: '40px', padding: '24px', borderRadius: '32px', backgroundColor: 'rgba(0, 0, 0, 0.4)', border: '1px solid var(--billing-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }} className="flex justify-between items-center">
                             <div>
                                 <div style={{ fontSize: '10px', fontWeight: 900, color: '#52525b', textTransform: 'uppercase' }}>Total Cost</div>
                                 <div style={{ fontSize: '1.875rem', fontWeight: 900 }}>${((customZaps * 5) / 100).toFixed(2)}</div>
