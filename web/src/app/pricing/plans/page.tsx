@@ -3,7 +3,22 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Shield, ArrowRight, Loader2, Minus, Calculator, Building2, Zap, Clock, BarChart3 } from 'lucide-react';
+import { Check, Sparkles, Shield, ArrowRight, Loader2, Minus, Calculator, Building2, Zap, Clock, BarChart3, HelpCircle, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
+
+const Tooltip = ({ content, children }: { content: string; children: React.ReactNode }) => {
+    const [isVisible, setIsVisible] = useState(false);
+    return (
+        <div className="relative inline-block group" onMouseEnter={() => setIsVisible(true)} onMouseLeave={() => setIsVisible(false)}>
+            {children}
+            {isVisible && (
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-zinc-900 border border-white/10 rounded-lg text-[10px] font-medium text-zinc-300 shadow-2xl z-50 pointer-events-none">
+                    {content}
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-zinc-900" />
+                </div>
+            )}
+        </div>
+    );
+};
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,6 +37,7 @@ type Plan = {
     tierKey: 'free' | 'pro' | 'architect';
     tagline: string;
     features: string[];
+    featureTooltips?: Record<string, string>;
     cta: string;
     popular: boolean;
     color: string;
@@ -37,6 +53,10 @@ const plans: Plan[] = [
         tierKey: 'free',
         tagline: 'Explore at your pace',
         features: ['10 daily Zaps reward', '5 daily free Anima runs', 'Standard speed', 'Public gallery'],
+        featureTooltips: {
+            '10 daily Zaps reward': 'Claim 10 Zaps every 24 hours just by logging in.',
+            '5 daily free Anima runs': 'Free runs on our balanced Anima model.',
+        },
         cta: 'Start free',
         popular: false,
         color: 'rgba(255, 255, 255, 0.08)',
@@ -55,6 +75,10 @@ const plans: Plan[] = [
             '25% off Premium/Ultra runs',
             'Quarterly billing available',
         ],
+        featureTooltips: {
+            '500 monthly Zaps': 'A monthly allowance of Zaps for any model.',
+            '100 daily free Fast/Standard runs': 'High-speed generations on selected models.',
+        },
         cta: 'Upgrade',
         popular: true,
         color: 'rgba(139, 92, 246, 0.18)',
@@ -76,6 +100,10 @@ const plans: Plan[] = [
             'API access & Dedicated GPU Cluster',
             'Unlimited B2B API requests (no daily caps)',
         ],
+        featureTooltips: {
+            'API access & Dedicated GPU Cluster': 'Direct access to our infrastructure with zero wait time.',
+            'Unlimited B2B API requests': 'Scale your application without worrying about daily limits.',
+        },
         cta: 'Scale up',
         popular: false,
         color: 'rgba(251, 191, 36, 0.15)',
@@ -84,17 +112,72 @@ const plans: Plan[] = [
     },
 ];
 
-const FEATURE_MATRIX = [
-    { row: 'Monthly Zaps included', free: '10 (daily)', pro: '500', arch: '2,500' },
-    { row: 'Daily Free Anima Runs', free: '5', pro: '15', arch: '50' },
-    { row: 'Daily Free Fast/Standard Runs', free: 'Pay per run', pro: '100', arch: '300' },
-    { row: 'Overage Credit Discount', free: '—', pro: '25%', arch: '60% (B2B)' },
-    { row: 'GPU Infrastructure', free: 'Shared nodes', pro: 'Priority queue', arch: 'Dedicated cluster' },
-    { row: 'API Key Access', free: '—', pro: '—', arch: '✓' },
-    { row: 'Uptime SLA', free: '—', pro: 'Best effort', arch: '99.9%' },
-    { row: 'Support', free: 'Community', pro: 'Email', arch: 'Slack Connect' },
-    { row: 'Commercial Usage Rights', free: '—', pro: '✓', arch: '✓' },
+const FEATURE_CATEGORIES = [
+    {
+        name: 'Generations & Credits',
+        features: [
+            { row: 'Monthly Zaps included', free: '10 (daily)', pro: '500', arch: '2,500', tooltip: 'Zaps are credits used for high-end AI generations.' },
+            { row: 'Daily Free Anima Runs', free: '5', pro: '15', arch: '50', tooltip: 'Free generations using the Anima architecture.' },
+            { row: 'Daily Free Fast/Standard Runs', free: 'Pay per run', pro: '100', arch: '300', tooltip: 'High-speed generations on standard models.' },
+            { row: 'Overage Credit Discount', free: '—', pro: '25%', arch: '60% (B2B)', tooltip: 'Discount on extra Zap packs.' },
+        ]
+    },
+    {
+        name: 'Infrastructure & Speed',
+        features: [
+            { row: 'GPU Infrastructure', free: 'Shared nodes', pro: 'Priority queue', arch: 'Dedicated cluster', tooltip: 'Wait times and processing priority.' },
+            { row: 'API Key Access', free: '—', pro: '—', arch: '✓', tooltip: 'Integrate DreamBees into your own apps.' },
+            { row: 'Uptime SLA', free: '—', pro: 'Best effort', arch: '99.9%', tooltip: 'Guaranteed platform availability.' },
+        ]
+    },
+    {
+        name: 'Support & Rights',
+        features: [
+            { row: 'Support', free: 'Community', pro: 'Email', arch: 'Slack Connect' },
+            { row: 'Commercial Usage Rights', free: '—', pro: '✓', arch: '✓', tooltip: 'Sell the images you create.' },
+        ]
+    }
 ];
+
+const FAQ_DATA = [
+    {
+        q: "What are Zaps?",
+        a: "Zaps are our platform credits. Different models and features cost different amounts of Zaps. Most plans come with a monthly allowance, and you can always buy more if you run out."
+    },
+    {
+        q: "Can I cancel or downgrade anytime?",
+        a: "Yes! You can manage your subscription from your account settings. If you cancel, you'll retain access to your plan features until the end of your current billing period."
+    },
+    {
+        q: "How does the daily reward work?",
+        a: "Free 'Dreamer' users can claim 10 Zaps every 24 hours. These don't roll over, so be sure to use them or claim them daily!"
+    },
+    {
+        q: "Do you offer enterprise or team pricing?",
+        a: "Absolutely. Our Architect plan is built for small teams, but if you need custom GPU clusters or high-volume API access, check our Enterprise page or contact sales."
+    }
+];
+
+const FAQItem = ({ question, answer }: { question: string; answer: string }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    return (
+        <div className="border border-white/10 rounded-2xl bg-white/[0.02] overflow-hidden transition-all">
+            <button
+                type="button"
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full p-5 flex items-center justify-between text-left hover:bg-white/[0.03] transition-colors"
+            >
+                <span className="font-bold text-zinc-200">{question}</span>
+                {isOpen ? <ChevronUp size={18} className="text-zinc-500" /> : <ChevronDown size={18} className="text-zinc-500" />}
+            </button>
+            {isOpen && (
+                <div className="px-5 pb-5 text-zinc-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+                    {answer}
+                </div>
+            )}
+        </div>
+    );
+};
 
 export default function PricingPlansPage() {
     const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
@@ -223,7 +306,7 @@ export default function PricingPlansPage() {
                 </div>
 
                 {/* Plan grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5 items-stretch">
                     {plans.map((plan, index) => {
                         const isCurrent = !user ? plan.tierKey === 'free' : false;
                         const cta =
@@ -240,35 +323,49 @@ export default function PricingPlansPage() {
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.12 + index * 0.06 }}
-                                className={`relative p-5 md:p-6 rounded-3xl border flex flex-col ${plan.popular
-                                    ? 'border-purple-500/40 ring-1 ring-purple-500/30'
-                                    : 'border-white/10'
-                                    } bg-white/[0.04] backdrop-blur-xl`}
-                                style={{ background: `linear-gradient(160deg, ${plan.color}, transparent 70%)` }}
+                                className={`relative p-6 md:p-8 rounded-[32px] border flex flex-col transition-all duration-300 ${plan.popular
+                                    ? 'border-purple-500/60 ring-2 ring-purple-500/20 bg-white/[0.06] md:scale-105 z-20 shadow-[0_0_40px_-10px_rgba(139,92,246,0.3)]'
+                                    : 'border-white/10 bg-white/[0.04] hover:border-white/20'
+                                    } backdrop-blur-xl`}
+                                style={{ background: `linear-gradient(160deg, ${plan.color}, transparent 80%)` }}
                             >
                                 {plan.popular && (
-                                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-purple-500 text-white text-[10px] font-black uppercase tracking-wider rounded-full">
-                                        Recommended
+                                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg">
+                                        Most Popular
                                     </span>
                                 )}
 
-                                <div className="mb-4">
-                                    <h2 className="text-lg font-black">{plan.name}</h2>
-                                    <p className="text-zinc-500 text-xs mt-0.5">{plan.tagline}</p>
+                                <div className="mb-6">
+                                    <h2 className="text-xl font-black">{plan.name}</h2>
+                                    <p className="text-zinc-500 text-xs mt-1 font-medium">{plan.tagline}</p>
                                 </div>
 
-                                <div className="mb-4">
-                                    <span className="text-3xl font-black">${showPrice(plan)}</span>
-                                    {plan.price !== '0' && <span className="text-zinc-500 text-xs font-bold ml-1">/mo</span>}
+                                <div className="mb-6">
+                                    <div className="flex items-baseline gap-1">
+                                        <span className="text-4xl font-black">${showPrice(plan)}</span>
+                                        {plan.price !== '0' && <span className="text-zinc-500 text-sm font-bold">/mo</span>}
+                                    </div>
+                                    {billingPeriod !== 'monthly' && plan.price !== '0' && (
+                                        <p className="text-[10px] text-purple-400 font-bold mt-1 uppercase tracking-tight">
+                                            Billed {billingPeriod === 'annually' ? 'yearly' : 'quarterly'}
+                                        </p>
+                                    )}
                                 </div>
 
-                                <ul className="flex-1 mb-5 space-y-2">
+                                <ul className="flex-1 mb-8 space-y-3">
                                     {plan.features.map((feature) => (
-                                        <li key={feature} className="flex items-center gap-2 text-zinc-300 text-xs font-medium">
-                                            <span className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center shrink-0">
+                                        <li key={feature} className="flex items-start gap-2.5 text-zinc-300 text-xs font-medium leading-tight">
+                                            <span className="w-4 h-4 rounded-full bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
                                                 <Check size={10} className="text-amber-400" />
                                             </span>
-                                            {feature}
+                                            <span className="flex items-center gap-1.5">
+                                                {feature}
+                                                {plan.featureTooltips?.[feature] && (
+                                                    <Tooltip content={plan.featureTooltips[feature]}>
+                                                        <HelpCircle size={12} className="text-zinc-600 hover:text-zinc-400 cursor-help transition-colors" />
+                                                    </Tooltip>
+                                                )}
+                                            </span>
                                         </li>
                                     ))}
                                 </ul>
@@ -277,9 +374,9 @@ export default function PricingPlansPage() {
                                     type="button"
                                     onClick={() => handleCheckout(plan)}
                                     disabled={loadingPlan !== null}
-                                    className={`w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer ${plan.popular
-                                        ? 'bg-purple-500 hover:bg-purple-400 text-white'
-                                        : 'bg-white/10 hover:bg-white/15 text-white'
+                                    className={`w-full py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-xl ${plan.popular
+                                        ? 'bg-purple-500 hover:bg-purple-400 text-white hover:scale-[1.02] active:scale-[0.98]'
+                                        : 'bg-white/10 hover:bg-white/15 text-white hover:scale-[1.02] active:scale-[0.98]'
                                         }`}
                                 >
                                     {loadingPlan === plan.name ? (
@@ -323,33 +420,87 @@ export default function PricingPlansPage() {
                 </div>
 
                 {/* Feature matrix */}
-                <section className="mt-20 p-6 md:p-8 rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-xl text-left">
-                    <h2 className="text-xl font-black mb-2 flex items-center gap-2">
-                        <BarChart3 size={20} className="text-purple-400" /> Detailed Feature Comparison
+                <section className="mt-20 p-6 md:p-10 rounded-[40px] border border-white/10 bg-white/[0.02] backdrop-blur-3xl text-left overflow-hidden relative">
+                    <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-purple-500/5 blur-[100px] pointer-events-none" />
+                    <h2 className="text-2xl font-black mb-2 flex items-center gap-2">
+                        <BarChart3 size={24} className="text-purple-400" /> Detailed Comparison
                     </h2>
-                    <p className="text-zinc-500 text-xs mb-6">All limits, speeds, and permissions across tiers.</p>
-                    <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-xs">
+                    <p className="text-zinc-500 text-sm mb-10">Compare every limit, speed, and capability across our tiers.</p>
+                    
+                    <div className="overflow-x-auto -mx-6 px-6">
+                        <table className="w-full border-collapse min-w-[600px]">
                             <thead>
                                 <tr className="border-b border-white/10">
-                                    <th className="py-3 text-left text-[10px] font-black uppercase tracking-widest text-zinc-400">Feature</th>
-                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-zinc-400">Dreamer</th>
-                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-purple-400">Alchemist</th>
-                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-amber-400">Architect</th>
+                                    <th className="py-4 text-left text-[10px] font-black uppercase tracking-widest text-zinc-400 w-1/3">Feature</th>
+                                    <th className="py-4 text-center text-[10px] font-black uppercase tracking-widest text-zinc-400">Dreamer</th>
+                                    <th className="py-4 text-center text-[10px] font-black uppercase tracking-widest text-purple-400">Alchemist</th>
+                                    <th className="py-4 text-center text-[10px] font-black uppercase tracking-widest text-amber-400">Architect</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-white/5">
-                                {FEATURE_MATRIX.map((row) => (
-                                    <tr key={row.row}>
-                                        <td className="py-3 font-bold text-zinc-200">{row.row}</td>
-                                        <td className="py-3 text-center text-zinc-400 font-semibold">{row.free}</td>
-                                        <td className="py-3 text-center text-zinc-200 font-bold">{row.pro}</td>
-                                        <td className="py-3 text-center text-amber-300 font-extrabold">{row.arch}</td>
-                                    </tr>
+                            <tbody>
+                                {FEATURE_CATEGORIES.map((cat) => (
+                                    <React.Fragment key={cat.name}>
+                                        <tr>
+                                            <td colSpan={4} className="py-6 pt-10 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 border-b border-white/5">
+                                                {cat.name}
+                                            </td>
+                                        </tr>
+                                        {cat.features.map((row) => (
+                                            <tr key={row.row} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors group">
+                                                <td className="py-4 font-bold text-zinc-200 text-xs">
+                                                    <div className="flex items-center gap-2">
+                                                        {row.row}
+                                                        {'tooltip' in row && (
+                                                            <Tooltip content={row.tooltip as string}>
+                                                                <HelpCircle size={12} className="text-zinc-600 group-hover:text-zinc-400 transition-colors cursor-help" />
+                                                            </Tooltip>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="py-4 text-center text-zinc-400 font-semibold text-xs">{row.free}</td>
+                                                <td className="py-4 text-center text-zinc-200 font-bold text-xs">{row.pro}</td>
+                                                <td className="py-4 text-center text-amber-300 font-extrabold text-xs">{row.arch}</td>
+                                            </tr>
+                                        ))}
+                                    </React.Fragment>
                                 ))}
                             </tbody>
                         </table>
                     </div>
+                </section>
+
+                {/* FAQ section */}
+                <section className="mt-28 max-w-3xl mx-auto w-full">
+                    <div className="text-center mb-12">
+                        <motion.h2 
+                            initial={{ opacity: 0, y: 10 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-3xl font-black mb-4"
+                        >
+                            Common Questions
+                        </motion.h2>
+                        <p className="text-zinc-500 text-sm">Everything you need to know about DreamBees plans.</p>
+                    </div>
+                    <div className="space-y-4">
+                        {FAQ_DATA.map((item, i) => (
+                            <FAQItem key={i} question={item.q} answer={item.a} />
+                        ))}
+                    </div>
+                </section>
+
+                {/* Still have questions */}
+                <section className="mt-20 p-8 rounded-[32px] border border-white/10 bg-gradient-to-br from-purple-500/10 to-transparent text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                        <MessageCircle size={24} className="text-purple-400" />
+                    </div>
+                    <h3 className="text-xl font-black mb-2">Still have questions?</h3>
+                    <p className="text-zinc-500 text-sm mb-6 max-w-sm mx-auto">
+                        Can't find the answer you're looking for? Reach out to our support team and we'll get back to you.
+                    </p>
+                    <Link href="mailto:support@dreambeesai.com" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-black font-black text-xs uppercase tracking-widest hover:bg-zinc-200 transition-colors">
+                        Contact Support <ArrowRight size={14} />
+                    </Link>
                 </section>
 
                 {/* Cross-sell to other pages */}
