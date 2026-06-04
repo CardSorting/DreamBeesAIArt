@@ -1,4 +1,4 @@
-import { db } from "../../firebaseInit.js";
+import { db, FieldValue } from "../../firebaseInit.js";
 import { logger } from "../../lib/utils.js";
 import { constructWebhookEvent } from "../../lib/stripe.js";
 import { Wallet } from "../../lib/wallet.js";
@@ -35,7 +35,7 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                 if (mode === 'subscription') {
                     // Subscription Activation - credit Zaps bonus based on plan
                     const priceId = session.metadata?.priceId;
-                    const tier = priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' ? 'architect' : 'pro';
+                    const tier = (priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' || priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual') ? 'architect' : 'pro';
                     const zapsToCredit = tier === 'architect' ? 2500 : 500;
 
                     const creditResult = await Wallet.credit(
@@ -78,7 +78,10 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                             'zaps',
                             t
                         );
-                        t.update(db.collection('users').doc(userId), { stripeCustomerId: customerId });
+                        t.update(db.collection('users').doc(userId), { 
+                            stripeCustomerId: customerId,
+                            purchasedZaps: FieldValue.increment(zapsToAdd)
+                        });
                     }
                 }
             });
@@ -100,18 +103,29 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                         const tier = userData.tier || 'free';
                         const zapsToCredit = tier === 'architect' ? 2500 : 500;
 
+                        const currentBalance = userData.zaps || 0;
+                        const purchasedZaps = userData.purchasedZaps || 0;
+                        const currentUnusedSubscriptionZaps = Math.max(0, currentBalance - purchasedZaps);
+                        const expiredZaps = currentUnusedSubscriptionZaps;
+                        const amountToCredit = Math.max(0, zapsToCredit - expiredZaps);
+
                         const creditResult = await Wallet.credit(
                             userId,
-                            zapsToCredit,
+                            amountToCredit,
                             requestId,
-                            { type: 'subscription_cycle', invoiceId: invoice.id },
+                            { 
+                                type: 'subscription_cycle', 
+                                invoiceId: invoice.id,
+                                expiredZaps,
+                                baseCreditAmount: zapsToCredit
+                            },
                             'zaps',
                             t
                         );
 
                         if (!creditResult.idempotent) {
                             t.update(userDoc.ref, { subscriptionStatus: 'active' });
-                            logger.info(`[Invoice] Renewed subscription (${tier}) for ${userId}`);
+                            logger.info(`[Invoice] Renewed subscription (${tier}) for ${userId}. Expired ${expiredZaps} unused zaps.`);
                         }
                     }
                 });

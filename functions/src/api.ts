@@ -177,6 +177,10 @@ export const api = onCall({ memory: "512MiB", timeoutSeconds: 300 }, async (requ
                 const Billing = await import("./handlers/billing.js");
                 return Billing.handleClaimDailyZaps(authRequest);
             }
+            case 'updateAutoReplenishSettings': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleUpdateAutoReplenishSettings(authRequest);
+            }
 
             // Data & Ratings
             case 'getGenerationHistory': {
@@ -211,6 +215,10 @@ export const api = onCall({ memory: "512MiB", timeoutSeconds: 300 }, async (requ
             case 'revokeApiKey': {
                 const Developer = await import("./handlers/developer.js");
                 return Developer.handleRevokeApiKey(authRequest);
+            }
+            case 'getApiUsageStats': {
+                const Developer = await import("./handlers/developer.js");
+                return Developer.handleGetApiUsageStats(authRequest);
             }
 
             // CLI Handshake

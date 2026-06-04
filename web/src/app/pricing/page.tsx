@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Shield, ArrowRight, Loader2 } from 'lucide-react';
+import { Check, Sparkles, Shield, ArrowRight, Loader2, Minus, Sliders, Calculator, Building2 } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,6 +14,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 type Plan = {
   name: string;
   price: string;
+  priceAnnual?: string;
   tierKey: 'free' | 'pro' | 'architect';
   tagline: string;
   features: string[];
@@ -21,12 +22,14 @@ type Plan = {
   popular: boolean;
   color: string;
   priceId?: string;
+  priceIdAnnual?: string;
 };
 
 const plans: Plan[] = [
   {
     name: 'Dreamer',
     price: '0',
+    priceAnnual: '0',
     tierKey: 'free',
     tagline: 'Explore at your pace',
     features: ['10 daily Zaps reward', '5 daily free Anima runs', 'Standard speed', 'Public gallery'],
@@ -37,6 +40,7 @@ const plans: Plan[] = [
   {
     name: 'Alchemist',
     price: '29',
+    priceAnnual: '23',
     tierKey: 'pro',
     tagline: 'For daily creators',
     features: ['500 monthly Zaps', '100 daily free Fast/Standard runs', '15 daily free Anima runs', '25% off Premium/Ultra runs'],
@@ -44,17 +48,20 @@ const plans: Plan[] = [
     popular: true,
     color: 'rgba(139, 92, 246, 0.18)',
     priceId: 'price_1TeOk1IA2zQnWbn5V7GsiAB6',
+    priceIdAnnual: 'price_1TeOk1IA2zQnWbn5V7GsiAB6_annual',
   },
   {
     name: 'Architect',
     price: '99',
+    priceAnnual: '79',
     tierKey: 'architect',
     tagline: 'Teams and scale',
-    features: ['2500 monthly Zaps', '300 daily free Fast/Standard runs', '50 daily free Anima runs', '60% off Premium/Ultra runs', 'API access & Dedicated GPU'],
+    features: ['2500 monthly Zaps', '300 daily free Fast/Standard runs', '50 daily free Anima runs', '60% off Premium/Ultra runs', 'API access & Dedicated GPU', 'Unlimited B2B API requests (no daily caps)'],
     cta: 'Scale up',
     popular: false,
     color: 'rgba(251, 191, 36, 0.15)',
     priceId: 'price_1TeOk1IA2zQnWbn5YbTvD7Oj',
+    priceIdAnnual: 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual',
   },
 ];
 
@@ -122,11 +129,21 @@ const zapPacks: ZapPack[] = [
 export default function PricingPage() {
   const [loadingPlan, setLoadingPlan] = React.useState<string | null>(null);
   const [loadingPack, setLoadingPack] = React.useState<string | null>(null);
+  const [billingPeriod, setBillingPeriod] = React.useState<'monthly' | 'annually'>('monthly');
+  const [volume, setVolume] = React.useState<number>(20000);
   const { user, userData, loading } = useAuth();
   const router = useRouter();
 
   const currentTier = userData?.tier || 'free';
   const firstName = displayName(user);
+
+  // Cost Logic calculations:
+  const costPayAsYouGo = Math.max(0, volume - 3000) * 0.0066;
+  const subPriceAlchemist = billingPeriod === 'annually' ? 23 : 29;
+  const costAlchemist = subPriceAlchemist + Math.max(0, volume - 8450) * 0.00495;
+  const subPriceArchitect = billingPeriod === 'annually' ? 79 : 99;
+  const costArchitect = subPriceArchitect + Math.max(0, volume - 35500) * 0.00264;
+  const savings = Math.max(0, Math.min(costPayAsYouGo, costAlchemist) - costArchitect);
 
   React.useEffect(() => {
     const canceled = new URLSearchParams(window.location.search).get('canceled') === 'true';
@@ -152,9 +169,10 @@ export default function PricingPage() {
     setLoadingPlan(plan.name);
     try {
       const createStripeCheckout = httpsCallable(functions, 'api');
+      const activePriceId = billingPeriod === 'annually' ? plan.priceIdAnnual : plan.priceId;
       const res: any = await createStripeCheckout({
         action: 'createStripeCheckout',
-        priceId: plan.priceId,
+        priceId: activePriceId,
         successUrl: window.location.origin + '/dashboard?success=true',
         cancelUrl: window.location.origin + '/pricing?canceled=true',
         mode: 'subscription',
@@ -262,6 +280,22 @@ export default function PricingPage() {
               Signed in as {user.email}
             </motion.p>
           )}
+
+          {/* Billing Cycle Toggle */}
+          <div className="flex items-center justify-center gap-3 mt-8 relative z-20">
+            <span className={`text-xs uppercase tracking-widest font-black transition-all ${billingPeriod === 'monthly' ? 'text-white' : 'text-zinc-500'}`}>Monthly</span>
+            <button
+              type="button"
+              onClick={() => setBillingPeriod(billingPeriod === 'monthly' ? 'annually' : 'monthly')}
+              className="w-12 h-6 rounded-full bg-zinc-800 border border-white/10 p-1 transition-all duration-300 relative focus:outline-none"
+            >
+              <span className={`absolute top-1 w-4 h-4 rounded-full bg-purple-500 transition-all duration-300 ${billingPeriod === 'annually' ? 'left-7' : 'left-1'}`} />
+            </button>
+            <span className={`text-xs uppercase tracking-widest font-black transition-all flex items-center gap-2 ${billingPeriod === 'annually' ? 'text-purple-400' : 'text-zinc-500'}`}>
+              Annually 
+              <span className="px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-[10px] font-black uppercase tracking-normal">Save 20%</span>
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
@@ -302,8 +336,11 @@ export default function PricingPage() {
                 </div>
 
                 <div className="mb-4">
-                  <span className="text-3xl font-black">${plan.price}</span>
+                  <span className="text-3xl font-black">${billingPeriod === 'annually' ? plan.priceAnnual : plan.price}</span>
                   {plan.price !== '0' && <span className="text-zinc-500 text-xs font-bold ml-1">/mo</span>}
+                  {billingPeriod === 'annually' && plan.priceAnnual !== '0' && (
+                    <div className="text-[10px] text-zinc-500 font-bold mt-1">Billed annually (${Number(plan.priceAnnual) * 12}/yr)</div>
+                  )}
                 </div>
 
                 <ul className="flex-1 mb-5 space-y-2">
@@ -340,6 +377,163 @@ export default function PricingPage() {
             );
           })}
         </div>
+
+        {/* Interactive Feature Comparison Matrix */}
+        <section className="mt-24 p-8 rounded-[40px] border border-white/10 bg-white/5 backdrop-blur-xl relative overflow-hidden text-left">
+          <div className="mb-8">
+            <h3 className="text-xl font-black">Detailed Feature Comparison</h3>
+            <p className="text-zinc-500 text-xs mt-0.5 font-medium">Understand all limits, speeds, and permissions across tiers.</p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b border-white/10">
+                  <th className="py-4 text-left text-xs font-black uppercase tracking-widest text-zinc-400 w-1/3">Feature</th>
+                  <th className="py-4 text-center text-xs font-black uppercase tracking-widest text-zinc-400">Dreamer (Free)</th>
+                  <th className="py-4 text-center text-xs font-black uppercase tracking-widest text-purple-400">Alchemist ($29/mo)</th>
+                  <th className="py-4 text-center text-xs font-black uppercase tracking-widest text-amber-400">Architect ($99/mo)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5 text-xs">
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">Daily Free Runs</td>
+                  <td className="py-4 text-center text-zinc-400 font-semibold">5 Runs</td>
+                  <td className="py-4 text-center text-zinc-200 font-bold">15 Runs</td>
+                  <td className="py-4 text-center text-amber-300 font-extrabold">50 Runs</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">High-Speed Runs (Zaps limit)</td>
+                  <td className="py-4 text-center text-zinc-400">Pay per run (0.25 Zaps)</td>
+                  <td className="py-4 text-center text-zinc-200">100 Runs/day free</td>
+                  <td className="py-4 text-center text-amber-300 font-bold">300 Runs/day free</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">Overage Credit Discount</td>
+                  <td className="py-4 text-center text-zinc-500"><Minus size={12} className="mx-auto" /></td>
+                  <td className="py-4 text-center text-purple-300 font-semibold">25% Discount</td>
+                  <td className="py-4 text-center text-amber-400 font-bold">60% Discount (B2B)</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">Daily Fair-Use Caps</td>
+                  <td className="py-4 text-center text-zinc-400">Strict Cap (5 Runs)</td>
+                  <td className="py-4 text-center text-zinc-200 font-semibold">Medium Cap (115 Runs)</td>
+                  <td className="py-4 text-center text-amber-300 font-bold">Bypassed (API Keys)</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">API Key Access</td>
+                  <td className="py-4 text-center text-zinc-500"><Minus size={12} className="mx-auto" /></td>
+                  <td className="py-4 text-center text-zinc-500"><Minus size={12} className="mx-auto" /></td>
+                  <td className="py-4 text-center text-amber-300"><Check size={14} className="mx-auto text-amber-400" /></td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">GPU Infrastructure</td>
+                  <td className="py-4 text-center text-zinc-400">Shared Nodes</td>
+                  <td className="py-4 text-center text-zinc-200">Priority Queue</td>
+                  <td className="py-4 text-center text-amber-300 font-bold">Dedicated GPU Cluster</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">Uptime SLA</td>
+                  <td className="py-4 text-center text-zinc-500"><Minus size={12} className="mx-auto" /></td>
+                  <td className="py-4 text-center text-zinc-400">Best Effort</td>
+                  <td className="py-4 text-center text-amber-300 font-bold">99.9% Uptime Guarantee</td>
+                </tr>
+                <tr>
+                  <td className="py-4 font-bold text-zinc-200">Support Channels</td>
+                  <td className="py-4 text-center text-zinc-400">Community only</td>
+                  <td className="py-4 text-center text-zinc-200">Email Support</td>
+                  <td className="py-4 text-center text-amber-300 font-bold">Dedicated Slack Connect</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* B2B API Volume ROI Calculator */}
+        <section className="mt-16 p-8 rounded-[40px] border border-white/10 bg-white/5 backdrop-blur-xl relative overflow-hidden text-left">
+          <div className="absolute top-[-50px] right-[-50px] w-[150px] h-[150px] rounded-full bg-[rgba(251,191,36,0.05)] blur-3xl pointer-events-none" />
+          <div className="flex flex-col lg:flex-row gap-8 items-center">
+            <div className="flex-1 text-left space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-purple-500/25 bg-purple-500/10 text-purple-200 text-[10px] font-black uppercase tracking-wider">
+                <Calculator size={10} /> B2B cost estimator
+              </div>
+              <h3 className="text-xl font-black">API Cost & ROI Calculator</h3>
+              <p className="text-zinc-400 text-sm leading-relaxed">
+                Estimate your monthly operational costs at scale. See how the Architect tier's <strong>60% flat developer discount</strong> stacks up against standard rates.
+              </p>
+              
+              <div className="space-y-3 pt-2">
+                <div className="flex justify-between text-xs font-black uppercase tracking-wider pl-1">
+                  <span className="text-zinc-400">Generations / Month</span>
+                  <span className="text-purple-400">{volume.toLocaleString()} runs</span>
+                </div>
+                <input
+                  type="range"
+                  min={1000}
+                  max={100000}
+                  step={1000}
+                  value={volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  className="w-full h-1.5 rounded-full bg-zinc-800 appearance-none cursor-pointer accent-purple-500"
+                />
+                <div className="flex justify-between text-[10px] text-zinc-500 font-black pl-1">
+                  <span>1,000 runs</span>
+                  <span>50,000 runs</span>
+                  <span>100,000 runs</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-full lg:w-[400px] p-6 rounded-3xl bg-black/40 border border-white/5 space-y-4">
+              <div className="text-left font-black text-xs uppercase tracking-widest text-zinc-400 border-b border-white/5 pb-3">
+                Monthly cost comparison
+              </div>
+              
+              <div className="space-y-3">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-zinc-400">Dreamer (Pay-as-you-go)</span>
+                  <span className="font-bold text-zinc-300">${costPayAsYouGo.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-zinc-400">Alchemist (Pro)</span>
+                  <span className="font-bold text-purple-300">${costAlchemist.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs pt-1 border-t border-white/5">
+                  <span className="font-bold text-white flex items-center gap-1.5">
+                    Architect (B2B discount)
+                  </span>
+                  <div className="text-right">
+                    <span className="font-black text-amber-400 text-sm">${costArchitect.toFixed(2)}</span>
+                    <div className="text-[9px] text-zinc-500 font-bold">Includes plan price</div>
+                  </div>
+                </div>
+              </div>
+
+              {savings > 0 && (
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-left space-y-1">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-amber-400">Architect Net Savings</div>
+                  <div className="text-lg font-black text-white">${savings.toFixed(2)}<span className="text-zinc-500 text-[10px] font-bold ml-1">/month</span></div>
+                  <p className="text-[10px] text-zinc-400 leading-normal">
+                    {volume > 15000 
+                      ? "🔥 High-volume operation detected. The Architect tier is strongly recommended to protect your margins."
+                      : "Upgrade to the Architect tier to access API key generation and bypass interactive caps."}
+                  </p>
+                </div>
+              )}
+              
+              <button
+                type="button"
+                onClick={() => {
+                  const architectPlan = plans.find(p => p.tierKey === 'architect');
+                  if (architectPlan) handleCheckout(architectPlan);
+                }}
+                className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Scale with Architect <ArrowRight size={12} />
+              </button>
+            </div>
+          </div>
+        </section>
 
         {/* Credit Top-Up Section */}
         <div className="mt-20 text-center mb-10">

@@ -10,7 +10,7 @@ export class CostOrchestrator {
     /**
      * Calculate final generation cost based on model and user status
      */
-    static calculateFinalCost(modelId, isPremiumUser, aspectRatio, userData) {
+    static calculateFinalCost(modelId, isPremiumUser, aspectRatio, userData, isApiKeyRequest = false) {
         const now = new Date();
         const todayStr = `${now.getUTCFullYear()}-${(now.getUTCMonth() + 1).toString().padStart(2, '0')}-${now.getUTCDate().toString().padStart(2, '0')}`;
         const userTier = userData?.tier || 'free';
@@ -28,6 +28,10 @@ export class CostOrchestrator {
             else if (userTier === 'pro') {
                 freeLimit = 15;
                 overageCost = 0.1;
+            }
+            // B2B API Key requests always pay the flat developer rate with zero daily caps
+            if (isApiKeyRequest) {
+                return overageCost;
             }
             if (currentTodayCount < freeLimit) {
                 return 0;
@@ -52,12 +56,16 @@ export class CostOrchestrator {
         }
         // 4. FAST (z-image-turbo-a100) and STANDARD tiers
         if (isPremiumUser) {
+            const fairUseLimit = userTier === 'architect' ? 300 : 100;
+            const overageCost = userTier === 'architect' ? 0.05 : 0.1;
+            // B2B API Key requests always pay the flat developer rate with zero daily caps
+            if (isApiKeyRequest) {
+                return overageCost;
+            }
             // Enforce daily fair-use cap of standard/fast generations
             const stdFastDate = userData?.stdFastDate;
             const stdFastCount = userData?.stdFastCount || 0;
             const currentTodayCount = (stdFastDate === todayStr) ? stdFastCount : 0;
-            const fairUseLimit = userTier === 'architect' ? 300 : 100;
-            const overageCost = userTier === 'architect' ? 0.05 : 0.1;
             if (currentTodayCount < fairUseLimit) {
                 return 0; // Free under fair use daily cap
             }
@@ -71,8 +79,8 @@ export class CostOrchestrator {
     /**
      * Validate if user has sufficient cost budget for generation
      */
-    static async validateGenerationCost(initiatorUid, modelId, aspectRatio, isPremiumUser, database, cachedUserData // Optional pre-loaded data
-    ) {
+    static async validateGenerationCost(initiatorUid, modelId, aspectRatio, isPremiumUser, database, cachedUserData, // Optional pre-loaded data
+    isApiKeyRequest = false) {
         // 1. Doc lookup: Use cache or fetch first
         let userData = cachedUserData;
         if (!userData) {
@@ -83,7 +91,7 @@ export class CostOrchestrator {
             userData = userDoc.data();
         }
         // 2. Calculate final cost using userData
-        const finalCost = this.calculateFinalCost(modelId, isPremiumUser, aspectRatio, userData);
+        const finalCost = this.calculateFinalCost(modelId, isPremiumUser, aspectRatio, userData, isApiKeyRequest);
         const balance = userData.zaps || 0;
         // A. Check balance (Subscribers have 'unlimited' zaps which bypasses the comparison)
         if (balance !== 'unlimited' && balance < finalCost) {

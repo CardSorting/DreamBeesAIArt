@@ -147,4 +147,66 @@ export const handleCompleteCliHandshake = async (request) => {
     });
     return { success: true };
 };
+/**
+ * Get API Usage Stats for Developer Dashboard
+ */
+export const handleGetApiUsageStats = async (request) => {
+    if (!request.auth) {
+        throw new HttpsError('unauthenticated', 'Login required');
+    }
+    const uid = request.auth.uid;
+    try {
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const snapshot = await db.collection('generation_queue')
+            .where('userId', '==', uid)
+            .where('isApiKeyRequest', '==', true)
+            .where('createdAt', '>=', thirtyDaysAgo)
+            .get();
+        let totalRequests = 0;
+        let totalCost = 0;
+        const modelCounts = {};
+        const dailyCounts = {};
+        // Pre-fill last 7 days for dailyCounts
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            dailyCounts[dateStr] = 0;
+        }
+        snapshot.docs.forEach(doc => {
+            const data = doc.data();
+            totalRequests++;
+            totalCost += data.cost || 0;
+            const modelId = data.modelId || 'unknown';
+            modelCounts[modelId] = (modelCounts[modelId] || 0) + 1;
+            if (data.createdAt) {
+                const date = data.createdAt.toDate();
+                const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                // Only count if it's in our dailyCounts keys
+                if (dateStr in dailyCounts) {
+                    dailyCounts[dateStr]++;
+                }
+            }
+        });
+        // Convert dailyCounts to ordered array
+        const chartData = Object.entries(dailyCounts).map(([date, count]) => ({
+            date,
+            count
+        }));
+        return {
+            success: true,
+            stats: {
+                totalRequests,
+                totalCost: parseFloat(totalCost.toFixed(2)),
+                modelBreakdown: modelCounts,
+                chartData
+            }
+        };
+    }
+    catch (err) {
+        logger.error(`[Developer] Error getting API Usage Stats:`, err);
+        throw new HttpsError('internal', err.message || 'Failed to retrieve API statistics');
+    }
+};
 //# sourceMappingURL=developer.js.map

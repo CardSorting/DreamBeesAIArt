@@ -84,7 +84,11 @@ export class Wallet {
                 return { success: true, transactionId: requestId, newBalance: 0, previousBalance: 0, idempotent: false };
             }
             const newBalance = Math.max(0, currentBalance - amount);
-            t!.update(userRef, { [currency]: newBalance, lastTransactionTime: FieldValue.serverTimestamp() });
+            const updates: any = { [currency]: newBalance, lastTransactionTime: FieldValue.serverTimestamp() };
+            if (currency === 'zaps' && userData && userData.purchasedZaps !== undefined) {
+                updates.purchasedZaps = Math.min(userData.purchasedZaps, newBalance);
+            }
+            t!.update(userRef, updates);
 
             // Log Transaction (Ledger)
             t!.set(transactionRef, {

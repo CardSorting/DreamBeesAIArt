@@ -9,6 +9,7 @@ import { PromptPreprocessor } from './PromptPreprocessor.js';
 import { CostOrchestrator, CostValidationResult } from './CostOrchestrator.js';
 import { MODEL_CATEGORIES } from '../lib/modelConventions.js';
 import { ForensicLogger } from '../lib/forensics.js';
+import { logger } from '../lib/utils.js';
 import { SubstrateHealth } from '../lib/substrateHealth.js';
 import { Wallet } from '../lib/wallet.js';
 import { FieldValue } from '../firebaseInit.js';
@@ -52,6 +53,7 @@ export class ImageGenerationOrchestrator {
 
     return this.executeWithIdempotency(requestId, async () => {
       const uid = request.auth?.uid;
+      const isApiKeyRequest = request.auth?.token?.role === 'api_user';
       let userData = request.cachedUserData;
       if (!userData) {
         const userDoc = await database.collection('users').doc(uid).get();
@@ -81,7 +83,8 @@ export class ImageGenerationOrchestrator {
         sanitizedRequest.aspectRatio,
         isPremiumUser,
         database,
-        userData // PASSING ALREADY FETCHED DATA
+        userData, // PASSING ALREADY FETCHED DATA
+        isApiKeyRequest
       );
 
       if (!validationResult.allowed) {
@@ -125,31 +128,44 @@ export class ImageGenerationOrchestrator {
               requestId,
               finalCost,
               t,
-              database
+              database,
+              isApiKeyRequest
           );
 
-          // C. Update Daily Usage Counters for fair use & free limits
+          // C. Update Daily Usage Counters for fair use & free limits (Skip for API Key requests)
           const userRef = database.collection('users').doc(sanitizedRequest.initiatorUid);
-          const nowDate = new Date();
-          const todayStr = `${nowDate.getUTCFullYear()}-${(nowDate.getUTCMonth() + 1).toString().padStart(2, '0')}-${nowDate.getUTCDate().toString().padStart(2, '0')}`;
-
           const updates: any = {};
-          if (sanitizedRequest.modelId === 'anima') {
-              if (userData.animaDate === todayStr) {
-                  updates.animaCount = FieldValue.increment(1);
-              } else {
-                  updates.animaCount = 1;
-                  updates.animaDate = todayStr;
-              }
-          } else {
-              const isFastOrStandard = MODEL_CATEGORIES.FAST.includes(sanitizedRequest.modelId as any) || MODEL_CATEGORIES.STANDARD.includes(sanitizedRequest.modelId as any);
-              if (isFastOrStandard) {
-                  if (userData.stdFastDate === todayStr) {
-                      updates.stdFastCount = FieldValue.increment(1);
+
+          if (!isApiKeyRequest) {
+              const nowDate = new Date();
+              const todayStr = `${nowDate.getUTCFullYear()}-${(nowDate.getUTCMonth() + 1).toString().padStart(2, '0')}-${nowDate.getUTCDate().toString().padStart(2, '0')}`;
+
+              if (sanitizedRequest.modelId === 'anima') {
+                  if (userData.animaDate === todayStr) {
+                      updates.animaCount = FieldValue.increment(1);
                   } else {
-                      updates.stdFastCount = 1;
-                      updates.stdFastDate = todayStr;
+                      updates.animaCount = 1;
+                      updates.animaDate = todayStr;
                   }
+              } else {
+                  const isFastOrStandard = MODEL_CATEGORIES.FAST.includes(sanitizedRequest.modelId as any) || MODEL_CATEGORIES.STANDARD.includes(sanitizedRequest.modelId as any);
+                  if (isFastOrStandard) {
+                      if (userData.stdFastDate === todayStr) {
+                          updates.stdFastCount = FieldValue.increment(1);
+                      } else {
+                          updates.stdFastCount = 1;
+                          updates.stdFastDate = todayStr;
+                      }
+                  }
+              }
+          }
+
+          // Protect purchased Zaps balance
+          const balance = userData.zaps || 0;
+          if (typeof balance === 'number' && finalCost > 0) {
+              const newBalance = Math.max(0, balance - finalCost);
+              if (userData.purchasedZaps !== undefined) {
+                  updates.purchasedZaps = Math.min(userData.purchasedZaps, newBalance);
               }
           }
 
@@ -157,6 +173,21 @@ export class ImageGenerationOrchestrator {
               t.update(userRef, updates);
           }
       });
+
+      // 7. Background Auto-Replenishment trigger (does not block client response)
+      if (shouldEnqueue && finalCost > 0) {
+          const balance = userData.zaps || 0;
+          if (typeof balance === 'number') {
+              const newBalance = Math.max(0, balance - finalCost);
+              import('./AutoReplenishService.js').then(({ AutoReplenishService }) => {
+                  AutoReplenishService.replenishIfNeeded(sanitizedRequest.initiatorUid, newBalance).catch((err) => {
+                      logger.error("[Orchestrator] Auto-replenish background trigger failed", err);
+                  });
+              }).catch((importErr) => {
+                  logger.error("[Orchestrator] Failed to import AutoReplenishService", importErr);
+              });
+          }
+      }
 
       forensic.checkpoint('submission_complete');
 
@@ -199,7 +230,8 @@ export class ImageGenerationOrchestrator {
     requestId: string,
     cost: number,
     t: any,
-    database: any
+    database: any,
+    isApiKeyRequest: boolean = false
   ): Promise<void> {
     const safeParams = request.getSafeParameters();
 
@@ -219,6 +251,7 @@ export class ImageGenerationOrchestrator {
       progress: 8,
       cost,
       debited: true,
+      isApiKeyRequest,
       createdAt: FieldValue.serverTimestamp()
     });
   }

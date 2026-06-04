@@ -97,4 +97,23 @@ export const handleClaimDailyZaps = async (request) => {
         throw error;
     }
 };
+export const handleUpdateAutoReplenishSettings = async (request) => {
+    const { enabled, threshold, pack } = request.data;
+    const uid = request.auth.uid;
+    if (!uid) {
+        throw new Error("Unauthenticated");
+    }
+    const userRef = db.collection('users').doc(uid);
+    try {
+        await userRef.set({
+            autoReplenishEnabled: Boolean(enabled),
+            autoReplenishThreshold: Number(threshold) || 20,
+            autoReplenishPack: pack || 'booster'
+        }, { merge: true });
+        return { success: true };
+    }
+    catch (error) {
+        throw handleError(error, { uid, context: "Update Auto-Replenish Settings" });
+    }
+};
 //# sourceMappingURL=billing.js.map
