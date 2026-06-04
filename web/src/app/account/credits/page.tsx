@@ -11,12 +11,12 @@ import toast from 'react-hot-toast';
 type Pack = { id: string; name: string; zaps: number; price: string; priceId: string; popular?: boolean; bestValue?: boolean; description: string; unitPrice: string };
 
 const PACKS: Pack[] = [
-    { id: 'taste', name: 'Taste Test', zaps: 15, price: '1.99', priceId: 'price_taste_test', description: 'Try premium runs for less than a coffee.', unitPrice: '$0.13/Zap' },
+    { id: 'taste', name: 'Taste Test', zaps: 15, price: '1.99', priceId: 'price_1TePpZIA2zQnWbn5YiEaXajs', description: 'Try premium runs for less than a coffee.', unitPrice: '$0.13/Zap' },
     { id: 'starter', name: 'Starter', zaps: 50, price: '4.99', priceId: 'price_1TeOk2IA2zQnWbn5v0I8HQYB', description: 'Try specific styles.', unitPrice: '$0.10/Zap' },
     { id: 'booster', name: 'Pro Booster', zaps: 150, price: '9.99', priceId: 'price_1TeOk3IA2zQnWbn5u8JeE7Z0', popular: true, description: 'Active visual design work.', unitPrice: '$0.067/Zap' },
     { id: 'vault', name: 'Studio Vault', zaps: 350, price: '19.99', priceId: 'price_1TeOk3IA2zQnWbn569bphdyX', description: 'Excellent value booster.', unitPrice: '$0.057/Zap' },
     { id: 'infinite', name: 'Infinite Source', zaps: 1000, price: '49.99', priceId: 'price_1TeOk4IA2zQnWbn5FpxaymDB', description: 'Production workflows.', unitPrice: '$0.050/Zap' },
-    { id: 'mystic', name: 'Mystic Bulk', zaps: 2500, price: '99.99', priceId: 'price_mystic_bulk', bestValue: true, description: 'Best per-Zap rate. Studios.', unitPrice: '$0.040/Zap' },
+    { id: 'mystic', name: 'Mystic Bulk', zaps: 2500, price: '99.99', priceId: 'price_1TePpZIA2zQnWbn51HGTpUj6', bestValue: true, description: 'Best per-Zap rate. Studios.', unitPrice: '$0.040/Zap' },
 ];
 
 export default function AccountCreditsPage() {

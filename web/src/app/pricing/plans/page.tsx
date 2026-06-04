@@ -59,7 +59,7 @@ const plans: Plan[] = [
         popular: true,
         color: 'rgba(139, 92, 246, 0.18)',
         priceId: 'price_1TeOk1IA2zQnWbn5V7GsiAB6',
-        priceIdQuarterly: 'price_alchemist_quarterly',
+        priceIdQuarterly: 'price_1TePpaIA2zQnWbn54zkMkNjH',
         priceIdAnnual: 'price_1TeOk1IA2zQnWbn5V7GsiAB6_annual',
     },
     {

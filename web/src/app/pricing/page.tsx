@@ -17,6 +17,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 type Plan = {
   name: string;
   price: string;
+  priceQuarterly?: string;
   priceAnnual?: string;
   tierKey: 'free' | 'pro' | 'architect';
   tagline: string;
@@ -25,6 +26,7 @@ type Plan = {
   popular: boolean;
   color: string;
   priceId?: string;
+  priceIdQuarterly?: string;
   priceIdAnnual?: string;
 };
 
@@ -42,6 +44,7 @@ const plans: Plan[] = [
   {
     name: 'Alchemist',
     price: '29',
+    priceQuarterly: '75',
     priceAnnual: '23',
     tierKey: 'pro',
     tagline: 'For daily creators',
@@ -50,6 +53,7 @@ const plans: Plan[] = [
     popular: true,
     color: 'rgba(139, 92, 246, 0.18)',
     priceId: 'price_1TeOk1IA2zQnWbn5V7GsiAB6',
+    priceIdQuarterly: 'price_1TePpaIA2zQnWbn54zkMkNjH',
     priceIdAnnual: 'price_1TeOk1IA2zQnWbn5V7GsiAB6_annual',
   },
   {
@@ -69,7 +73,7 @@ const plans: Plan[] = [
 
 export default function PricingPage() {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'annually'>('annually');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'quarterly' | 'annually'>('annually');
   const { user, userData, loading } = useAuth();
   const router = useRouter();
 
@@ -97,7 +101,7 @@ export default function PricingPage() {
     setLoadingPlan(plan.name);
     try {
       const createStripeCheckout = httpsCallable(functions, 'api');
-      const activePriceId = billingPeriod === 'annually' ? plan.priceIdAnnual : plan.priceId;
+      const activePriceId = billingPeriod === 'annually' ? plan.priceIdAnnual : (billingPeriod === 'quarterly' ? plan.priceIdQuarterly : plan.priceId);
       const res: any = await createStripeCheckout({
         action: 'createStripeCheckout',
         priceId: activePriceId,
@@ -121,6 +125,13 @@ export default function PricingPage() {
   const headline = firstName
     ? `${firstName}, pick what fits your workflow`
     : 'Plans built for how you create';
+
+  const showPrice = (plan: Plan) => {
+    if (plan.price === '0') return '0';
+    if (billingPeriod === 'annually') return plan.priceAnnual ?? plan.price;
+    if (billingPeriod === 'quarterly') return plan.priceQuarterly ?? plan.price;
+    return plan.price;
+  };
 
   return (
     <div className="min-h-screen bg-[#070708] text-white font-[family-name:var(--font-outfit)] relative overflow-hidden flex flex-col">
@@ -163,6 +174,14 @@ export default function PricingPage() {
             </button>
             <button
               type="button"
+              onClick={() => setBillingPeriod('quarterly')}
+              className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${billingPeriod === 'quarterly' ? 'bg-purple-500/50 text-white' : 'text-zinc-500 hover:text-white'}`}
+            >
+              Quarterly
+              <span className="ml-2 text-[9px] font-black bg-purple-500/30 text-purple-200 px-1.5 py-0.5 rounded-full">Save 17%</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setBillingPeriod('annually')}
               className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition-all ${billingPeriod === 'annually' ? 'bg-purple-500 text-white' : 'text-zinc-500 hover:text-white'}`}
             >
@@ -176,7 +195,7 @@ export default function PricingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-10">
           {plans.map((plan, index) => {
             const isCurrent = !user ? plan.tierKey === 'free' : plan.tierKey === currentTier;
-            const cta = isCurrent ? 'Current plan' : (plan.price === '0' ? 'Start free' : (billingPeriod === 'annually' ? `Pay annually` : 'Pay monthly'));
+            const cta = isCurrent ? 'Current plan' : (plan.price === '0' ? 'Start free' : (billingPeriod === 'annually' ? `Pay annually` : (billingPeriod === 'quarterly' ? 'Pay quarterly' : 'Pay monthly')));
             return (
               <motion.article
                 key={plan.name}
@@ -196,7 +215,7 @@ export default function PricingPage() {
                   <p className="text-zinc-500 text-xs mt-0.5">{plan.tagline}</p>
                 </div>
                 <div className="mb-4">
-                  <span className="text-3xl font-black">${billingPeriod === 'annually' ? (plan.priceAnnual ?? plan.price) : plan.price}</span>
+                  <span className="text-3xl font-black">${showPrice(plan)}</span>
                   {plan.price !== '0' && <span className="text-zinc-500 text-xs font-bold ml-1">/mo</span>}
                 </div>
                 <ul className="flex-1 mb-5 space-y-2">

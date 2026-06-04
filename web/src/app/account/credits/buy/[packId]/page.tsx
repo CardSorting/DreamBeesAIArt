@@ -10,12 +10,12 @@ import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 
 const PACKS: Record<string, { name: string; zaps: number; price: string; priceId: string; description: string; unitPrice: string }> = {
-    taste: { name: 'Taste Test', zaps: 15, price: '1.99', priceId: 'price_taste_test', description: 'Try premium runs for less than a coffee.', unitPrice: '$0.13/Zap' },
+    taste: { name: 'Taste Test', zaps: 15, price: '1.99', priceId: 'price_1TePpZIA2zQnWbn5YiEaXajs', description: 'Try premium runs for less than a coffee.', unitPrice: '$0.13/Zap' },
     starter: { name: 'Starter Pack', zaps: 50, price: '4.99', priceId: 'price_1TeOk2IA2zQnWbn5v0I8HQYB', description: 'Try specific styles.', unitPrice: '$0.10/Zap' },
     booster: { name: 'Pro Booster', zaps: 150, price: '9.99', priceId: 'price_1TeOk3IA2zQnWbn5u8JeE7Z0', description: 'Active visual design work.', unitPrice: '$0.067/Zap' },
     vault: { name: 'Studio Vault', zaps: 350, price: '19.99', priceId: 'price_1TeOk3IA2zQnWbn569bphdyX', description: 'Excellent value booster.', unitPrice: '$0.057/Zap' },
     infinite: { name: 'Infinite Source', zaps: 1000, price: '49.99', priceId: 'price_1TeOk4IA2zQnWbn5FpxaymDB', description: 'Production workflows.', unitPrice: '$0.050/Zap' },
-    mystic: { name: 'Mystic Bulk', zaps: 2500, price: '99.99', priceId: 'price_mystic_bulk', description: 'Best per-Zap rate.', unitPrice: '$0.040/Zap' },
+    mystic: { name: 'Mystic Bulk', zaps: 2500, price: '99.99', priceId: 'price_1TePpZIA2zQnWbn51HGTpUj6', description: 'Best per-Zap rate.', unitPrice: '$0.040/Zap' },
 };
 
 export default function BuyPackPage() {

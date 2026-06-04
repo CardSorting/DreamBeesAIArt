@@ -35,14 +35,21 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                 if (mode === 'subscription') {
                     // Subscription Activation - credit Zaps bonus based on plan
                     const priceId = session.metadata?.priceId;
-                    const tier = (priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' || priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual') ? 'architect' : 'pro';
+                    const tier = (
+                        priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' || 
+                        priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual'
+                    ) ? 'architect' : 'pro';
+                    
+                    // Alchemist Pro (Monthly, Annual, or Quarterly) all get 500 zaps per month cycle.
+                    // For Quarterly, they still get 500 zaps per month cycle (handled in renewal).
+                    // On activation, we give the first month's allowance.
                     const zapsToCredit = tier === 'architect' ? 2500 : 500;
 
                     const creditResult = await Wallet.credit(
                         userId,
                         zapsToCredit,
                         requestId,
-                        { type: 'subscription_activation', stripeSessionId: session.id },
+                        { type: 'subscription_activation', stripeSessionId: session.id, priceId },
                         'zaps',
                         t
                     );
@@ -62,19 +69,23 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                 } else if (mode === 'payment') {
                     // One-time Payment
                     const amount = session.amount_total;
+                    const priceId = session.metadata?.priceId;
                     let zapsToAdd = 0;
 
-                    if (amount === 499 || amount === 500) { zapsToAdd = 50; }
+                    // Support explicit priceId matching or fallback to amount matching
+                    if (priceId === 'price_1TePpZIA2zQnWbn5YiEaXajs' || amount === 199) { zapsToAdd = 15; } // Taste Test
+                    else if (amount === 499 || amount === 500) { zapsToAdd = 50; }
                     else if (amount === 999) { zapsToAdd = 150; }
                     else if (amount === 1999 || amount === 2000) { zapsToAdd = 350; }
                     else if (amount === 4999) { zapsToAdd = 1000; }
+                    else if (priceId === 'price_1TePpZIA2zQnWbn51HGTpUj6' || amount === 9999) { zapsToAdd = 2500; } // Mystic Bulk
 
                     if (zapsToAdd > 0) {
                         await Wallet.credit(
                             userId,
                             zapsToAdd,
                             requestId,
-                            { type: 'purchase', currency: 'zaps', amount: amount },
+                            { type: 'purchase', currency: 'zaps', amount: amount, priceId },
                             'zaps',
                             t
                         );

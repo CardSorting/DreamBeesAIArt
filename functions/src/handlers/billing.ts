@@ -9,12 +9,12 @@ import Stripe from "stripe";
 // Pricing catalog (server-side source of truth for new credit pack ladder)
 // ----------------------------------------------------------------------------
 const ZAP_PACK_CATALOG: Record<string, { zaps: number; unitPriceCents: number; priceId?: string; label: string }> = {
-    taste: { zaps: 15, unitPriceCents: 199, priceId: 'price_taste_test', label: 'Taste Test' },
+    taste: { zaps: 15, unitPriceCents: 199, priceId: 'price_1TePpZIA2zQnWbn5YiEaXajs', label: 'Taste Test' },
     starter: { zaps: 50, unitPriceCents: 499, priceId: 'price_1TeOk2IA2zQnWbn5v0I8HQYB', label: 'Starter Pack' },
     booster: { zaps: 150, unitPriceCents: 999, priceId: 'price_1TeOk3IA2zQnWbn5u8JeE7Z0', label: 'Pro Booster' },
     vault: { zaps: 350, unitPriceCents: 1999, priceId: 'price_1TeOk3IA2zQnWbn569bphdyX', label: 'Studio Vault' },
     infinite: { zaps: 1000, unitPriceCents: 4999, priceId: 'price_1TeOk4IA2zQnWbn5FpxaymDB', label: 'Infinite Source' },
-    mystic: { zaps: 2500, unitPriceCents: 9999, priceId: 'price_mystic_bulk', label: 'Mystic Bulk' },
+    mystic: { zaps: 2500, unitPriceCents: 9999, priceId: 'price_1TePpZIA2zQnWbn51HGTpUj6', label: 'Mystic Bulk' },
 };
 
 const DYNAMIC_PACK_MIN_ZAPS = 50;
@@ -305,16 +305,18 @@ export const handleResumeSubscription = async (request: RequestWithAuth<any>) =>
 // ----------------------------------------------------------------------------
 // NEW: Downgrade subscription (Architect -> Alchemist or Alchemist -> Dreamer)
 // ----------------------------------------------------------------------------
-const DOWNGRADE_TARGETS: Record<string, { target: string; priceIdMonthly: string; priceIdAnnual: string }> = {
+const DOWNGRADE_TARGETS: Record<string, { target: string; priceIdMonthly: string; priceIdAnnual: string; priceIdQuarterly: string }> = {
     architect: {
         target: 'pro',
         priceIdMonthly: 'price_1TeOk1IA2zQnWbn5V7GsiAB6',
         priceIdAnnual: 'price_1TeOk1IA2zQnWbn5V7GsiAB6_annual',
+        priceIdQuarterly: 'price_1TePpaIA2zQnWbn54zkMkNjH',
     },
     pro: {
         target: 'free',
         priceIdMonthly: '',
         priceIdAnnual: '',
+        priceIdQuarterly: '',
     },
 };
 
@@ -356,8 +358,15 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
             const sub = await stripe.subscriptions.retrieve(userData.stripeSubscriptionId);
             const itemId = sub.items.data[0]?.id;
             if (!itemId) throw new Error("Subscription has no items to update.");
+            
+            const currentPriceId = sub.items.data[0]?.price?.id;
             const isAnnual = sub.items.data[0]?.price?.recurring?.interval === 'year';
-            const newPriceId = isAnnual ? plan.priceIdAnnual : plan.priceIdMonthly;
+            const isQuarterly = sub.items.data[0]?.price?.recurring?.interval === 'month' && sub.items.data[0]?.price?.recurring?.interval_count === 3;
+            
+            let newPriceId = plan.priceIdMonthly;
+            if (isAnnual) newPriceId = plan.priceIdAnnual;
+            else if (isQuarterly) newPriceId = plan.priceIdQuarterly;
+            
             if (!newPriceId) throw new Error("No price id for target tier.");
 
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {

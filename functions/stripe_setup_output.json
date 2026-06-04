@@ -32,5 +32,48 @@
       "priceId": "price_1TeOk4IA2zQnWbn5FpxaymDB",
       "amount": 4999
     }
-  }
+  },
+  "products": {
+    "taste_test": {
+      "productId": "prod_zaps_taste",
+      "priceId": "price_1TePpZIA2zQnWbn5YiEaXajs",
+      "amount": 199,
+      "zaps": 15,
+      "recurring": null
+    },
+    "mystic_bulk": {
+      "productId": "prod_zaps_mystic",
+      "priceId": "price_1TePpZIA2zQnWbn51HGTpUj6",
+      "amount": 9999,
+      "zaps": 2500,
+      "recurring": null
+    },
+    "alchemist_quarterly": {
+      "productId": "prod_alchemist_quarterly",
+      "priceId": "price_1TePpaIA2zQnWbn54zkMkNjH",
+      "amount": 7500,
+      "zaps": null,
+      "recurring": {
+        "interval": "month",
+        "interval_count": 3
+      }
+    }
+  },
+  "coupons": {
+    "retention_30_off_3mo": {
+      "id": "retention_30_off_3mo",
+      "name": "Retention - 30% off 3 months",
+      "percent_off": 30,
+      "duration": "repeating",
+      "duration_in_months": 3
+    },
+    "retention_50_off_1mo": {
+      "id": "retention_50_off_1mo",
+      "name": "Retention - 50% off 1 month",
+      "percent_off": 50,
+      "duration": "once",
+      "duration_in_months": null
+    }
+  },
+  "_lastUpdated": "2026-06-04T01:21:45.760Z"
 }
