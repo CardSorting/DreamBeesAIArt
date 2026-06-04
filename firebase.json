@@ -65,6 +65,26 @@
       {
         "source": "/tasks/**",
         "function": "web"
+      },
+      {
+        "source": "/pricing/plans",
+        "function": "web"
+      },
+      {
+        "source": "/pricing/credits",
+        "function": "web"
+      },
+      {
+        "source": "/pricing/compare",
+        "function": "web"
+      },
+      {
+        "source": "/pricing/enterprise",
+        "function": "web"
+      },
+      {
+        "source": "/pricing/calculator",
+        "function": "web"
       }
     ],
     "headers": [

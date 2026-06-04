@@ -12,8 +12,12 @@ const sitemap = [
   { index: '01', label: 'How it works', href: '/#how-it-works', match: 'hash:how-it-works' },
   { index: '02', label: 'Features', href: '/#features', match: 'hash:features' },
   { index: '03', label: 'Download', href: '/downloads', match: '/downloads' },
-  { index: '04', label: 'Pricing', href: '/pricing', match: '/pricing' },
-  { index: '05', label: 'FAQ', href: '/#faq', match: 'hash:faq' },
+  { index: '04', label: 'Plans', href: '/pricing/plans', match: '/pricing/plans' },
+  { index: '05', label: 'Credits', href: '/pricing/credits', match: '/pricing/credits' },
+  { index: '06', label: 'Compare', href: '/pricing/compare', match: '/pricing/compare' },
+  { index: '07', label: 'Enterprise', href: '/pricing/enterprise', match: '/pricing/enterprise' },
+  { index: '08', label: 'Calculator', href: '/pricing/calculator', match: '/pricing/calculator' },
+  { index: '09', label: 'FAQ', href: '/#faq', match: 'hash:faq' },
 ] as const;
 
 const studioNotes = [

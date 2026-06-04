@@ -1,0 +1,147 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { Check, Minus, Shield, Sparkles, ArrowRight } from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'AI Art Generator Comparison | DreamBees vs Midjourney vs Leonardo',
+    description:
+        'Side-by-side feature and pricing comparison of DreamBees, Midjourney, Leonardo AI, and Adobe Firefly for AI image generation. Honest, no-fluff comparison.',
+    alternates: { canonical: '/pricing/compare' },
+};
+
+const ROWS = [
+    { label: 'Monthly price (cheapest paid plan)', db: '$29', mj: '$10', leo: '$12', adobe: '$5' },
+    { label: 'Free tier available', db: '✓ (10 daily Zaps)', mj: '— (25 generations lifetime)', leo: '✓ (150 tokens/day)', adobe: '✓ (25 generations/mo)' },
+    { label: 'Zaps/credits never expire', db: '✓ (on credit packs)', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Commercial use on free tier', db: '—', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Public gallery / community feed', db: '✓', mj: '✓', leo: '✓', adobe: '—' },
+    { label: 'API access', db: '✓ (Architect $99)', mj: '✓ ($600/yr Pro plan)', leo: '✓ ($60/mo)', adobe: '✓ (Enterprise)' },
+    { label: 'Dedicated GPU cluster', db: '✓ (Architect)', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Local desktop client', db: '✓ (free)', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Custom model hosting', db: '✓ (Enterprise)', mj: '—', leo: '✓ (expensive)', adobe: '—' },
+    { label: 'Cancel anytime, keep your data', db: '✓', mj: '✓', leo: '✓', adobe: '✓' },
+    { label: 'Self-host option', db: '✓ (open source models)', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Up-time SLA', db: '99.9% (Architect)', mj: 'Best effort', leo: 'Best effort', adobe: '99.9%' },
+    { label: 'Pause subscription', db: '✓ (1-3 months)', mj: '—', leo: '—', adobe: '—' },
+    { label: 'Downgrade without re-signup', db: '✓', mj: '✓', leo: '✓', adobe: '—' },
+    { label: 'Refunds on credit purchases', db: '✓ (14-day)', mj: '—', leo: '—', adobe: '—' },
+];
+
+export default function PricingComparePage() {
+    return (
+        <div className="min-h-screen bg-[#070708] text-white font-[family-name:var(--font-outfit)] relative overflow-hidden flex flex-col">
+            <div className="fixed top-[-200px] left-[50%] translate-x-[-50%] w-[600px] h-[400px] rounded-full bg-[rgba(139,92,246,0.08)] blur-[120px] pointer-events-none" />
+            <SiteHeader />
+            <main className="flex-1 relative z-10 pt-28 pb-12 px-5 max-w-6xl mx-auto w-full">
+                <nav aria-label="breadcrumb" className="text-xs text-zinc-500 mb-6 font-bold uppercase tracking-widest">
+                    <Link href="/pricing" className="hover:text-amber-400 transition-colors">Pricing</Link>
+                    <span className="mx-2">/</span>
+                    <span className="text-zinc-300">Compare</span>
+                </nav>
+                <div className="text-center mb-10">
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-200 text-xs font-bold mb-4"
+                    >
+                        <Sparkles size={14} /> Honest Comparison
+                    </motion.div>
+                    <motion.h1
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.05 }}
+                        className="text-3xl md:text-5xl font-black tracking-tight mb-3"
+                    >
+                        DreamBees vs the rest
+                    </motion.h1>
+                    <motion.p
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+                    >
+                        Last updated June 2026. Prices and features below are based on each vendor's public pricing page.
+                        Where a feature is absent, we show &ldquo;—&rdquo;.
+                    </motion.p>
+                </div>
+
+                <section className="p-4 md:p-6 rounded-[32px] border border-white/10 bg-white/5 backdrop-blur-xl">
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-xs min-w-[640px]">
+                            <thead>
+                                <tr className="border-b border-white/10">
+                                    <th className="py-3 text-left text-[10px] font-black uppercase tracking-widest text-zinc-400 w-1/3">Feature</th>
+                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-amber-400">DreamBees</th>
+                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-zinc-400">Midjourney</th>
+                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-zinc-400">Leonardo</th>
+                                    <th className="py-3 text-center text-[10px] font-black uppercase tracking-widest text-zinc-400">Adobe Firefly</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/5">
+                                {ROWS.map((r) => (
+                                    <tr key={r.label}>
+                                        <td className="py-3 font-bold text-zinc-200 pr-3">{r.label}</td>
+                                        <td className="py-3 text-center text-amber-300 font-extrabold">{r.db}</td>
+                                        <td className="py-3 text-center text-zinc-400">{r.mj}</td>
+                                        <td className="py-3 text-center text-zinc-400">{r.leo}</td>
+                                        <td className="py-3 text-center text-zinc-400">{r.adobe}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-left">
+                        <h3 className="font-black text-base mb-2 flex items-center gap-2"><Check size={16} className="text-emerald-400" /> Where DreamBees wins</h3>
+                        <ul className="text-xs text-zinc-300 space-y-1.5">
+                            <li>• Credit packs <strong>never expire</strong> (everyone else's do)</li>
+                            <li>• <strong>Pause subscription</strong> for 1-3 months, free, without losing your tier</li>
+                            <li>• Free <strong>desktop client</strong> with local model support</li>
+                            <li>• <strong>14-day refund</strong> on all credit pack purchases</li>
+                            <li>• Public gallery + community feed on every tier</li>
+                            <li>• <strong>Discount codes</strong> for students, non-profits, and teams</li>
+                        </ul>
+                    </div>
+                    <div className="p-6 rounded-2xl border border-zinc-500/25 bg-white/5 text-left">
+                        <h3 className="font-black text-base mb-2 flex items-center gap-2"><Minus size={16} className="text-zinc-400" /> Where the others lead</h3>
+                        <ul className="text-xs text-zinc-300 space-y-1.5">
+                            <li>• Midjourney has a larger community & longer brand recognition</li>
+                            <li>• Adobe Firefly ships tight Creative Cloud integration</li>
+                            <li>• Leonardo offers more fine-grained per-model control</li>
+                            <li>• We do not yet offer a 3D / video model (in development)</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section className="mt-10 p-6 md:p-8 rounded-[32px] border border-amber-500/30 bg-amber-500/5 text-center">
+                    <h2 className="text-2xl font-black mb-2">Try DreamBees free</h2>
+                    <p className="text-zinc-400 text-sm mb-6 max-w-md mx-auto">
+                        10 daily Zaps, public gallery, no credit card. Move up to Alchemist when you're ready.
+                    </p>
+                    <div className="flex flex-wrap gap-3 justify-center">
+                        <Link href="/auth" className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest inline-flex items-center gap-2">
+                            Start free <ArrowRight size={14} />
+                        </Link>
+                        <Link href="/pricing/plans" className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-black text-xs uppercase tracking-widest">
+                            Compare plans
+                        </Link>
+                    </div>
+                </section>
+
+                <p className="mt-12 flex items-center justify-center gap-2 text-zinc-500 text-xs font-medium">
+                    <Shield size={14} className="text-amber-500/80 shrink-0" />
+                    All payments encrypted and processed by Stripe.
+                </p>
+            </main>
+            <SiteFooter />
+        </div>
+    );
+}
