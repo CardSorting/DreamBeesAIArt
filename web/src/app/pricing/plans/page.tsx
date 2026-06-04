@@ -52,10 +52,10 @@ const plans: Plan[] = [
         price: '0',
         tierKey: 'free',
         tagline: 'Explore at your pace',
-        features: ['10 daily Zaps reward', '5 daily free Anima runs', 'Standard speed', 'Public gallery'],
+        features: ['10 daily Zaps reward', '20 daily free Anima runs', 'Standard speed', 'Public gallery'],
         featureTooltips: {
             '10 daily Zaps reward': 'Claim 10 Zaps every 24 hours just by logging in.',
-            '5 daily free Anima runs': 'Free runs on our balanced Anima model.',
+            '20 daily free Anima runs': 'Free runs on our balanced Anima model.',
         },
         cta: 'Start free',
         popular: false,
@@ -71,7 +71,7 @@ const plans: Plan[] = [
         features: [
             '500 monthly Zaps',
             '100 daily free Fast/Standard runs',
-            '15 daily free Anima runs',
+            '100 daily free Anima runs',
             '25% off Premium/Ultra runs',
             'Quarterly billing available',
         ],
@@ -95,7 +95,7 @@ const plans: Plan[] = [
         features: [
             '2,500 monthly Zaps',
             '300 daily free Fast/Standard runs',
-            '50 daily free Anima runs',
+            '500 daily free Anima runs',
             '60% off Premium/Ultra runs (B2B)',
             'API access & Dedicated GPU Cluster',
             'Unlimited B2B API requests (no daily caps)',
@@ -117,7 +117,7 @@ const FEATURE_CATEGORIES = [
         name: 'Generations & Credits',
         features: [
             { row: 'Monthly Zaps included', free: '10 (daily)', pro: '500', arch: '2,500', tooltip: 'Zaps are credits used for high-end AI generations.' },
-            { row: 'Daily Free Anima Runs', free: '5', pro: '15', arch: '50', tooltip: 'Free generations using the Anima architecture.' },
+            { row: 'Daily Free Anima Runs', free: '20', pro: '100', arch: '500', tooltip: 'Free generations using the Anima architecture.' },
             { row: 'Daily Free Fast/Standard Runs', free: 'Pay per run', pro: '100', arch: '300', tooltip: 'High-speed generations on standard models.' },
             { row: 'Overage Credit Discount', free: '—', pro: '25%', arch: '60% (B2B)', tooltip: 'Discount on extra Zap packs.' },
         ]

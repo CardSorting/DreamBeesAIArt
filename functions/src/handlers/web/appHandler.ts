@@ -62,7 +62,7 @@ const PRICING_PAGE_SEO: Record<string, PricingPageConfig> = {
                         'name': 'What is included in the Alchemist plan?',
                         'acceptedAnswer': {
                             '@type': 'Answer',
-                            'text': 'The Alchemist plan ($29/month or $23/month billed annually) includes 500 monthly Zaps, 100 daily free Fast/Standard runs, 15 daily free Anima runs, and a 25% discount on Premium/Ultra runs.'
+                            'text': 'The Alchemist plan ($29/month or $23/month billed annually) includes 500 monthly Zaps, 100 daily free Fast/Standard runs, 100 daily free Anima runs, and a 25% discount on Premium/Ultra runs.'
                         }
                     },
                     {
@@ -70,7 +70,7 @@ const PRICING_PAGE_SEO: Record<string, PricingPageConfig> = {
                         'name': 'What does the Architect plan offer?',
                         'acceptedAnswer': {
                             '@type': 'Answer',
-                            'text': 'The Architect plan ($99/month or $79/month billed annually) includes 2,500 monthly Zaps, 300 daily free Fast/Standard runs, 50 daily free Anima runs, a 60% developer discount, and full API access with a 99.9% uptime SLA.'
+                            'text': 'The Architect plan ($99/month or $79/month billed annually) includes 2,500 monthly Zaps, 300 daily free Fast/Standard runs, 500 daily free Anima runs, a 60% developer discount, and full API access with a 99.9% uptime SLA.'
                         }
                     },
                     {
