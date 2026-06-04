@@ -34,6 +34,7 @@ export async function createCheckoutSession(userId, email, priceId, successUrl, 
         ],
         metadata: {
             userId: userId,
+            priceId: priceId
         },
         success_url: successUrl,
         cancel_url: cancelUrl,

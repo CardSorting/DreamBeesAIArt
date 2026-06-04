@@ -99,7 +99,7 @@ export const MODEL_COSTS = {
 } as const;
 
 export function getModelCost(modelId: string): number {
-    if (modelId === 'anima') return 0;
+    if (modelId === 'anima') return MODEL_COSTS.STANDARD;
     if (MODEL_CATEGORIES.ULTRA.some(id => id === modelId)) return MODEL_COSTS.ULTRA;
     if (MODEL_CATEGORIES.PREMIUM.some(id => id === modelId)) return MODEL_COSTS.PREMIUM;
     if (MODEL_CATEGORIES.FAST.some(id => id === modelId)) return MODEL_COSTS.FAST;

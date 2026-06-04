@@ -22,25 +22,64 @@ export class CostOrchestrator {
     modelId: string,
     isPremiumUser: boolean,
     aspectRatio: string,
-    steps?: number
+    userData?: any
   ): number {
+    const now = new Date();
+    const todayStr = `${now.getUTCFullYear()}-${(now.getUTCMonth() + 1).toString().padStart(2, '0')}-${now.getUTCDate().toString().padStart(2, '0')}`;
+
+    const userTier = userData?.tier || 'free';
+
+    // 1. Handle Anima model (free but not unlimited)
     if (modelId === 'anima') {
-        return 0;
+        const animaDate = userData?.animaDate;
+        const animaCount = userData?.animaCount || 0;
+        const currentTodayCount = (animaDate === todayStr) ? animaCount : 0;
+        
+        let freeLimit = 5; // Default Free tier limit
+        let overageCost: number = MODEL_COSTS.STANDARD; // 0.25 zaps
+        
+        if (userTier === 'architect') {
+            freeLimit = 50;
+            overageCost = 0.05;
+        } else if (userTier === 'pro') {
+            freeLimit = 15;
+            overageCost = 0.1;
+        }
+
+        if (currentTodayCount < freeLimit) {
+            return 0;
+        }
+        return overageCost;
     }
 
-    // 1. ULTRA tier (ideogram-4-nf4) is running on H100 and always costs 2.0 zaps for all users
+    // 2. ULTRA tier (ideogram-4-nf4) is running on H100
     if (MODEL_CATEGORIES.ULTRA.includes(modelId as any)) {
-        return MODEL_COSTS.ULTRA;
+        if (userTier === 'architect') return 0.8; // 60% discount
+        if (userTier === 'pro') return 1.5; // 25% discount
+        return MODEL_COSTS.ULTRA; // 2.0 zaps
     }
 
-    // 2. PREMIUM tier (wai-illustrious, nova-3d-cg-xl) costs 1.0 zaps for all users
+    // 3. PREMIUM tier (wai-illustrious, nova-3d-cg-xl) runs on A100
     if (MODEL_CATEGORIES.PREMIUM.includes(modelId as any)) {
-        return MODEL_COSTS.PREMIUM;
+        if (userTier === 'architect') return 0.4; // 60% discount
+        if (userTier === 'pro') return 0.75; // 25% discount
+        return MODEL_COSTS.PREMIUM; // 1.0 zaps
     }
 
-    // For FAST and STANDARD tiers: free/unlimited for subscribers (isPremiumUser), costs credits for standard/free users
+    // 4. FAST (z-image-turbo-a100) and STANDARD tiers
     if (isPremiumUser) {
-        return 0;
+        // Enforce daily fair-use cap of standard/fast generations
+        const stdFastDate = userData?.stdFastDate;
+        const stdFastCount = userData?.stdFastCount || 0;
+        const currentTodayCount = (stdFastDate === todayStr) ? stdFastCount : 0;
+
+        const fairUseLimit = userTier === 'architect' ? 300 : 100;
+        const overageCost = userTier === 'architect' ? 0.05 : 0.1;
+
+        if (currentTodayCount < fairUseLimit) {
+            return 0; // Free under fair use daily cap
+        }
+        return overageCost;
     }
 
     if (MODEL_CATEGORIES.FAST.includes(modelId as any)) {
@@ -61,28 +100,28 @@ export class CostOrchestrator {
     database: any,
     cachedUserData?: any // Optional pre-loaded data
   ): Promise<CostValidationResult> {
-    // 1. Calculate final cost
-    const finalCost = this.calculateFinalCost(modelId, isPremiumUser, aspectRatio);
-
-    // 2. Doc lookup: Use cache or fetch
+    // 1. Doc lookup: Use cache or fetch first
     let userData = cachedUserData;
     if (!userData) {
       const userDoc = await database.collection('users').doc(initiatorUid).get();
       if (!userDoc.exists) {
-        return { allowed: false, estimatedCost: finalCost, reason: 'User not found' };
+        return { allowed: false, estimatedCost: 0.25, reason: 'User not found' };
       }
       userData = userDoc.data();
     }
+
+    // 2. Calculate final cost using userData
+    const finalCost = this.calculateFinalCost(modelId, isPremiumUser, aspectRatio, userData);
+
     const balance = userData.zaps || 0;
-    const tier = userData.tier || 'free';
-    const isSubscriber = tier === 'pro' || tier === 'architect';
 
     // A. Check balance (Subscribers have 'unlimited' zaps which bypasses the comparison)
     if (balance !== 'unlimited' && balance < finalCost) {
+      const balanceStr = typeof balance === 'number' ? balance.toFixed(2) : String(balance);
       return {
         allowed: false,
         estimatedCost: finalCost,
-        reason: `Insufficient balance. Available: ${balance.toFixed(1)}, Required: ${finalCost.toFixed(1)}`
+        reason: `Insufficient balance. Available: ${balanceStr}, Required: ${finalCost.toFixed(2)}`
       };
     }
 

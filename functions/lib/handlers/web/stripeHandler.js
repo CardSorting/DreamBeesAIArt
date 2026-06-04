@@ -27,14 +27,18 @@ export const handleStripeWebhook = async (req, res) => {
             await db.runTransaction(async (t) => {
                 const requestId = `stripe_evt_${event.id}`;
                 if (mode === 'subscription') {
-                    // Subscription Activation - 500 Zaps Bonus
-                    const creditResult = await Wallet.credit(userId, 500, requestId, { type: 'subscription_activation', stripeSessionId: session.id }, 'zaps', t);
+                    // Subscription Activation - credit Zaps bonus based on plan
+                    const priceId = session.metadata?.priceId;
+                    const tier = priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' ? 'architect' : 'pro';
+                    const zapsToCredit = tier === 'architect' ? 2500 : 500;
+                    const creditResult = await Wallet.credit(userId, zapsToCredit, requestId, { type: 'subscription_activation', stripeSessionId: session.id }, 'zaps', t);
                     if (!creditResult.idempotent) {
-                        logger.info(`[Subscription] Activated for user ${userId}. Credited 500 Zaps.`);
+                        logger.info(`[Subscription] Activated ${tier} for user ${userId}. Credited ${zapsToCredit} Zaps.`);
                         t.update(db.collection('users').doc(userId), {
                             subscriptionStatus: 'active',
                             subscriptionId: session.subscription,
-                            stripeCustomerId: customerId
+                            stripeCustomerId: customerId,
+                            tier: tier
                         });
                     }
                     else {
@@ -49,13 +53,13 @@ export const handleStripeWebhook = async (req, res) => {
                         zapsToAdd = 50;
                     }
                     else if (amount === 999) {
-                        zapsToAdd = 120;
+                        zapsToAdd = 150;
                     }
                     else if (amount === 1999 || amount === 2000) {
-                        zapsToAdd = 300;
+                        zapsToAdd = 350;
                     }
                     else if (amount === 4999) {
-                        zapsToAdd = 900;
+                        zapsToAdd = 1000;
                     }
                     if (zapsToAdd > 0) {
                         await Wallet.credit(userId, zapsToAdd, requestId, { type: 'purchase', currency: 'zaps', amount: amount }, 'zaps', t);
@@ -74,11 +78,14 @@ export const handleStripeWebhook = async (req, res) => {
                     const userSnapshot = await t.get(db.collection('users').where('stripeCustomerId', '==', customerId).limit(1));
                     if (!userSnapshot.empty) {
                         const userDoc = userSnapshot.docs[0];
+                        const userData = userDoc.data();
                         const userId = userDoc.id;
-                        const creditResult = await Wallet.credit(userId, 500, requestId, { type: 'subscription_cycle', invoiceId: invoice.id }, 'zaps', t);
+                        const tier = userData.tier || 'free';
+                        const zapsToCredit = tier === 'architect' ? 2500 : 500;
+                        const creditResult = await Wallet.credit(userId, zapsToCredit, requestId, { type: 'subscription_cycle', invoiceId: invoice.id }, 'zaps', t);
                         if (!creditResult.idempotent) {
                             t.update(userDoc.ref, { subscriptionStatus: 'active' });
-                            logger.info(`[Invoice] Renewed subscription for ${userId}`);
+                            logger.info(`[Invoice] Renewed subscription (${tier}) for ${userId}`);
                         }
                     }
                 });
@@ -90,7 +97,10 @@ export const handleStripeWebhook = async (req, res) => {
             const userSnapshot = await db.collection('users').where('stripeCustomerId', '==', customerId).limit(1).get();
             if (!userSnapshot.empty) {
                 const userId = userSnapshot.docs[0].id;
-                await db.collection('users').doc(userId).update({ subscriptionStatus: 'inactive' });
+                await db.collection('users').doc(userId).update({
+                    subscriptionStatus: 'inactive',
+                    tier: 'free'
+                });
             }
         }
         res.json({ received: true });

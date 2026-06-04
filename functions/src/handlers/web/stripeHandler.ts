@@ -35,7 +35,7 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                 if (mode === 'subscription') {
                     // Subscription Activation - credit Zaps bonus based on plan
                     const priceId = session.metadata?.priceId;
-                    const tier = priceId === 'price_architect_pro' ? 'architect' : 'pro';
+                    const tier = priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' ? 'architect' : 'pro';
                     const zapsToCredit = tier === 'architect' ? 2500 : 500;
 
                     const creditResult = await Wallet.credit(
@@ -65,9 +65,9 @@ export const handleStripeWebhook = async (req: any, res: any) => {
                     let zapsToAdd = 0;
 
                     if (amount === 499 || amount === 500) { zapsToAdd = 50; }
-                    else if (amount === 999) { zapsToAdd = 120; }
-                    else if (amount === 1999 || amount === 2000) { zapsToAdd = 300; }
-                    else if (amount === 4999) { zapsToAdd = 900; }
+                    else if (amount === 999) { zapsToAdd = 150; }
+                    else if (amount === 1999 || amount === 2000) { zapsToAdd = 350; }
+                    else if (amount === 4999) { zapsToAdd = 1000; }
 
                     if (zapsToAdd > 0) {
                         await Wallet.credit(

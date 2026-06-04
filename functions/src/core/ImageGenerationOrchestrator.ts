@@ -7,6 +7,7 @@
 import { ImageGenerationRequest } from '../domain/models/ImageGenerationRequest.js';
 import { PromptPreprocessor } from './PromptPreprocessor.js';
 import { CostOrchestrator, CostValidationResult } from './CostOrchestrator.js';
+import { MODEL_CATEGORIES } from '../lib/modelConventions.js';
 import { ForensicLogger } from '../lib/forensics.js';
 import { SubstrateHealth } from '../lib/substrateHealth.js';
 import { Wallet } from '../lib/wallet.js';
@@ -91,7 +92,7 @@ export class ImageGenerationOrchestrator {
 
       forensic.checkpoint('transaction_prepared');
 
-      // 6. ATOMIC SUBMISSION: Transactional Debit + Queue Document
+      // 6. ATOMIC SUBMISSION: Transactional Debit + Queue Document + Daily Usage updates
       let shouldEnqueue = true;
       await database.runTransaction(async (t: any) => {
           const queueRef = database.collection('generation_queue').doc(requestId);
@@ -126,6 +127,35 @@ export class ImageGenerationOrchestrator {
               t,
               database
           );
+
+          // C. Update Daily Usage Counters for fair use & free limits
+          const userRef = database.collection('users').doc(sanitizedRequest.initiatorUid);
+          const nowDate = new Date();
+          const todayStr = `${nowDate.getUTCFullYear()}-${(nowDate.getUTCMonth() + 1).toString().padStart(2, '0')}-${nowDate.getUTCDate().toString().padStart(2, '0')}`;
+
+          const updates: any = {};
+          if (sanitizedRequest.modelId === 'anima') {
+              if (userData.animaDate === todayStr) {
+                  updates.animaCount = FieldValue.increment(1);
+              } else {
+                  updates.animaCount = 1;
+                  updates.animaDate = todayStr;
+              }
+          } else {
+              const isFastOrStandard = MODEL_CATEGORIES.FAST.includes(sanitizedRequest.modelId as any) || MODEL_CATEGORIES.STANDARD.includes(sanitizedRequest.modelId as any);
+              if (isFastOrStandard) {
+                  if (userData.stdFastDate === todayStr) {
+                      updates.stdFastCount = FieldValue.increment(1);
+                  } else {
+                      updates.stdFastCount = 1;
+                      updates.stdFastDate = todayStr;
+                  }
+              }
+          }
+
+          if (Object.keys(updates).length > 0) {
+              t.update(userRef, updates);
+          }
       });
 
       forensic.checkpoint('submission_complete');
