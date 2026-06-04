@@ -9,16 +9,10 @@ import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+// SEO metadata injected server-side by the `web` cloud function
+// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'AI Art Subscription Plans | Alchemist & Architect Tiers | DreamBees',
-    description:
-        'Pick the right AI image generation plan. Alchemist ($29/mo) for daily creators, Architect ($99/mo) for production scale and API access. Annual billing saves 20%.',
-    alternates: { canonical: '/pricing/plans' },
-};
 
 type Plan = {
     name: string;

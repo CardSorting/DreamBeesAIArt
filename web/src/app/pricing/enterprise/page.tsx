@@ -4,16 +4,10 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Building2, Crown, Shield, Server, Users, ArrowRight, Check, Sparkles, Mail } from 'lucide-react';
+// SEO metadata injected server-side by the `web` cloud function
+// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'DreamBees Enterprise | Dedicated GPU Clusters & Custom AI Art API',
-    description:
-        'Production-grade AI image generation for teams. Dedicated A100/H100 clusters, custom model fine-tuning, 99.9% uptime SLA, and priority support.',
-    alternates: { canonical: '/pricing/enterprise' },
-};
 
 const FEATURES = [
     { icon: Server, title: 'Dedicated A100/H100 clusters', desc: 'Private GPU nodes, isolated from public traffic. Scale from 1 to 32 GPUs.' },

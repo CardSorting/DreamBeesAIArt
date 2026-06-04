@@ -3,10 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import {
     User, CreditCard, History, Settings, LogOut, Zap, Crown,
-    Shield, Loader2, Sparkles, Code, ChevronLeft, ChevronRight, Coins, Heart, Bell, BookOpen
+    Loader2, Code, ChevronLeft, ChevronRight, Coins, Heart
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -17,7 +16,6 @@ type NavItem = {
     label: string;
     icon: any;
     architectOnly?: boolean;
-    freeOnly?: boolean;
 };
 
 const NAV: NavItem[] = [
@@ -30,6 +28,15 @@ const NAV: NavItem[] = [
     { href: '/account/settings', label: 'Settings', icon: Settings },
 ];
 
+/**
+ * Authenticated /account/* layout.
+ * Client component (uses useAuth, useState, useEffect).
+ *
+ * SEO note: the Firebase `web` cloud function injects
+ * `<meta name="robots" content="noindex, nofollow">` for all
+ * /account/* routes via the noindexRoutes configuration in
+ * appHandler.ts, so authenticated pages are kept out of search indexes.
+ */
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
     const { user, userData, loading, logout } = useAuth();
     const router = useRouter();
@@ -40,6 +47,28 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         if (typeof window !== 'undefined') {
             setCollapsed(localStorage.getItem('web_account_sidebar_collapsed') === 'true');
         }
+    }, []);
+
+    // Inject noindex/nofollow meta tag for authenticated routes so search
+    // engines don't index user-specific dashboards. Since /account/* pages
+    // require auth, no unauthenticated crawler should ever see them, but
+    // this belt-and-suspenders tag prevents any leak (e.g. shared public
+    // bookmarks, accidental public profile links).
+    useEffect(() => {
+        if (typeof document === 'undefined') return;
+        let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'robots');
+            document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', 'noindex, nofollow, nocache');
+        return () => {
+            // On unmount, restore default indexing so we don't pollute other routes
+            // (though this layout only wraps /account/*, so it's a safety net).
+            const m = document.querySelector('meta[name="robots"]');
+            if (m) m.setAttribute('content', 'index, follow');
+        };
     }, []);
 
     useEffect(() => {
@@ -61,7 +90,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     }
 
     const tier = userData?.tier || 'free';
-    const zaps = userData?.zaps ?? (tier === 'free' ? 10 : 'unlimited');
     const isCurrent = (href: string) => {
         if (href === '/account') return pathname === '/account';
         return pathname === href || pathname?.startsWith(href + '/');
@@ -86,7 +114,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         <div className="min-h-screen bg-[#070708] text-white flex flex-col font-[family-name:var(--font-outfit)]">
             <SiteHeader />
             <div className="flex-1 flex pt-24">
-                {/* Sidebar */}
+                {/* Sidebar (desktop) */}
                 <aside
                     className={`border-r border-white/10 p-4 lg:p-6 hidden lg:flex flex-col gap-3 bg-black/30 backdrop-blur-2xl transition-all duration-300 sticky top-24 h-[calc(100vh-6rem)] ${collapsed ? 'w-20 px-3' : 'w-72'
                         }`}
@@ -109,7 +137,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                         </button>
                     </div>
 
-                    {/* Tier badge */}
                     {!collapsed && (
                         <div className="px-3 py-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center gap-3">
                             <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white ${tier === 'free' ? 'bg-zinc-700' : 'bg-purple-500'}`}>
@@ -130,8 +157,8 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                                 key={item.href}
                                 href={item.href}
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer relative ${isCurrent(item.href)
-                                        ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
-                                        : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                                    ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
+                                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
                                     }`}
                             >
                                 <item.icon size={18} className="shrink-0" />

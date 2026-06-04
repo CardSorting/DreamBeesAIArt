@@ -11,16 +11,10 @@ import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+// SEO metadata injected server-side by the `web` cloud function
+// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'Buy AI Generation Credits | Zap Packs from $1.99 | DreamBees',
-    description:
-        'One-time credit packs starting at $1.99. 15 to 2,500 Zaps for AI image generation. Zaps never expire and carry over month to month. Best value with bulk packs.',
-    alternates: { canonical: '/pricing/credits' },
-};
 
 type ZapPack = {
     id: string;

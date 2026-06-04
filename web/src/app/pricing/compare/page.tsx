@@ -6,14 +6,8 @@ import { motion } from 'framer-motion';
 import { Check, Minus, Shield, Sparkles, ArrowRight } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'AI Art Generator Comparison | DreamBees vs Midjourney vs Leonardo',
-    description:
-        'Side-by-side feature and pricing comparison of DreamBees, Midjourney, Leonardo AI, and Adobe Firefly for AI image generation. Honest, no-fluff comparison.',
-    alternates: { canonical: '/pricing/compare' },
-};
+// SEO metadata injected server-side by the `web` cloud function
+// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
 
 const ROWS = [
     { label: 'Monthly price (cheapest paid plan)', db: '$29', mj: '$10', leo: '$12', adobe: '$5' },

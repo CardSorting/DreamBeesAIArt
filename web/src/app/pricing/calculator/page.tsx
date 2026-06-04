@@ -4,16 +4,12 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Calculator, Sparkles, Shield, ArrowRight } from 'lucide-react';
+// Note: SEO metadata for this page is injected server-side by the
+// Firebase `web` cloud function (see functions/src/handlers/web/appHandler.ts)
+// which intercepts requests via the /pricing/calculator rewrite in firebase.json
+// and serves prerendered HTML with full OG/Twitter/JSON-LD tags.
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-    title: 'AI Generation Cost Calculator | Estimate Your Monthly Spend | DreamBees',
-    description:
-        'Calculate your monthly AI image generation costs. Compare pay-as-you-go, Alchemist subscription, and Architect plan pricing to find your best value.',
-    alternates: { canonical: '/pricing/calculator' },
-};
 
 export default function PricingCalculatorPage() {
     const [volume, setVolume] = useState(20000);
