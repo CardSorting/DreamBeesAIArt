@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { auth, db } from '@/lib/firebase';
-import { onAuthStateChanged, User, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { onAuthStateChanged, User, signOut, getRedirectResult } from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 interface AuthContextType {
   user: User | null;
@@ -20,25 +20,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let cancelled = false;
-    let fetchSeq = 0;
+    // Handle redirect results for COOP-compatible login (Google Redirect)
+    getRedirectResult(auth).catch((err) => {
+      console.error('[AuthContext] Redirect login failed:', err);
+    });
+
+    let unsubUserDoc: (() => void) | null = null;
 
     const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
-      const seq = ++fetchSeq;
       setUser(currentUser);
       
+      // Clear previous snapshot listener if it exists
+      if (unsubUserDoc) {
+        unsubUserDoc();
+        unsubUserDoc = null;
+      }
+
       if (currentUser) {
-        getDoc(doc(db, 'users', currentUser.uid))
-          .then((snap) => {
-            if (cancelled || seq !== fetchSeq) return;
-            setUserData(snap.exists() ? snap.data() : null);
-          })
-          .catch((err) => {
-            if (!cancelled && seq === fetchSeq) console.warn('[AuthContext] User data fetch failed:', err);
-          })
-          .finally(() => {
-            if (!cancelled && seq === fetchSeq) setLoading(false);
-          });
+        unsubUserDoc = onSnapshot(doc(db, 'users', currentUser.uid), (snap) => {
+          setUserData(snap.exists() ? snap.data() : null);
+          setLoading(false);
+        }, (err) => {
+          console.warn('[AuthContext] User data fetch failed:', err);
+          setLoading(false);
+        });
       } else {
         setUserData(null);
         setLoading(false);
@@ -46,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
-      cancelled = true;
+      if (unsubUserDoc) unsubUserDoc();
       unsubAuth();
     };
   }, []);

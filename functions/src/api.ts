@@ -219,6 +219,10 @@ export const api = onCall({ memory: "512MiB", timeoutSeconds: 300 }, async (requ
                 const Data = await import("./handlers/data.js");
                 return Data.handleGetGenerationHistory(authRequest);
             }
+            case 'getGenerationStatus': {
+                const Data = await import("./handlers/data.js");
+                return Data.handleGetGenerationStatus(authRequest);
+            }
             case 'getImageDetail': {
                 const Data = await import("./handlers/data.js");
                 return Data.handleGetImageDetail(authRequest);
