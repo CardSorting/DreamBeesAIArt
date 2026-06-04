@@ -37,7 +37,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'nova-furry-xl',
         name: 'Nova Furry XL',
         description: 'Optimized for furry art and anthropomorphic characters. Auto-tags quality prompts.',
-        image: '/models/nova-furry-xl.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-furry-xl.png',
         type: 'SDXL',
         order: 3,
         isActive: true
@@ -46,7 +46,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'scyrax-pastel',
         name: 'Scyrax Pastel',
         description: 'Soft, pastel color palettes and dreamy atmospheres.',
-        image: '/models/scyrax-pastel.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png',
         type: 'SDXL',
         order: 6,
         isActive: true
@@ -55,7 +55,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'ani-detox',
         name: 'Ani Detox',
         description: 'Clean, crisp anime style with high detail.',
-        image: '/models/ani-detox.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/ani-detox.png',
         type: 'SDXL',
         order: 7,
         isActive: true
@@ -64,7 +64,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'wai-illustrious',
         name: 'Wai Illustrious',
         description: 'High-quality illustrations with enforced quality tags and custom High-Res Fix workflow.',
-        image: '/models/wai-illustrious.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png',
         type: 'SDXL',
         order: 12,
         isActive: true
@@ -73,7 +73,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'rin-anime-blend',
         name: 'Rin Anime Blend',
         description: 'A smooth blend of popular anime models for high-quality results.',
-        image: '/models/rin-anime-blend.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-blend.png',
         type: 'SDXL',
         order: 14,
         isActive: true
@@ -82,7 +82,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'rin-anime-popcute',
         name: 'Rin Anime Popcute',
         description: 'Bright, vibrant, and cute anime style with popping colors.',
-        image: '/models/rin-anime-popcute.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-popcute.png',
         type: 'SDXL',
         order: 15,
         isActive: true
@@ -91,7 +91,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'z-image-turbo-a100',
         name: 'Z-Image Turbo',
         description: 'Ultra-fast image generation model optimized for quick iteration on A100 GPUs.',
-        image: '/models/z-image-turbo-a100.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
         type: 'Image',
         order: 17,
         isActive: true
@@ -100,7 +100,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'anima',
         name: 'Anima',
         description: 'Anime illustration model powered by circlestone-labs/Anima Base v1.0.',
-        image: '/models/anima.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png',
         type: 'Image',
         order: 18,
         isActive: true
@@ -109,7 +109,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'crystal-cuteness',
         name: 'Crystal Cuteness',
         description: 'Adorable and sparkling aesthetics for high-quality cute art.',
-        image: '/models/crystal-cuteness.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png',
         type: 'SDXL',
         order: 19,
         isActive: true
@@ -118,7 +118,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'veretoon-v10',
         name: 'Veretoon V1.0',
         description: 'Vibrant toon-style illustrations with clean outlines.',
-        image: '/models/veretoon-v10.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png',
         type: 'SDXL',
         order: 20,
         isActive: true
@@ -127,7 +127,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'nova-3d-cg-xl',
         name: 'Nova 3D CG XL',
         description: 'Premium SDXL model optimized for high-quality 3D and CGI art with extreme detail.',
-        image: '/models/nova-3d-cg-xl.jpg',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         type: 'Generator',
         order: 22,
         isActive: true
@@ -791,17 +791,17 @@ export function LiteProvider({ children }: { children: ReactNode }) {
             const savedModel = models.find(m => m.id === savedId);
 
             setSelectedModel((current) => {
+                const isValid = (m: AIModel | null) => m && models.some((x) => x.id === m.id);
+                const activeCurrent = isValid(current) ? current : null;
                 if (savedModel) {
-                    if (!current) return savedModel;
-                    if (models.some((m) => m.id === current.id)) return current;
-                    return savedModel;
+                    return activeCurrent ?? savedModel;
                 }
-                return current ?? models[0];
+                return activeCurrent ?? models[0];
             });
         };
 
         const cachedAt = Number(localStorage.getItem('lite_cached_models_fetched_at') || '0');
-        const hasStaleModel = availableModels.some(m => m.id === 'lens');
+        const hasStaleModel = availableModels.some(m => m.id === 'lens') || availableModels.some(m => m.id === 'ideogram-4-nf4');
         if (cachedAt && Date.now() - cachedAt < MODEL_CACHE_TTL_MS && availableModels.length > 0 && !hasStaleModel) {
             pickDefaultModel(availableModels);
             return () => {
