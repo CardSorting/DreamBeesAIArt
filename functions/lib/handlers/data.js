@@ -40,6 +40,42 @@ export const handleGetGenerationHistory = async (request) => {
         throw handleError(_, { uid });
     }
 };
+export const handleGetGenerationStatus = async (request) => {
+    const uid = request.auth.uid;
+    if (!uid) {
+        throw new HttpsError('unauthenticated', "Auth required");
+    }
+    const { jobId } = request.data;
+    if (!jobId) {
+        throw new HttpsError('invalid-argument', "Missing jobId");
+    }
+    try {
+        const doc = await db.collection('generation_queue').doc(jobId).get();
+        if (!doc.exists) {
+            throw new HttpsError('not-found', "Generation job not found");
+        }
+        const data = doc.data();
+        if (data.userId !== uid) {
+            throw new HttpsError('permission-denied', "Unauthorized access to job status");
+        }
+        return {
+            id: doc.id,
+            status: data.status,
+            stage: data.stage,
+            progress: data.progress,
+            imageUrl: data.imageUrl || null,
+            thumbnailUrl: data.thumbnailUrl || null,
+            error: data.error || null,
+            createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
+            completedAt: data.completedAt?.toDate?.()?.toISOString() || data.completedAt
+        };
+    }
+    catch (e) {
+        if (e instanceof HttpsError)
+            throw e;
+        throw handleError(e, { uid, jobId });
+    }
+};
 export const handleGetImageDetail = async (request) => {
     const uid = request.auth.uid;
     if (!uid) {

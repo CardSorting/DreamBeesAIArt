@@ -17,16 +17,14 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima',
-    IDEOGRAM_4_NF4: 'ideogram-4-nf4'
+    ANIMA: 'anima'
 };
 // ==============================================================================
 // 2. Backend Endpoint Mapping (Infrastructure Layer)
 // ==============================================================================
 export const MODEL_ENDPOINTS = {
     [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
-    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run',
-    [MODEL_IDS.IDEOGRAM_4_NF4]: 'https://mariecoderinc--ideogram-4-nf4-inference-ideogram-web.modal.run'
+    [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run'
 };
 export function isValidModelId(id) {
     return Object.values(MODEL_IDS).includes(id);
@@ -51,19 +49,13 @@ export const MODEL_GENERATION_PARAMS = {
         defaultScheduler: 'FlowMatchEuler',
         defaultCfg: 4.5,
         hiresFix: false
-    },
-    [MODEL_IDS.IDEOGRAM_4_NF4]: {
-        defaultWidth: 1024,
-        defaultHeight: 1024,
-        samplerPreset: 'V4_DEFAULT_20',
-        hiresFix: false
     }
 };
 // ==============================================================================
 // 4. Model Categories & Costs (Domain Layer)
 // ==============================================================================
 export const MODEL_CATEGORIES = {
-    ULTRA: ['ideogram-4-nf4'],
+    ULTRA: [],
     PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl'],
     FAST: ['z-image-turbo-a100'],
     STANDARD: [

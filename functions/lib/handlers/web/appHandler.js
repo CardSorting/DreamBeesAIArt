@@ -2,6 +2,124 @@ import { db } from "../../firebaseInit.js";
 import { logger } from "../../lib/utils.js";
 const APP_PAGE_CACHE_MS = 60 * 60 * 1000;
 const pageCache = new Map();
+const PRICING_PAGE_SEO = {
+    '/pricing': {
+        title: 'DreamBees Pricing | AI Art Plans, Credit Packs & Enterprise',
+        desc: 'Flexible pricing for every creator. Choose the Alchemist plan for daily generation power, the Architect plan for API scale, or grab one-time credit packs. Zaps never expire.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'DreamBees Pricing — Plans, Credits & Enterprise',
+        skeletonP: 'Compare plans, credit packs, and enterprise options for AI art generation on DreamBees.',
+        structuredData: [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Product',
+                'name': 'DreamBees Alchemist Plan',
+                'description': 'Unlimited AI image generation with dedicated high-speed GPUs.',
+                'brand': { '@type': 'Brand', 'name': 'DreamBees' },
+                'offers': {
+                    '@type': 'Offer',
+                    'price': '29.00',
+                    'priceCurrency': 'USD',
+                    'priceValidUntil': '2027-12-31',
+                    'availability': 'https://schema.org/InStock',
+                    'url': 'https://dreambeesai.com/pricing/plans'
+                }
+            },
+            {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://dreambeesai.com' },
+                    { '@type': 'ListItem', 'position': 2, 'name': 'Pricing', 'item': 'https://dreambeesai.com/pricing' }
+                ]
+            }
+        ]
+    },
+    '/pricing/plans': {
+        title: 'AI Art Subscription Plans | Alchemist & Architect Tiers | DreamBees',
+        desc: 'Pick the right AI image generation plan. Alchemist ($29/mo) for daily creators, Architect ($99/mo) for production scale and API access. Annual billing saves 20%.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'DreamBees Plans — Alchemist & Architect',
+        skeletonP: 'Subscription plans for AI image generation. Compare features and pricing across all tiers.',
+        structuredData: [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                'mainEntity': [
+                    {
+                        '@type': 'Question',
+                        'name': 'What is included in the Alchemist plan?',
+                        'acceptedAnswer': {
+                            '@type': 'Answer',
+                            'text': 'The Alchemist plan ($29/month or $23/month billed annually) includes 500 monthly Zaps, 100 daily free Fast/Standard runs, 100 daily free Anima runs, and a 25% discount on Premium/Ultra runs.'
+                        }
+                    },
+                    {
+                        '@type': 'Question',
+                        'name': 'What does the Architect plan offer?',
+                        'acceptedAnswer': {
+                            '@type': 'Answer',
+                            'text': 'The Architect plan ($99/month or $79/month billed annually) includes 2,500 monthly Zaps, 300 daily free Fast/Standard runs, 500 daily free Anima runs, a 60% developer discount, and full API access with a 99.9% uptime SLA.'
+                        }
+                    },
+                    {
+                        '@type': 'Question',
+                        'name': 'Can I cancel anytime?',
+                        'acceptedAnswer': {
+                            '@type': 'Answer',
+                            'text': 'Yes. You can cancel, pause, or downgrade your subscription at any time from your account settings. Unused monthly Zaps expire at the end of your billing cycle.'
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    '/pricing/credits': {
+        title: 'Buy AI Generation Credits | Zap Packs from $1.99 | DreamBees',
+        desc: 'One-time credit packs starting at $1.99. 15 to 2,500 Zaps for AI image generation. Zaps never expire and carry over month to month. Best value with bulk packs.',
+        image: '/assets/zap_launchpad_preview.png',
+        skeletonH1: 'Buy Zaps — Credit Packs for AI Generation',
+        skeletonP: 'Top up your creative power with one-time credit packs. Choose from 7 tiers to fit any workflow.',
+        structuredData: [
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Product',
+                'name': 'DreamBees Credit Packs',
+                'description': 'One-time credit packs for AI image generation. Zaps never expire.',
+                'brand': { '@type': 'Brand', 'name': 'DreamBees' },
+                'offers': [
+                    { '@type': 'Offer', 'name': 'Taste Test', 'price': '1.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
+                    { '@type': 'Offer', 'name': 'Starter Pack', 'price': '4.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
+                    { '@type': 'Offer', 'name': 'Pro Booster', 'price': '9.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
+                    { '@type': 'Offer', 'name': 'Studio Vault', 'price': '19.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
+                    { '@type': 'Offer', 'name': 'Infinite Source', 'price': '49.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
+                    { '@type': 'Offer', 'name': 'Mystic Bulk', 'price': '99.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' }
+                ]
+            }
+        ]
+    },
+    '/pricing/compare': {
+        title: 'AI Art Generator Comparison | DreamBees vs Midjourney vs Leonardo',
+        desc: 'Side-by-side feature and pricing comparison of DreamBees, Midjourney, Leonardo AI, and Adobe Firefly for AI image generation. Honest, no-fluff comparison.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'AI Art Generator Comparison',
+        skeletonP: 'Compare DreamBees to leading AI image generators on price, features, and creator-friendly terms.'
+    },
+    '/pricing/enterprise': {
+        title: 'DreamBees Enterprise | Dedicated GPU Clusters & Custom AI Art API',
+        desc: 'Production-grade AI image generation for teams. Dedicated A100/H100 clusters, custom model fine-tuning, 99.9% uptime SLA, and priority support. Talk to our enterprise team.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'DreamBees Enterprise Solutions',
+        skeletonP: 'Dedicated GPU infrastructure, custom model hosting, and SLA-backed support for production AI art workflows.'
+    },
+    '/pricing/calculator': {
+        title: 'AI Generation Cost Calculator | Estimate Your Monthly Spend | DreamBees',
+        desc: 'Calculate your monthly AI image generation costs. Compare pay-as-you-go, Alchemist subscription, and Architect plan pricing to find your best value.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'AI Generation Cost Calculator',
+        skeletonP: 'Estimate monthly AI art generation costs across all DreamBees plans.'
+    }
+};
 export const handleApp = async (req, res) => {
     const path = req.path;
     const cached = pageCache.get(path);
@@ -113,7 +231,30 @@ export const handleApp = async (req, res) => {
                 }
             }
         }
-        // 4. LANDING / SPECIAL PAGES
+        // 4. PRICING SUB-PAGES
+        else if (PRICING_PAGE_SEO[path]) {
+            const cfg = PRICING_PAGE_SEO[path];
+            title = cfg.title;
+            desc = cfg.desc;
+            image = cfg.image;
+            skeletonH1 = cfg.skeletonH1;
+            skeletonP = cfg.skeletonP;
+            if (cfg.structuredData) {
+                structuredData.push(...cfg.structuredData);
+            }
+            // Always add breadcrumb for pricing sub-pages
+            const pathLabel = path.replace('/pricing/', '').replace(/^\w/, c => c.toUpperCase());
+            structuredData.push({
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                'itemListElement': [
+                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': baseUrl },
+                    { '@type': 'ListItem', 'position': 2, 'name': 'Pricing', 'item': `${baseUrl}/pricing` },
+                    { '@type': 'ListItem', 'position': 3, 'name': pathLabel, 'item': canonicalUrl }
+                ]
+            });
+        }
+        // 5. LANDING / SPECIAL PAGES
         else if (path === '/landing' || path === '/') {
             structuredData.push({
                 "@context": "https://schema.org",

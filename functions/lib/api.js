@@ -150,10 +150,46 @@ export const api = onCall({ memory: "512MiB", timeoutSeconds: 300 }, async (requ
                 const Billing = await import("./handlers/billing.js");
                 return Billing.handleUpdateAutoReplenishSettings(authRequest);
             }
+            case 'createDynamicCreditPack': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleCreateDynamicCreditPack(authRequest);
+            }
+            case 'pauseSubscription': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handlePauseSubscription(authRequest);
+            }
+            case 'resumeSubscription': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleResumeSubscription(authRequest);
+            }
+            case 'downgradeSubscription': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleDowngradeSubscription(authRequest);
+            }
+            case 'reactivateSubscription': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleReactivateSubscription(authRequest);
+            }
+            case 'claimRetentionOffer': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleClaimRetentionOffer(authRequest);
+            }
+            case 'logChurnEvent': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleLogChurnEvent(authRequest);
+            }
+            case 'getChurnHistory': {
+                const Billing = await import("./handlers/billing.js");
+                return Billing.handleGetChurnHistory(authRequest);
+            }
             // Data & Ratings
             case 'getGenerationHistory': {
                 const Data = await import("./handlers/data.js");
                 return Data.handleGetGenerationHistory(authRequest);
+            }
+            case 'getGenerationStatus': {
+                const Data = await import("./handlers/data.js");
+                return Data.handleGetGenerationStatus(authRequest);
             }
             case 'getImageDetail': {
                 const Data = await import("./handlers/data.js");

@@ -131,15 +131,6 @@ const BUILTIN_MODELS: AIModel[] = [
         type: 'Generator',
         order: 22,
         isActive: true
-    },
-    {
-        id: 'ideogram-4-nf4',
-        name: 'Ideogram 4 NF4',
-        description: 'State-of-the-art fast image generation model with high quality text rendering.',
-        image: '/models/ideogram-4-nf4.jpg',
-        type: 'Image',
-        order: 23,
-        isActive: true
     }
 ];
 
@@ -810,7 +801,7 @@ export function LiteProvider({ children }: { children: ReactNode }) {
         };
 
         const cachedAt = Number(localStorage.getItem('lite_cached_models_fetched_at') || '0');
-        const hasStaleModel = availableModels.some(m => m.id === 'lens') || !availableModels.some(m => m.id === 'ideogram-4-nf4');
+        const hasStaleModel = availableModels.some(m => m.id === 'lens');
         if (cachedAt && Date.now() - cachedAt < MODEL_CACHE_TTL_MS && availableModels.length > 0 && !hasStaleModel) {
             pickDefaultModel(availableModels);
             return () => {
@@ -1142,12 +1133,7 @@ export function LiteProvider({ children }: { children: ReactNode }) {
         if (modelId === 'anima') return 0;
         const isPremiumUser = tier === 'pro' || tier === 'architect';
         
-        // 1. ULTRA: ideogram-4-nf4 (always costs 2.0 zaps for all tiers)
-        if (modelId === 'ideogram-4-nf4') {
-            return 2.0;
-        }
-        
-        // 2. PREMIUM: wai-illustrious, nova-3d-cg-xl (always costs 1.0 zaps for all tiers)
+        // 1. PREMIUM: wai-illustrious, nova-3d-cg-xl (always costs 1.0 zaps for all tiers)
         if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) {
             return 1.0;
         }

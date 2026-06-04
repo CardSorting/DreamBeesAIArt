@@ -221,9 +221,6 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
                     finalScheduler = scheduler || 'FlowMatchEuler';
                     hires_fix = false;
                 }
-                else if (modelId === 'ideogram-4-nf4') {
-                    hires_fix = false;
-                }
 
                 const body = (() => {
                     if (modelId === 'z-image-turbo-a100') {
@@ -235,21 +232,6 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
                             width: resolution.width,
                             height: resolution.height
                         };
-                    }
-                    if (modelId === 'ideogram-4-nf4') {
-                        const payload: any = {
-                            prompt: finalPrompt,
-                            model: 'ideogram-4-nf4',
-                            negative_prompt,
-                            width: resolution.width,
-                            height: resolution.height
-                        };
-                        if (steps) payload.steps = steps;
-                        if (cfg) payload.cfg = cfg;
-                        if (!steps && !cfg) {
-                            payload.sampler_preset = 'V4_DEFAULT_20';
-                        }
-                        return payload;
                     }
                     return {
                         prompt: finalPrompt,

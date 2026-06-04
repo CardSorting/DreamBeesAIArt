@@ -38,14 +38,6 @@ export class CostOrchestrator {
             }
             return overageCost;
         }
-        // 2. ULTRA tier (ideogram-4-nf4) is running on H100
-        if (MODEL_CATEGORIES.ULTRA.includes(modelId)) {
-            if (userTier === 'architect')
-                return 0.8; // 60% discount
-            if (userTier === 'pro')
-                return 1.5; // 25% discount
-            return MODEL_COSTS.ULTRA; // 2.0 zaps
-        }
         // 3. PREMIUM tier (wai-illustrious, nova-3d-cg-xl) runs on A100
         if (MODEL_CATEGORIES.PREMIUM.includes(modelId)) {
             if (userTier === 'architect')

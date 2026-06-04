@@ -29,9 +29,13 @@ export const handleStripeWebhook = async (req, res) => {
                 if (mode === 'subscription') {
                     // Subscription Activation - credit Zaps bonus based on plan
                     const priceId = session.metadata?.priceId;
-                    const tier = (priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' || priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual') ? 'architect' : 'pro';
+                    const tier = (priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj' ||
+                        priceId === 'price_1TeOk1IA2zQnWbn5YbTvD7Oj_annual') ? 'architect' : 'pro';
+                    // Alchemist Pro (Monthly, Annual, or Quarterly) all get 500 zaps per month cycle.
+                    // For Quarterly, they still get 500 zaps per month cycle (handled in renewal).
+                    // On activation, we give the first month's allowance.
                     const zapsToCredit = tier === 'architect' ? 2500 : 500;
-                    const creditResult = await Wallet.credit(userId, zapsToCredit, requestId, { type: 'subscription_activation', stripeSessionId: session.id }, 'zaps', t);
+                    const creditResult = await Wallet.credit(userId, zapsToCredit, requestId, { type: 'subscription_activation', stripeSessionId: session.id, priceId }, 'zaps', t);
                     if (!creditResult.idempotent) {
                         logger.info(`[Subscription] Activated ${tier} for user ${userId}. Credited ${zapsToCredit} Zaps.`);
                         t.update(db.collection('users').doc(userId), {
@@ -48,8 +52,13 @@ export const handleStripeWebhook = async (req, res) => {
                 else if (mode === 'payment') {
                     // One-time Payment
                     const amount = session.amount_total;
+                    const priceId = session.metadata?.priceId;
                     let zapsToAdd = 0;
-                    if (amount === 499 || amount === 500) {
+                    // Support explicit priceId matching or fallback to amount matching
+                    if (priceId === 'price_1TePpZIA2zQnWbn5YiEaXajs' || amount === 199) {
+                        zapsToAdd = 15;
+                    } // Taste Test
+                    else if (amount === 499 || amount === 500) {
                         zapsToAdd = 50;
                     }
                     else if (amount === 999) {
@@ -61,8 +70,11 @@ export const handleStripeWebhook = async (req, res) => {
                     else if (amount === 4999) {
                         zapsToAdd = 1000;
                     }
+                    else if (priceId === 'price_1TePpZIA2zQnWbn51HGTpUj6' || amount === 9999) {
+                        zapsToAdd = 2500;
+                    } // Mystic Bulk
                     if (zapsToAdd > 0) {
-                        await Wallet.credit(userId, zapsToAdd, requestId, { type: 'purchase', currency: 'zaps', amount: amount }, 'zaps', t);
+                        await Wallet.credit(userId, zapsToAdd, requestId, { type: 'purchase', currency: 'zaps', amount: amount, priceId }, 'zaps', t);
                         t.update(db.collection('users').doc(userId), {
                             stripeCustomerId: customerId,
                             purchasedZaps: FieldValue.increment(zapsToAdd)

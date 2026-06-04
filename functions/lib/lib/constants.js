@@ -9,7 +9,7 @@ export const VALID_MODELS = [
     'wai-illustrious',
     'rin-anime-blend', 'rin-anime-popcute',
     'crystal-cuteness', 'veretoon-v10',
-    'nova-3d-cg-xl', 'z-image-turbo-a100', 'anima', 'ideogram-4-nf4'
+    'nova-3d-cg-xl', 'z-image-turbo-a100', 'anima'
 ];
 /**
  * Active models excluding deprecated ones
@@ -31,8 +31,7 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima',
-    IDEOGRAM_4_NF4: 'ideogram-4-nf4'
+    ANIMA: 'anima'
 };
 export const MODELS_DB = VALID_MODELS;
 export const B2_ENDPOINT = process.env.B2_ENDPOINT;
