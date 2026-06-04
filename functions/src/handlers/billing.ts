@@ -6,9 +6,11 @@ import { HttpsError } from "firebase-functions/v2/https";
 import Stripe from "stripe";
 
 // ----------------------------------------------------------------------------
-// Pricing catalog (server-side source of truth for new credit pack ladder)
+// CONFIGURATION & CATALOG
 // ----------------------------------------------------------------------------
-const ZAP_PACK_CATALOG: Record<string, { zaps: number; unitPriceCents: number; priceId?: string; label: string }> = {
+// Price IDs should ideally come from environment variables or a remote config.
+// These match the values in stripe_setup_output.json.
+const ZAP_PACK_CATALOG: Record<string, { zaps: number; unitPriceCents: number; priceId: string; label: string }> = {
     taste: { zaps: 15, unitPriceCents: 199, priceId: 'price_1TePpZIA2zQnWbn5YiEaXajs', label: 'Taste Test' },
     starter: { zaps: 50, unitPriceCents: 499, priceId: 'price_1TeOk2IA2zQnWbn5v0I8HQYB', label: 'Starter Pack' },
     booster: { zaps: 150, unitPriceCents: 999, priceId: 'price_1TeOk3IA2zQnWbn5u8JeE7Z0', label: 'Pro Booster' },
@@ -19,16 +21,36 @@ const ZAP_PACK_CATALOG: Record<string, { zaps: number; unitPriceCents: number; p
 
 const DYNAMIC_PACK_MIN_ZAPS = 50;
 const DYNAMIC_PACK_MAX_ZAPS = 10000;
-const DYNAMIC_PACK_CENTS_PER_ZAP = 5; // 5 cents per Zap
+const DYNAMIC_PACK_CENTS_PER_ZAP = 5;
+
+// Helper for logging lifecycle events (churn, retention, etc.)
+async function logBillingEvent(uid: string, event: { type: string; [key: string]: any }) {
+    try {
+        await db.collection('users').doc(uid).collection('churnEvents').add({
+            ...event,
+            createdAt: FieldValue.serverTimestamp(),
+        });
+    } catch (err) {
+        logger.error(`[BillingEvent] Failed to log ${event.type} for ${uid}`, err);
+    }
+}
+
+const getStripe = () => new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { 
+    apiVersion: '2023-10-16' as any 
+});
 
 // ----------------------------------------------------------------------------
-// Existing handlers (unchanged behavior)
+// CORE BILLING HANDLERS
 // ----------------------------------------------------------------------------
+
+/**
+ * Creates a Stripe Checkout session for a predefined credit pack or subscription.
+ */
 export const handleCreateStripeCheckout = async (request: RequestWithAuth<any>) => {
     const { priceId, successUrl, cancelUrl, mode } = request.data;
     const uid = request.auth.uid;
     const email = request.auth.token.email;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const userRef = db.collection('users').doc(uid);
     let user = (request as any).cachedUserData;
@@ -36,39 +58,50 @@ export const handleCreateStripeCheckout = async (request: RequestWithAuth<any>) 
         const userDoc = await userRef.get();
         user = (userDoc.data() as any) || {};
     }
+
+    // Rate limit checkout creation to prevent abuse/errors
     const now = new Date();
     const lastCheckout = user.lastCheckoutSessionTime?.toDate ? user.lastCheckoutSessionTime.toDate() : new Date(0);
-
-    if (now.getTime() - lastCheckout.getTime() < 60000) {
-        throw new Error("Please wait a minute.");
+    if (now.getTime() - lastCheckout.getTime() < 30000) {
+        throw new HttpsError("resource-exhausted", "Please wait a moment before starting another checkout.");
     }
 
     await userRef.set({ lastCheckoutSessionTime: now }, { merge: true });
+
     try {
         const sessionUrl = await createCheckoutSession(uid, email, priceId, successUrl, cancelUrl, mode);
+        if (!sessionUrl) {
+            throw new Error("Stripe failed to return a checkout URL.");
+        }
         return { url: sessionUrl };
     } catch (error) {
         throw handleError(error, { uid, context: "Stripe Checkout" });
     }
 };
 
+/**
+ * Creates a Stripe Customer Portal session for managing subscriptions/billing.
+ */
 export const handleCreateStripePortalSession = async (request: RequestWithAuth<any>) => {
     const { returnUrl } = request.data;
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
+
     let userData = (request as any).cachedUserData;
     if (!userData) {
         const userDoc = await db.collection('users').doc(uid).get();
         userData = userDoc.data() as any;
         if (!userDoc.exists) {
-            throw new Error("No subscription");
+            throw new HttpsError("not-found", "User profile not found.");
         }
     }
+
     if (!userData?.stripeCustomerId) {
-        throw new Error("No subscription");
+        throw new HttpsError("failed-precondition", "No active subscription found for this account.");
     }
+
     try {
-        const url = await createPortalSession(userData.stripeCustomerId, returnUrl || 'https://dreambees.app');
+        const url = await createPortalSession(userData.stripeCustomerId, returnUrl || 'https://dreambees.app/account');
         return { url };
     } catch (error) {
         throw handleError(error, { uid, context: "Stripe Portal" });
@@ -153,7 +186,7 @@ export const handleCreateDynamicCreditPack = async (request: RequestWithAuth<any
     const { zaps, successUrl, cancelUrl } = request.data;
     const uid = request.auth.uid;
     const email = request.auth.token.email;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const numZaps = Math.floor(Number(zaps));
     if (!Number.isFinite(numZaps) || numZaps < DYNAMIC_PACK_MIN_ZAPS || numZaps > DYNAMIC_PACK_MAX_ZAPS) {
@@ -169,15 +202,17 @@ export const handleCreateDynamicCreditPack = async (request: RequestWithAuth<any
         const userDoc = await userRef.get();
         user = (userDoc.data() as any) || {};
     }
+
     const now = new Date();
     const lastCheckout = user.lastCheckoutSessionTime?.toDate ? user.lastCheckoutSessionTime.toDate() : new Date(0);
-    if (now.getTime() - lastCheckout.getTime() < 60000) {
-        throw new Error("Please wait a minute.");
+    if (now.getTime() - lastCheckout.getTime() < 30000) {
+        throw new HttpsError("resource-exhausted", "Please wait a moment before starting another checkout.");
     }
+
     await userRef.set({ lastCheckoutSessionTime: now }, { merge: true });
 
     try {
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { apiVersion: '2023-10-16' as any });
+        const stripe = getStripe();
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             payment_method_types: ['card'],
@@ -212,12 +247,11 @@ export const handleCreateDynamicCreditPack = async (request: RequestWithAuth<any
 
 // ----------------------------------------------------------------------------
 // NEW: Pause subscription (snooze 1/2/3 months)
-// Stores pausedUntil on user doc; webhook handler in stripeHandler can honor it
 // ----------------------------------------------------------------------------
 export const handlePauseSubscription = async (request: RequestWithAuth<any>) => {
     const { months } = request.data;
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const numMonths = Math.max(1, Math.min(3, Math.floor(Number(months) || 1)));
     const pausedUntil = new Date();
@@ -227,13 +261,11 @@ export const handlePauseSubscription = async (request: RequestWithAuth<any>) => 
     const userDoc = await userRef.get();
     const userData = userDoc.data() as any;
     if (!userData?.stripeSubscriptionId) {
-        throw new Error("No active subscription to pause.");
+        throw new HttpsError("failed-precondition", "No active subscription found to pause.");
     }
 
     try {
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { apiVersion: '2023-10-16' as any });
-        // Best-effort Stripe pause collection. If not supported (legacy sub),
-        // we still mark pausedUntil locally so the UI can show a paused state.
+        const stripe = getStripe();
         try {
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {
                 pause_collection: {
@@ -252,11 +284,10 @@ export const handlePauseSubscription = async (request: RequestWithAuth<any>) => 
             subscriptionStatus: 'paused',
         }, { merge: true });
 
-        // Log the churn-mitigation event
-        await userRef.collection('churnEvents').add({
+        await logBillingEvent(uid, {
             type: 'pause',
             months: numMonths,
-            createdAt: FieldValue.serverTimestamp(),
+            pausedUntil: pausedUntil.toISOString()
         });
 
         return { success: true, pausedUntil: pausedUntil.toISOString(), months: numMonths };
@@ -270,17 +301,17 @@ export const handlePauseSubscription = async (request: RequestWithAuth<any>) => 
 // ----------------------------------------------------------------------------
 export const handleResumeSubscription = async (request: RequestWithAuth<any>) => {
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const userRef = db.collection('users').doc(uid);
     const userDoc = await userRef.get();
     const userData = userDoc.data() as any;
     if (!userData?.stripeSubscriptionId) {
-        throw new Error("No subscription to resume.");
+        throw new HttpsError("failed-precondition", "No subscription found to resume.");
     }
 
     try {
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { apiVersion: '2023-10-16' as any });
+        const stripe = getStripe();
         try {
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {
                 pause_collection: null as any,
@@ -295,6 +326,8 @@ export const handleResumeSubscription = async (request: RequestWithAuth<any>) =>
             pauseMonths: FieldValue.delete(),
             subscriptionStatus: 'active',
         }, { merge: true });
+
+        await logBillingEvent(uid, { type: 'resume' });
 
         return { success: true };
     } catch (error) {
@@ -322,30 +355,29 @@ const DOWNGRADE_TARGETS: Record<string, { target: string; priceIdMonthly: string
 
 export const handleDowngradeSubscription = async (request: RequestWithAuth<any>) => {
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const userRef = db.collection('users').doc(uid);
     const userDoc = await userRef.get();
     const userData = userDoc.data() as any;
     if (!userData?.stripeSubscriptionId) {
-        throw new Error("No active subscription to downgrade.");
+        throw new HttpsError("failed-precondition", "No active subscription found to downgrade.");
     }
 
     const currentTier = userData.tier;
     if (!currentTier || currentTier === 'free') {
-        throw new Error("Already on free tier.");
+        throw new HttpsError("failed-precondition", "Already on free tier.");
     }
 
     const plan = DOWNGRADE_TARGETS[currentTier];
     if (!plan) {
-        throw new Error(`No downgrade path from ${currentTier}.`);
+        throw new HttpsError("invalid-argument", `No supported downgrade path from ${currentTier}.`);
     }
 
     try {
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { apiVersion: '2023-10-16' as any });
+        const stripe = getStripe();
 
         if (plan.target === 'free') {
-            // Cancel at period end (downgrade to free)
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {
                 cancel_at_period_end: true,
             });
@@ -354,12 +386,10 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
                 downgradeScheduledAt: new Date(),
             }, { merge: true });
         } else {
-            // Switch to a lower Stripe price
             const sub = await stripe.subscriptions.retrieve(userData.stripeSubscriptionId);
             const itemId = sub.items.data[0]?.id;
             if (!itemId) throw new Error("Subscription has no items to update.");
             
-            const currentPriceId = sub.items.data[0]?.price?.id;
             const isAnnual = sub.items.data[0]?.price?.recurring?.interval === 'year';
             const isQuarterly = sub.items.data[0]?.price?.recurring?.interval === 'month' && sub.items.data[0]?.price?.recurring?.interval_count === 3;
             
@@ -367,7 +397,7 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
             if (isAnnual) newPriceId = plan.priceIdAnnual;
             else if (isQuarterly) newPriceId = plan.priceIdQuarterly;
             
-            if (!newPriceId) throw new Error("No price id for target tier.");
+            if (!newPriceId) throw new Error("No price ID for target tier.");
 
             await stripe.subscriptions.update(userData.stripeSubscriptionId, {
                 items: [{ id: itemId, price: newPriceId }],
@@ -379,11 +409,10 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
             }, { merge: true });
         }
 
-        await userRef.collection('churnEvents').add({
+        await logBillingEvent(uid, {
             type: 'downgrade',
             from: currentTier,
-            to: plan.target,
-            createdAt: FieldValue.serverTimestamp(),
+            to: plan.target
         });
 
         return { success: true, newTier: plan.target };
@@ -397,18 +426,17 @@ export const handleDowngradeSubscription = async (request: RequestWithAuth<any>)
 // ----------------------------------------------------------------------------
 export const handleReactivateSubscription = async (request: RequestWithAuth<any>) => {
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const userRef = db.collection('users').doc(uid);
     const userDoc = await userRef.get();
     const userData = userDoc.data() as any;
     if (!userData?.stripeCustomerId) {
-        throw new Error("No Stripe customer found. Please resubscribe via /pricing.");
+        throw new HttpsError("failed-precondition", "No Stripe customer found. Please subscribe via the pricing page.");
     }
 
     try {
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_dummy', { apiVersion: '2023-10-16' as any });
-        // Un-cancel any subscription marked for cancellation
+        const stripe = getStripe();
         const subs = await stripe.subscriptions.list({ customer: userData.stripeCustomerId, status: 'active' });
         for (const sub of subs.data) {
             if (sub.cancel_at_period_end) {
@@ -424,10 +452,7 @@ export const handleReactivateSubscription = async (request: RequestWithAuth<any>
             reactivatedAt: new Date(),
         }, { merge: true });
 
-        await userRef.collection('churnEvents').add({
-            type: 'reactivate',
-            createdAt: FieldValue.serverTimestamp(),
-        });
+        await logBillingEvent(uid, { type: 'reactivate' });
 
         return { success: true };
     } catch (error) {
@@ -437,9 +462,6 @@ export const handleReactivateSubscription = async (request: RequestWithAuth<any>
 
 // ----------------------------------------------------------------------------
 // NEW: Claim a retention offer
-// Accepts { offer: 'discount-30' | 'pause' | 'switch-monthly' | 'bonus-zaps' | 'support' | 'discount-50' }
-// Logs the event to the user's churnEvents subcollection and (for discount offers)
-// returns a Stripe coupon code that the client can apply via Checkout.
 // ----------------------------------------------------------------------------
 const RETENTION_COUPONS: Record<string, { couponId: string; bonusZaps: number; label: string }> = {
     'discount-30': { couponId: 'retention_30_off_3mo', bonusZaps: 0, label: '30% off for 3 months' },
@@ -453,7 +475,7 @@ const RETENTION_COUPONS: Record<string, { couponId: string; bonusZaps: number; l
 export const handleClaimRetentionOffer = async (request: RequestWithAuth<any>) => {
     const { offer, reason } = request.data;
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const cfg = RETENTION_COUPONS[offer];
     if (!cfg) {
@@ -470,13 +492,12 @@ export const handleClaimRetentionOffer = async (request: RequestWithAuth<any>) =
             await userRef.set(updateData, { merge: true });
         }
 
-        await userRef.collection('churnEvents').add({
+        await logBillingEvent(uid, {
             type: 'retention_offer_claimed',
             offer,
             reason: reason || null,
             couponId: cfg.couponId || null,
             bonusZaps: cfg.bonusZaps,
-            createdAt: FieldValue.serverTimestamp(),
         });
 
         return {
@@ -492,13 +513,12 @@ export const handleClaimRetentionOffer = async (request: RequestWithAuth<any>) =
 };
 
 // ----------------------------------------------------------------------------
-// NEW: Log a churn event (used by the cancel/pause/downgrade flows
-// to capture the user's reason and where they dropped off)
+// NEW: Log a churn event
 // ----------------------------------------------------------------------------
 export const handleLogChurnEvent = async (request: RequestWithAuth<any>) => {
     const { type, reason, step, metadata } = request.data;
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     const allowedTypes = new Set([
         'cancel_started',
@@ -516,13 +536,11 @@ export const handleLogChurnEvent = async (request: RequestWithAuth<any>) => {
     }
 
     try {
-        const userRef = db.collection('users').doc(uid);
-        await userRef.collection('churnEvents').add({
+        await logBillingEvent(uid, {
             type,
             reason: reason || null,
             step: step || null,
             metadata: metadata || null,
-            createdAt: FieldValue.serverTimestamp(),
         });
         return { success: true };
     } catch (error) {
@@ -531,11 +549,11 @@ export const handleLogChurnEvent = async (request: RequestWithAuth<any>) => {
 };
 
 // ----------------------------------------------------------------------------
-// NEW: Get the user's churn event history (for analytics dashboards)
+// NEW: Get the user's churn event history
 // ----------------------------------------------------------------------------
 export const handleGetChurnHistory = async (request: RequestWithAuth<any>) => {
     const uid = request.auth.uid;
-    if (!uid) { throw new Error("Unauthenticated"); }
+    if (!uid) { throw new HttpsError("unauthenticated", "User must be logged in."); }
 
     try {
         const snap = await db.collection('users').doc(uid)

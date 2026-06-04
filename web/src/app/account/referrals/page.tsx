@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Copy, Check, Heart, Users, Gift, Share2, TrendingUp } from 'lucide-react';
+import { Sparkles, Copy, Check, Heart, Users, Gift, Share2, TrendingUp, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';

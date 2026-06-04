@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
+import '../../Credits.css';
 
 const PACKS: Record<string, { name: string; zaps: number; price: string; priceId: string; description: string; unitPrice: string }> = {
     taste: { name: 'Taste Test', zaps: 15, price: '1.99', priceId: 'price_1TePpZIA2zQnWbn5YiEaXajs', description: 'Try premium runs for less than a coffee.', unitPrice: '$0.13/Zap' },
@@ -59,42 +60,55 @@ export default function BuyPackClient() {
     };
 
     return (
-        <div className="max-w-2xl mx-auto">
-            <Link href="/account/credits" className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-white font-bold uppercase tracking-widest mb-6">
+        <div className="buy-pack-container">
+            <Link href="/account/credits" className="back-link">
                 <ChevronLeft size={12} /> Back to credits
             </Link>
-            <div className="p-8 rounded-[32px] border border-amber-500/30 bg-amber-500/5 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-black shrink-0">
+            
+            <div className="confirm-card">
+                <div className="confirm-header">
+                    <div className="confirm-icon-wrapper">
                         <Zap size={22} fill="black" />
                     </div>
                     <div>
-                        <div className="text-[10px] font-black uppercase tracking-widest text-amber-400">Confirm purchase</div>
-                        <h1 className="text-2xl font-black">{pack.name}</h1>
+                        <div className="confirm-subtitle">Confirm purchase</div>
+                        <h1 className="confirm-title">{pack.name}</h1>
                     </div>
                 </div>
-                <p className="text-zinc-400 text-sm mb-6">{pack.description}</p>
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                    <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-center">
-                        <div className="text-[10px] font-black uppercase text-zinc-500">You get</div>
-                        <div className="text-2xl font-black text-amber-400 mt-1">{pack.zaps.toLocaleString()} Zaps</div>
+                
+                <p className="confirm-desc">{pack.description}</p>
+                
+                <div className="confirm-stats">
+                    <div className="stat-item">
+                        <div className="stat-label">You get</div>
+                        <div className="stat-value highlight">{pack.zaps.toLocaleString()} Zaps</div>
                     </div>
-                    <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-center">
-                        <div className="text-[10px] font-black uppercase text-zinc-500">You pay</div>
-                        <div className="text-2xl font-black mt-1">${pack.price}</div>
-                        <div className="text-[10px] text-zinc-400 mt-1">{pack.unitPrice}</div>
+                    <div className="stat-item">
+                        <div className="stat-label">You pay</div>
+                        <div className="stat-value">${pack.price}</div>
+                        <div className="pack-unit-price" style={{ marginTop: '4px' }}>{pack.unitPrice}</div>
                     </div>
                 </div>
-                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-200 space-y-1 mb-6">
-                    <div className="flex items-center gap-2"><Shield size={12} /> 14-day no-questions refund</div>
-                    <div className="flex items-center gap-2"><Shield size={12} /> Zaps never expire & carry over monthly</div>
+                
+                <div className="guarantee-box">
+                    <div className="guarantee-item">
+                        <Shield size={12} /> 14-day no-questions refund
+                    </div>
+                    <div className="guarantee-item">
+                        <Shield size={12} /> Zaps never expire & carry over monthly
+                    </div>
                 </div>
+                
                 <button
                     onClick={handleBuy}
                     disabled={loading}
-                    className="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-xs inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="pay-btn"
                 >
-                    {loading ? <Loader2 size={14} className="animate-spin" /> : <>Pay ${pack.price} via Stripe <ArrowRight size={14} /></>}
+                    {loading ? (
+                        <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                        <>Pay ${pack.price} via Stripe <ArrowRight size={14} /></>
+                    )}
                 </button>
             </div>
         </div>

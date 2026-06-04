@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
     User, CreditCard, History, Settings, LogOut, Zap, Crown,
     Loader2, Code, ChevronLeft, ChevronRight, Coins, Heart
@@ -164,14 +165,14 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                     </div>
 
                     {!collapsed && (
-                        <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-inner ${tier === 'free' ? 'bg-zinc-800' : 'bg-gradient-to-br from-purple-500 to-indigo-600'}`}>
-                                <Crown size={16} />
+                        <div className="px-4 py-4 rounded-3xl bg-gradient-to-br from-white/[0.05] to-transparent border border-white/5 flex items-center gap-4 group">
+                            <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-2xl transition-transform group-hover:scale-105 ${tier === 'free' ? 'bg-zinc-800' : 'bg-gradient-to-br from-purple-500 to-indigo-600'}`}>
+                                <Crown size={20} />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-0.5">Membership</div>
-                                <div className="text-xs font-black truncate">
-                                    {tier === 'free' ? 'Dreamer' : tier === 'pro' ? 'Alchemist' : 'Architect'}
+                                <div className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-0.5">Active Plan</div>
+                                <div className="text-sm font-black truncate text-white">
+                                    {tier === 'free' ? 'Dreamer (Free)' : tier === 'pro' ? 'Alchemist (Pro)' : 'Architect (Enterprise)'}
                                 </div>
                             </div>
                         </div>
@@ -193,13 +194,19 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            className={`flex items-center gap-3 px-3 py-2 rounded-xl font-bold text-sm transition-all cursor-pointer relative group ${isCurrent(item.href)
-                                                ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/10'
-                                                : 'text-zinc-500 hover:text-white hover:bg-white/[0.03]'
+                                            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer relative group ${isCurrent(item.href)
+                                                ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20'
+                                                : 'text-zinc-500 hover:text-white hover:bg-white/[0.04]'
                                                 }`}
                                         >
                                             <item.icon size={18} className={`shrink-0 ${isCurrent(item.href) ? 'text-black' : 'text-zinc-600 group-hover:text-zinc-300'}`} />
-                                            {!collapsed && <span>{item.label}</span>}
+                                            {!collapsed && (
+                                                <div className="flex flex-col">
+                                                    <span>{item.label}</span>
+                                                    {item.href === '/account/credits' && <span className="text-[8px] opacity-60 -mt-0.5 font-medium">Credits</span>}
+                                                    {item.href === '/account/subscription' && <span className="text-[8px] opacity-60 -mt-0.5 font-medium">Billing</span>}
+                                                </div>
+                                            )}
                                             {isCurrent(item.href) && !collapsed && (
                                                 <motion.div
                                                     layoutId="active-nav"
