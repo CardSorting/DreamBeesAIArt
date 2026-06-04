@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
-    Crown, Zap, Image as ImageIcon, Clock, ChevronRight, Loader2, ArrowRight, Plus, Sparkles
+    Crown, Zap, Image as ImageIcon, Clock, ChevronRight, Loader2, ArrowRight, Plus, Sparkles,
+    Download, LayoutGrid, Rocket, Gift, Wallet, Settings
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { db } from '@/lib/firebase';
@@ -69,180 +70,271 @@ export default function AccountProfilePage() {
     const alreadyClaimedToday = userData?.lastDailyClaimId === `${today.getUTCFullYear()}${(today.getUTCMonth() + 1).toString().padStart(2, '0')}${today.getUTCDate().toString().padStart(2, '0')}`;
 
     return (
-        <div className="space-y-8">
-            <header>
-                <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">Welcome back, {displayName}</h1>
-                <p className="text-zinc-400 text-sm">Here is your studio at a glance.</p>
+        <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {/* Hero Welcome */}
+            <header className="flex flex-col md:flex-row items-center md:items-end justify-between gap-6">
+                <div className="flex items-center gap-6">
+                    <div className="relative group">
+                        <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-purple-500 to-indigo-600 p-[2px] shadow-2xl shadow-purple-500/20 group-hover:scale-105 transition-transform duration-500">
+                            <div className="w-full h-full rounded-[22px] bg-[#070708] flex items-center justify-center text-4xl font-black uppercase text-white overflow-hidden relative">
+                                {displayName?.[0] || 'D'}
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                            </div>
+                        </div>
+                        <div className="absolute -bottom-2 -right-2 bg-amber-500 text-black p-1.5 rounded-xl border-4 border-[#070708] shadow-lg">
+                            <Zap size={14} fill="currentColor" />
+                        </div>
+                    </div>
+                    <div>
+                        <h1 className="text-3xl md:text-5xl font-black tracking-tighter mb-1 bg-gradient-to-r from-white to-zinc-500 bg-clip-text text-transparent">
+                            Hey, {displayName}
+                        </h1>
+                        <p className="text-zinc-500 text-sm font-medium flex items-center gap-2">
+                            <span>Member of the hive since {memberSince}</span>
+                            <span className="w-1 h-1 rounded-full bg-zinc-800" />
+                            <span className="text-amber-500 font-bold uppercase text-[10px] tracking-widest">{tier} Plan</span>
+                        </p>
+                    </div>
+                </div>
+                <div className="flex gap-2 w-full md:w-auto">
+                    <Link
+                        href="/downloads"
+                        className="flex-1 md:flex-none py-3 px-6 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold text-sm transition-all border border-white/5 flex items-center justify-center gap-2"
+                    >
+                        <Download size={16} /> Workspace
+                    </Link>
+                    <Link
+                        href="/account/settings"
+                        className="p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-white transition-all border border-white/5 flex items-center justify-center"
+                    >
+                        <Settings size={20} />
+                    </Link>
+                </div>
             </header>
 
-            {/* Low balance banner */}
-            {lowBalance && (
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-4"
-                >
-                    <div className="flex items-center gap-3 text-left">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                            <Zap size={18} fill="currentColor" />
-                        </div>
-                        <div>
-                            <h4 className="text-sm font-black">Running low on Zaps</h4>
-                            <p className="text-zinc-400 text-xs mt-0.5">
-                                {typeof zaps === 'number' ? zaps.toFixed(1) : '0'} Zaps remaining. Top up to keep creating.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex gap-2 w-full sm:w-auto shrink-0">
-                        <Link
-                            href="/account/subscription"
-                            className="flex-1 sm:flex-none py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest text-center"
-                        >
-                            Enable auto-replenish
-                        </Link>
-                        <Link
-                            href="/account/credits"
-                            className="flex-1 sm:flex-none py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-black text-xs uppercase tracking-widest text-center"
-                        >
-                            Buy credits
-                        </Link>
-                    </div>
-                </motion.div>
-            )}
-
-            {/* Identity + Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <section className="p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-                    <h3 className="text-sm font-black uppercase tracking-widest text-zinc-400 mb-4">Identity</h3>
-                    <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-purple-500 flex items-center justify-center text-2xl font-black uppercase">
-                            {displayName?.[0] || 'D'}
-                        </div>
-                        <div>
-                            <div className="text-lg font-black">{displayName}</div>
-                            <div className="text-zinc-500 text-xs font-medium">{user?.email}</div>
-                        </div>
-                    </div>
-                    <div className="mt-4 space-y-2 text-xs">
-                        <div className="flex justify-between py-2 border-b border-white/5">
-                            <span className="text-zinc-500 font-bold uppercase tracking-wider">Member since</span>
-                            <span className="font-bold">{memberSince}</span>
-                        </div>
-                        <div className="flex justify-between py-2">
-                            <span className="text-zinc-500 font-bold uppercase tracking-wider">Plan</span>
-                            <span className="font-bold capitalize">
-                                {tier === 'free' ? 'Dreamer' : tier === 'pro' ? 'Alchemist Pro' : 'Architect'}
-                            </span>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl flex flex-col">
-                    <h3 className="text-sm font-black uppercase tracking-widest text-zinc-400 mb-4">Usage stats</h3>
-                    <p className="text-zinc-400 text-xs leading-relaxed mb-4">
-                        You are on the <strong>{tier === 'free' ? 'Dreamer' : tier === 'pro' ? 'Alchemist' : 'Architect'}</strong> plan. You have generated a total of <strong>{imageCount ?? '—'}</strong> assets.
-                    </p>
-                    <div className="grid grid-cols-2 gap-3 mt-auto">
-                        <div className="p-3 rounded-2xl bg-white/5 border border-white/5 text-center">
-                            <div className="text-[9px] font-black uppercase text-zinc-500 mb-1">Total</div>
-                            <div className="text-xl font-black text-amber-500">{imageCount ?? '—'}</div>
-                        </div>
-                        <div className="p-3 rounded-2xl bg-white/5 border border-white/5 text-center">
-                            <div className="text-[9px] font-black uppercase text-zinc-500 mb-1">Zaps</div>
-                            <div className="text-xl font-black text-purple-500">{zaps === 'unlimited' ? '∞' : zaps}</div>
-                        </div>
-                    </div>
-                </section>
+            {/* Quick Status Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatusCard
+                    title="Available Credits"
+                    value={zaps === 'unlimited' ? '∞' : zaps}
+                    label="Zaps"
+                    icon={Wallet}
+                    color="amber"
+                    href="/account/credits"
+                />
+                <StatusCard
+                    title="Total Creations"
+                    value={imageCount ?? '—'}
+                    label="Assets"
+                    icon={LayoutGrid}
+                    color="purple"
+                    href="/account/api"
+                />
+                <StatusCard
+                    title="Daily Fair-Use"
+                    value={`${animaCount}/${animaLimit}`}
+                    label="Anima Runs"
+                    icon={Rocket}
+                    color="indigo"
+                    href="/account/subscription"
+                />
+                <StatusCard
+                    title="Active Plan"
+                    value={tier === 'free' ? 'Dreamer' : tier === 'pro' ? 'Alchemist' : 'Architect'}
+                    label="Premium Hive"
+                    icon={Crown}
+                    color="emerald"
+                    href="/account/subscription"
+                />
             </div>
 
-            {/* Daily limits */}
-            <section className="p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h3 className="text-sm font-black flex items-center gap-2">
-                            <Clock size={16} className="text-amber-400" /> Daily fair-use allocations
-                        </h3>
-                        <p className="text-zinc-500 text-[10px] mt-0.5">Resets at 00:00 UTC. Current time: {new Date().toUTCString().slice(17, 22)} UTC.</p>
-                    </div>
-                    {tier !== 'architect' && (
-                        <Link href="/account/subscription" className="text-[10px] font-black text-amber-400 hover:text-amber-300 flex items-center gap-1 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-full shrink-0">
-                            Increase limits <ChevronRight size={10} />
-                        </Link>
-                    )}
-                </div>
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/5 text-left">
-                    <div className="flex justify-between items-start mb-2">
-                        <div>
-                            <h4 className="text-xs font-black">Anima free generations</h4>
-                            <span className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">Free interactive runs</span>
-                        </div>
-                        <span className="text-[10px] font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">
-                            {animaCount} / {animaLimit} today
-                        </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-                        <div
-                            className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(100, (animaCount / animaLimit) * 100)}%` }}
-                        />
-                    </div>
-                </div>
-            </section>
-
-            {/* Daily reward */}
-            {tier === 'free' && (
-                <section className="p-6 rounded-3xl border border-amber-500/20 bg-amber-500/5 backdrop-blur-xl flex flex-col md:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-3 text-left">
-                        <div className="w-10 h-10 rounded-2xl bg-amber-500 flex items-center justify-center text-black shrink-0">
-                            <Zap size={20} fill="black" />
-                        </div>
-                        <div>
-                            <h4 className="text-sm font-black flex items-center gap-2">
-                                Daily reward
-                                <span className="text-[9px] font-black uppercase tracking-widest bg-amber-500 text-black px-2 py-0.5 rounded-full">+10 Zaps</span>
-                            </h4>
-                            <p className="text-zinc-400 text-xs mt-0.5">Claim 10 free daily Zaps. Never expire.</p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={handleClaimDailyZaps}
-                        disabled={claimLoading || alreadyClaimedToday}
-                        className="w-full md:w-auto py-2.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0 flex items-center justify-center gap-2"
-                    >
-                        {claimLoading ? <Loader2 size={12} className="animate-spin" /> : alreadyClaimedToday ? 'Already claimed' : 'Claim daily Zaps'}
-                    </button>
-                </section>
-            )}
-
-            {/* Recent gallery */}
-            <section className="p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-                <h3 className="text-sm font-black mb-4 flex items-center gap-2">
-                    <ImageIcon size={16} className="text-purple-400" /> Recent creations
-                </h3>
-                {imagesLoading ? (
-                    <div className="flex justify-center py-10">
-                        <Loader2 size={28} className="animate-spin text-purple-500" />
-                    </div>
-                ) : userImages.length === 0 ? (
-                    <div className="text-center py-10 text-zinc-500 text-xs font-medium">
-                        <p className="mb-3">No creations yet. Launch the desktop workspace to start.</p>
-                        <Link href="/downloads" className="py-2 px-4 rounded-xl bg-purple-600 text-white text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-2">
-                            Get desktop client <ArrowRight size={12} />
-                        </Link>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        {userImages.map((img) => (
-                            <div key={img.id} className="relative rounded-xl overflow-hidden aspect-square border border-white/10 group bg-black">
-                                <img src={img.imageUrl} alt={img.prompt || 'AI art'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                                <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-end text-left">
-                                    <p className="text-[9px] text-zinc-300 font-bold line-clamp-3">"{img.prompt}"</p>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-8">
+                    {/* Low balance banner */}
+                    {lowBalance && (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="p-6 rounded-[32px] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent flex flex-col md:flex-row items-center justify-between gap-6"
+                        >
+                            <div className="flex items-center gap-4 text-left">
+                                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0 shadow-inner">
+                                    <Zap size={24} fill="currentColor" />
+                                </div>
+                                <div>
+                                    <h4 className="text-lg font-black text-amber-400">Low Energy Warning</h4>
+                                    <p className="text-zinc-400 text-sm leading-tight mt-0.5">
+                                        You only have {typeof zaps === 'number' ? zaps.toFixed(1) : '0'} Zaps left. Top up to keep the hive humming.
+                                    </p>
                                 </div>
                             </div>
-                        ))}
+                            <Link
+                                href="/account/credits"
+                                className="w-full md:w-auto py-3 px-8 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-amber-500/20 transition-all hover:-translate-y-0.5"
+                            >
+                                Refill Energy
+                            </Link>
+                        </motion.div>
+                    )}
+
+                    {/* Studio Preview */}
+                    <section className="p-8 rounded-[40px] border border-white/5 bg-white/[0.02] backdrop-blur-3xl overflow-hidden relative">
+                        <div className="flex items-center justify-between mb-8 relative z-10">
+                            <div>
+                                <h3 className="text-xl font-black flex items-center gap-3">
+                                    <ImageIcon size={22} className="text-purple-500" /> Recent Creations
+                                </h3>
+                                <p className="text-zinc-500 text-xs font-medium mt-1 uppercase tracking-widest">Workspace Gallery</p>
+                            </div>
+                            <Link href="/downloads" className="text-xs font-black text-zinc-400 hover:text-white flex items-center gap-2 bg-white/5 px-4 py-2 rounded-xl transition-all border border-white/5">
+                                Open Studio <ArrowRight size={14} />
+                            </Link>
+                        </div>
+
+                        {imagesLoading ? (
+                            <div className="flex flex-col items-center justify-center py-20 gap-4">
+                                <Loader2 size={32} className="animate-spin text-purple-500" />
+                                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Retrieving artifacts...</span>
+                            </div>
+                        ) : userImages.length === 0 ? (
+                            <div className="text-center py-20 bg-black/20 rounded-3xl border border-dashed border-white/10">
+                                <ImageIcon size={48} className="mx-auto text-zinc-700 mb-4" />
+                                <p className="text-zinc-500 text-sm font-medium mb-6">Your gallery is waiting for its first masterpiece.</p>
+                                <Link href="/downloads" className="py-3 px-8 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-black uppercase tracking-[0.2em] inline-flex items-center gap-3 shadow-lg shadow-purple-500/20">
+                                    Launch Desktop Client <Download size={16} />
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                {userImages.map((img) => (
+                                    <motion.div
+                                        whileHover={{ scale: 1.02 }}
+                                        key={img.id}
+                                        className="relative rounded-[20px] overflow-hidden aspect-square border border-white/5 group bg-black shadow-xl"
+                                    >
+                                        <img src={img.imageUrl} alt={img.prompt || 'AI art'} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-500" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+                                        <div className="absolute inset-0 p-4 flex flex-col justify-end text-left translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                                            <p className="text-[10px] text-white font-bold line-clamp-2 leading-tight">"{img.prompt}"</p>
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                </div>
+
+                <div className="space-y-6">
+                    {/* Rewards Card */}
+                    {tier === 'free' && (
+                        <section className="p-8 rounded-[40px] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-transparent relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-6 opacity-[0.05] group-hover:scale-110 transition-transform duration-1000">
+                                <Gift size={120} />
+                            </div>
+                            <div className="relative z-10 flex flex-col h-full">
+                                <div className="w-12 h-12 rounded-2xl bg-amber-500 text-black flex items-center justify-center mb-6 shadow-xl shadow-amber-500/20">
+                                    <Zap size={22} fill="currentColor" />
+                                </div>
+                                <h4 className="text-2xl font-black text-white mb-2 leading-tight">Daily Honey</h4>
+                                <p className="text-zinc-400 text-sm leading-relaxed mb-8">
+                                    Claim your daily 10 Zaps reward to keep your creativity flowing.
+                                </p>
+                                <button
+                                    onClick={handleClaimDailyZaps}
+                                    disabled={claimLoading || alreadyClaimedToday}
+                                    className="w-full py-4 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-black font-black text-xs uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-3 shadow-xl shadow-amber-500/10 active:scale-95"
+                                >
+                                    {claimLoading ? (
+                                        <Loader2 size={16} className="animate-spin" />
+                                    ) : alreadyClaimedToday ? (
+                                        'Refilled Today'
+                                    ) : (
+                                        <>Claim 10 Zaps <Plus size={16} /></>
+                                    )}
+                                </button>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* Limits Visualization */}
+                    <section className="p-8 rounded-[40px] border border-white/5 bg-white/[0.02] backdrop-blur-3xl">
+                        <h3 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500 mb-8 flex items-center gap-2">
+                            <Clock size={14} /> Fair-Use Limits
+                        </h3>
+
+                        <div className="space-y-8">
+                            <div>
+                                <div className="flex justify-between items-end mb-3">
+                                    <div>
+                                        <h4 className="text-xs font-black text-white">Interactive Anima</h4>
+                                        <p className="text-[10px] text-zinc-500 font-bold">Daily Free Generations</p>
+                                    </div>
+                                    <span className="text-xs font-black text-amber-500">{animaCount} / {animaLimit}</span>
+                                </div>
+                                <div className="h-2 w-full bg-zinc-900 rounded-full overflow-hidden p-[2px] border border-white/5">
+                                    <div
+                                        className="h-full bg-gradient-to-r from-amber-500 to-orange-600 rounded-full transition-all duration-1000 shadow-[0_0_12px_rgba(245,158,11,0.3)]"
+                                        style={{ width: `${Math.min(100, (animaCount / animaLimit) * 100)}%` }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="p-5 rounded-3xl bg-white/5 border border-white/5">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+                                        <Sparkles size={18} />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h4 className="text-xs font-black">Unlimited for Pro</h4>
+                                        <p className="text-[9px] text-zinc-500 leading-tight">Remove limits and gain priority queue access.</p>
+                                    </div>
+                                    <Link href="/pricing/plans" className="p-2 text-zinc-400 hover:text-white transition-all">
+                                        <ChevronRight size={18} />
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Support & Community */}
+                    <div className="p-6 rounded-[32px] border border-white/5 bg-white/[0.01] flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center">
+                                <ImageIcon size={18} className="text-zinc-500" />
+                            </div>
+                            <span className="text-xs font-black text-zinc-400">Need help?</span>
+                        </div>
+                        <Link href="mailto:support@dreambeesai.com" className="text-[10px] font-black uppercase tracking-widest text-zinc-300 hover:text-white underline underline-offset-4">
+                            Contact Hive
+                        </Link>
                     </div>
-                )}
-            </section>
+                </div>
+            </div>
         </div>
+    );
+}
+
+function StatusCard({ title, value, label, icon: Icon, color, href }: { title: string; value: string | number; label: string; icon: any; color: string; href: string }) {
+    const colors: any = {
+        amber: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
+        purple: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
+        indigo: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
+        emerald: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
+    };
+
+    return (
+        <Link href={href} className="p-6 rounded-[32px] border border-white/5 bg-white/[0.03] hover:bg-white/[0.06] transition-all group relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-[0.02] group-hover:scale-110 transition-transform duration-700">
+                <Icon size={64} />
+            </div>
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-6 shadow-sm ${colors[color]}`}>
+                <Icon size={20} />
+            </div>
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-1">{title}</div>
+            <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-black text-white tracking-tighter">{value}</span>
+                <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">{label}</span>
+            </div>
+        </Link>
     );
 }

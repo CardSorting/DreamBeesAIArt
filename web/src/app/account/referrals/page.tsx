@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Copy, Check, Heart } from 'lucide-react';
+import { Sparkles, Copy, Check, Heart, Users, Gift, Share2, TrendingUp } from 'lucide-react';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -19,57 +20,120 @@ export default function AccountReferralsPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
             <header>
-                <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">Refer & Earn Zaps</h1>
-                <p className="text-zinc-400 text-sm">Grow the community. Earn bonus Zaps together.</p>
+                <h1 className="text-4xl md:text-5xl font-black tracking-tighter mb-2 bg-gradient-to-r from-white to-zinc-500 bg-clip-text text-transparent">
+                    Rewards & Referrals
+                </h1>
+                <p className="text-zinc-500 text-sm font-medium">Invite fellow creators and grow the DreamBees community together.</p>
             </header>
 
-            <section className="p-6 rounded-3xl border border-amber-500/25 bg-amber-500/5 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                        <Heart size={20} />
-                    </div>
-                    <div>
-                        <h2 className="text-base font-black">+20 Zaps per signup</h2>
-                        <p className="text-zinc-400 text-xs">For you and your friend, instantly.</p>
-                    </div>
+            {/* Hero Referral Card */}
+            <section className="p-10 rounded-[48px] border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:scale-110 transition-transform duration-1000 rotate-12">
+                    <Heart size={300} fill="white" />
                 </div>
-                <p className="text-zinc-300 text-xs leading-relaxed max-w-xl mb-5">
-                    Share your link. When other creators, developers, or agencies sign up using your referral,
-                    <strong> both of you instantly receive 20 bonus Zaps</strong> to power premium or ultra runs.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                    <div className="flex-1 bg-black/40 border border-white/10 rounded-2xl p-3 font-mono text-xs text-amber-300 select-all flex items-center truncate">
-                        {link}
+                
+                <div className="relative z-10 max-w-2xl">
+                    <div className="w-16 h-16 rounded-[24px] bg-amber-500 text-black flex items-center justify-center mb-8 shadow-2xl shadow-amber-500/20">
+                        <Gift size={32} />
                     </div>
-                    <button
-                        onClick={handleCopy}
-                        className="py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shrink-0"
-                    >
-                        {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy link</>}
-                    </button>
+                    
+                    <h2 className="text-3xl md:text-4xl font-black text-white mb-4 leading-tight">
+                        Give 20 Zaps, <br />
+                        <span className="text-amber-500 text-4xl md:text-5xl">Get 20 Zaps.</span>
+                    </h2>
+                    
+                    <p className="text-zinc-400 text-base leading-relaxed mb-10">
+                        Share your unique invite link with friends, colleagues, or your creative network. 
+                        When they join the hive, <strong>both of you instantly receive 20 bonus Zaps</strong> to power your next masterpiece.
+                    </p>
+                    
+                    <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center bg-black/40 border border-white/5 p-2 rounded-[28px] backdrop-blur-3xl shadow-2xl">
+                        <div className="flex-1 px-4 py-3 font-mono text-sm text-amber-500/80 truncate select-all">
+                            {link}
+                        </div>
+                        <button
+                            onClick={handleCopy}
+                            className="py-4 px-8 rounded-[22px] bg-amber-500 hover:bg-amber-400 text-black font-black text-xs uppercase tracking-[0.2em] inline-flex items-center justify-center gap-3 shrink-0 transition-all shadow-xl shadow-amber-500/20 active:scale-95"
+                        >
+                            {copied ? <><Check size={18} /> Copied</> : <><Copy size={18} /> Copy Link</>}
+                        </button>
+                    </div>
                 </div>
             </section>
 
-            <section className="p-6 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl">
-                <h3 className="text-base font-black mb-3 flex items-center gap-2"><Sparkles size={16} className="text-purple-400" /> Your stats</h3>
-                <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/5">
-                        <div className="text-[10px] font-black uppercase text-zinc-500 mb-1">Code</div>
-                        <div className="text-sm font-black text-amber-400">{code}</div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Stats Section */}
+                <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <RewardStat icon={Users} label="Total Signups" value="0" color="purple" />
+                    <RewardStat icon={TrendingUp} label="Conversion Rate" value="0%" color="indigo" />
+                    <RewardStat icon={Zap} label="Earned Zaps" value="0" color="amber" />
+                </div>
+
+                {/* Info Card */}
+                <div className="p-8 rounded-[40px] border border-white/5 bg-white/[0.02] backdrop-blur-3xl">
+                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-500 mb-6 flex items-center gap-2">
+                        <Share2 size={14} /> Quick Share
+                    </h3>
+                    <div className="space-y-4">
+                        <button onClick={handleCopy} className="w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between group transition-all">
+                            <span>Share on Twitter</span>
+                            <ChevronRight size={16} className="text-zinc-600 group-hover:translate-x-1 transition-transform" />
+                        </button>
+                        <button onClick={handleCopy} className="w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between group transition-all">
+                            <span>Share on Discord</span>
+                            <ChevronRight size={16} className="text-zinc-600 group-hover:translate-x-1 transition-transform" />
+                        </button>
+                        <button onClick={handleCopy} className="w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between group transition-all">
+                            <span>Email Invitation</span>
+                            <ChevronRight size={16} className="text-zinc-600 group-hover:translate-x-1 transition-transform" />
+                        </button>
                     </div>
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/5">
-                        <div className="text-[10px] font-black uppercase text-zinc-500 mb-1">Signups</div>
-                        <div className="text-sm font-black text-purple-400">—</div>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/5">
-                        <div className="text-[10px] font-black uppercase text-zinc-500 mb-1">Earned</div>
-                        <div className="text-sm font-black text-emerald-400">— Zaps</div>
+                    <div className="mt-8 pt-8 border-t border-white/5">
+                        <p className="text-[10px] text-zinc-600 leading-relaxed italic text-center">
+                            Referral credits are subject to fair-use monitoring. Bonus Zaps are applied instantly upon successful email verification of the referred account.
+                        </p>
                     </div>
                 </div>
-                <p className="text-zinc-500 text-[10px] mt-3 text-center">Stats are aggregated nightly.</p>
-            </section>
+            </div>
         </div>
+    );
+}
+
+function RewardStat({ icon: Icon, label, value, color }: { icon: any, label: string, value: string, color: string }) {
+    const colors: any = {
+        amber: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
+        purple: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
+        indigo: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
+    };
+
+    return (
+        <div className="p-8 rounded-[40px] border border-white/5 bg-white/[0.03] group hover:bg-white/[0.06] transition-all">
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-6 shadow-inner group-hover:scale-110 transition-transform ${colors[color]}`}>
+                <Icon size={24} />
+            </div>
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500 mb-1">{label}</div>
+            <div className="text-3xl font-black text-white tracking-tighter">{value}</div>
+        </div>
+    );
+}
+
+function ChevronRight({ size, className }: { size: number, className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="m9 18 6-6-6-6" />
+        </svg>
     );
 }
