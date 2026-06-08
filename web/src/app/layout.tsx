@@ -27,6 +27,8 @@ export const metadata: Metadata = {
 };
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import { LiteProvider } from "@/contexts/LiteContext";
+import { Toaster } from "react-hot-toast";
 
 export default function RootLayout({
   children,
@@ -40,7 +42,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans">
         <AuthProvider>
-          {children}
+          <LiteProvider>
+            {children}
+            <Toaster position="bottom-right" />
+          </LiteProvider>
         </AuthProvider>
       </body>
     </html>

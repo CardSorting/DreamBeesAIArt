@@ -3,9 +3,7 @@
 /**
  * /dashboard compatibility shim.
  * Reads user's last-active tab from localStorage and redirects to the
- * appropriate /account/* route. This preserves the canonical inbound URL
- * `dreambees-alchemist.web.app/dashboard` while routing users into the
- * new SEO-friendly /account/* schema.
+ * appropriate route.
  */
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -17,6 +15,7 @@ const TAB_TO_PATH: Record<string, string> = {
   billing: '/account/billing',
   developer: '/account/api',
   settings: '/account/settings',
+  generator: '/generator',
 };
 
 export default function DashboardShim() {
@@ -25,12 +24,12 @@ export default function DashboardShim() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const tab = localStorage.getItem('web_dashboard_active_tab') || 'profile';
-      const path = TAB_TO_PATH[tab] || '/account';
+      const tab = localStorage.getItem('web_dashboard_active_tab');
+      const path = tab ? (TAB_TO_PATH[tab] || '/generator') : '/generator';
       // Use replace so the shim URL does not appear in browser history
       router.replace(path);
     } catch {
-      router.replace('/account');
+      router.replace('/generator');
     }
   }, [router]);
 

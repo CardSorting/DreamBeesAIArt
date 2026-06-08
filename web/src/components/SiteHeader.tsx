@@ -11,9 +11,9 @@ import { MakersMark } from '@/components/MakersMark';
 const navItems = [
   { index: '01', label: 'How it works', href: '/#how-it-works', match: 'hash:how-it-works' },
   { index: '02', label: 'Features', href: '/#features', match: 'hash:features' },
-  { index: '03', label: 'Download', href: '/downloads', match: '/downloads' },
-  { index: '04', label: 'Pricing', href: '/pricing', match: '/pricing' },
-  { index: '05', label: 'FAQ', href: '/#faq', match: 'hash:faq' },
+  { index: '03', label: 'Studio', href: '/generator', match: '/generator' },
+  { index: '04', label: 'Download', href: '/downloads', match: '/downloads' },
+  { index: '05', label: 'Pricing', href: '/pricing', match: '/pricing' },
 ] as const;
 
 export function SiteHeader() {
@@ -22,8 +22,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { user } = useAuth();
   const closeMenu = () => setIsMenuOpen(false);
-  const ctaHref = user ? '/dashboard' : '/auth';
-  const ctaLabel = user ? 'Your account' : 'Get started';
+  const ctaHref = user ? '/generator' : '/auth';
+  const ctaLabel = user ? 'Open Studio' : 'Get started';
 
   React.useEffect(() => {
     const sync = () => setHash(window.location.hash);

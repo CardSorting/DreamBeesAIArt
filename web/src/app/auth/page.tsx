@@ -47,8 +47,8 @@ export default function AuthPage() {
           console.error('[Auth] Background initialization failed:', initErr);
         }
       }
-      // Redirect to downloads page or dashboard
-      router.push('/downloads');
+      // Redirect to generator page
+      router.push('/generator');
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Authentication failed. Please verify credentials.');
