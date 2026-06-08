@@ -2,7 +2,18 @@
  * Shared generation UX: stages, progress, and child-friendly copy.
  */
 
-import { getOptimizedImageUrl, idleSaveToLocalStorage } from '../lite-utils';
+import { getOptimizedImageUrl, idleSaveToLocalStorage } from './lite-utils';
+
+declare global {
+  interface Window {
+    electronAPI?: {
+      lite?: {
+        saveGeneration: (entry: any) => Promise<void>;
+        getGenerations: (limit: number) => Promise<any[]>;
+      };
+    };
+  }
+}
 
 export type GenerationStage = 'idle' | 'submitting' | 'queued' | 'processing' | 'finishing';
 

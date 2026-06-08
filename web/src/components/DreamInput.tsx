@@ -119,7 +119,7 @@ export default function DreamInput({
 
   const setDreamTrailSource = useCallback((source: DreamTrailSource | null) => {
     setDreamTrailSourceState(source);
-    if (source && source !== lastLoggedSourceRef.current && import.meta.env.DEV) {
+    if (source && source !== lastLoggedSourceRef.current && process.env.NODE_ENV !== 'production') {
       console.debug("[DreamTrail] source:", source);
     }
     lastLoggedSourceRef.current = source;
@@ -370,7 +370,7 @@ export default function DreamInput({
   return (
     <div className="dream-input-shell">
       <div className="dream-input-wrap" data-loading={loading ? 'true' : 'false'}>
-        {import.meta.env.DEV && dreamTrailSource ? (
+        {process.env.NODE_ENV !== 'production' && dreamTrailSource ? (
           <div className="dreamtrail-dev-source">DreamTrail: {dreamTrailSource}</div>
         ) : null}
         <div ref={overlayRef} className="dreamtrail-overlay" aria-hidden>

@@ -112,7 +112,7 @@ export default function Generator() {
   };
 
   const handleAspectRatioKey = (e: React.KeyboardEvent) => {
-    const currentIndex = aspectRatioOptions.findIndex((opt) => opt.id === aspectRatio);
+    const currentIndex = aspectRatioOptions.findIndex((opt) => opt.value === aspectRatio);
     let nextIndex: number | null = null;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       nextIndex = (currentIndex + 1) % aspectRatioOptions.length;
@@ -121,7 +121,7 @@ export default function Generator() {
     }
     if (nextIndex !== null) {
       e.preventDefault();
-      selectAspectRatio(aspectRatioOptions[nextIndex].id as AspectRatio);
+      selectAspectRatio(aspectRatioOptions[nextIndex].value as AspectRatio);
     }
   };
 
@@ -223,12 +223,12 @@ export default function Generator() {
           <div className="aspect-ratio-selector" onKeyDown={handleAspectRatioKey}>
             {aspectRatioOptions.map((option) => (
               <button
-                key={option.id}
-                className={`ratio-button ${aspectRatio === option.id ? 'active' : ''}`}
-                onClick={() => selectAspectRatio(option.id as AspectRatio)}
+                key={option.value}
+                className={`ratio-button ${aspectRatio === option.value ? 'active' : ''}`}
+                onClick={() => selectAspectRatio(option.value as AspectRatio)}
                 title={option.label}
               >
-                <div className="ratio-box" style={{ aspectRatio: option.id === 'auto' ? '1/1' : toCssAspectRatio(option.id as AspectRatio) }} />
+                <div className="ratio-box" style={{ aspectRatio: toCssAspectRatio(option.value as AspectRatio) }} />
                 <span>{option.label}</span>
               </button>
             ))}

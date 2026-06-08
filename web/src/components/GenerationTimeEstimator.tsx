@@ -4,7 +4,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IconActivity, IconCheck, IconLoader } from '../icons';
+import { IconActivity, IconCheck, IconLoader } from './icons';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 

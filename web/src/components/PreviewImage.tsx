@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getOptimizedImageUrl } from '../lite-utils';
+import { getOptimizedImageUrl } from '../lib/lite-utils';
 import './PreviewImage.css';
 
 interface PreviewImageProps {

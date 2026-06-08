@@ -41,7 +41,6 @@ import {
     signInWithPopup, 
     GoogleAuthProvider,
     signInWithCredential,
-    serverTimestamp,
 } from 'firebase/auth';
 import { 
     doc, 
@@ -55,6 +54,7 @@ import {
     where,
     disableNetwork,
     enableNetwork,
+    serverTimestamp,
 } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { AIModel, getOptimizedImageUrl, sanitizeInput, idleSaveToLocalStorage } from '@/lib/lite-utils';
@@ -1141,7 +1141,7 @@ export function LiteProvider({ children }: { children: ReactNode }) {
 
     return (
         <LiteContext.Provider value={{ 
-            currentUser, availableModels, selectedModel, setSelectedModel: selectModel, 
+            currentUser, availableModels, modelsError, selectedModel, setSelectedModel: selectModel, 
             history, localHistory, displayHistory, loading, generating, generationStage, generationProgress,
             generationPreviewUrl, activeGeneration, pendingGeneration,
             generateStartTime, generate, dismissStuckPending,

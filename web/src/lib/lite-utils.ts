@@ -132,8 +132,8 @@ export const getModelMetadata = (model: AIModel) => {
 /**
  * Image optimization utilities
  */
-export { generatePreviewUrl, generateHeroUrl, generateThumbnailUrl, optimizeImageUrl, isLocalFile } from './utils/imagePreview';
-export { observeElement } from './utils/sharedObserver';
+export { generatePreviewUrl, generateHeroUrl, generateThumbnailUrl, optimizeImageUrl, isLocalFile } from '../utils/imagePreview';
+export { observeElement } from '../utils/sharedObserver';
 
 /**
  * Feedback and notification utilities
@@ -146,4 +146,4 @@ export {
     showSuccess,
     showError,
     formatDuration
-} from './utils/feedback';
+} from '../utils/feedback';
