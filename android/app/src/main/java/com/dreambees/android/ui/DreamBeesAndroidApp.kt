@@ -97,97 +97,67 @@ private val NectarPurple = Color(0xFF8B5CF6)
 private val DeepGarden = Color(0xFF120B21)
 private val NightCard = Color(0xFF21162F)
 
-private data class InspirationItem(
+private data class PrivateTemplateItem(
     val id: String,
+    val title: String,
     val prompt: String,
     val modelId: String,
     val modelName: String,
     val aspectRatio: AspectRatio,
     val mode: DreamTrailMode,
-    val imageUrl: String,
-    val author: String
+    val category: String
 )
 
-private val CuratedInspirations = listOf(
-    InspirationItem(
-        id = "cyber_bee",
+private val PrivatePromptTemplates = listOf(
+    PrivateTemplateItem(
+        id = "cyber_bee_template",
+        title = "Futuristic Cyber Bee",
         prompt = "A cybernetic honeybee with glowing neon wings in a futuristic hive, cinematic lighting",
         modelId = "anima",
         modelName = "Anima",
         aspectRatio = AspectRatio.Square,
         mode = DreamTrailMode.Balanced,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png",
-        author = "@neon_bee"
+        category = "Sci-Fi"
     ),
-    InspirationItem(
-        id = "retro_robot",
+    PrivateTemplateItem(
+        id = "retro_robot_template",
+        title = "Chibi Pixel Robot",
         prompt = "Cute little robot tasting a honey drop, retro pixel art style, high detail",
         modelId = "z-image-turbo-a100",
         modelName = "Z-Image Turbo",
         aspectRatio = AspectRatio.Square,
         mode = DreamTrailMode.Assisted,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png",
-        author = "@pixel_crafter"
+        category = "Cute"
     ),
-    InspirationItem(
-        id = "cyber_girl",
-        prompt = "Futuristic cyberpunk girl with neon hair, high detail illustration",
-        modelId = "wai-illustrious",
-        modelName = "Wai Illustrious",
-        aspectRatio = AspectRatio.Portrait,
-        mode = DreamTrailMode.Creative,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png",
-        author = "@cyber_queen"
-    ),
-    InspirationItem(
-        id = "panda_cloud",
+    PrivateTemplateItem(
+        id = "panda_cloud_template",
+        title = "Floating Panda",
         prompt = "Glossy 3D baby panda floating on a cotton candy cloud, volumetric lighting",
         modelId = "nova-3d-cg-xl",
         modelName = "Nova 3D CG XL",
         aspectRatio = AspectRatio.Portrait,
         mode = DreamTrailMode.Balanced,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png",
-        author = "@render_master"
+        category = "Cute"
     ),
-    InspirationItem(
-        id = "cheerful_scenery",
-        prompt = "Soft flat-color anime scene with cute proportions and cheerful compositions",
-        modelId = "fwaun",
-        modelName = "Fwaun",
-        aspectRatio = AspectRatio.Landscape,
-        mode = DreamTrailMode.Balanced,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png",
-        author = "@fwaun_fan"
-    ),
-    InspirationItem(
-        id = "vibrant_anime",
-        prompt = "Bright anime illustration blend for vibrant characters and upbeat scenes",
-        modelId = "kiwimix",
-        modelName = "Kiwimix",
-        aspectRatio = AspectRatio.Landscape,
-        mode = DreamTrailMode.Creative,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png",
-        author = "@kiwi_painter"
-    ),
-    InspirationItem(
-        id = "cozy_fantasy",
-        prompt = "Dreamy pastel palettes, soft light, and cozy fantasy atmospheres of a hidden garden",
+    PrivateTemplateItem(
+        id = "glowing_forest_template",
+        title = "Magical Mushroom Forest",
+        prompt = "A magical glowing forest of giant mushrooms and tiny blue fireflies, fantasy painting",
         modelId = "scyrax-pastel",
         modelName = "Scyrax Pastel",
-        aspectRatio = AspectRatio.Wide,
+        aspectRatio = AspectRatio.Landscape,
         mode = DreamTrailMode.Creative,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png",
-        author = "@pastel_dreamer"
+        category = "Scenic"
     ),
-    InspirationItem(
-        id = "toon_char",
-        prompt = "Clean toon-style illustrations with strong shapes and readable silhouettes",
+    PrivateTemplateItem(
+        id = "castle_waterfall_template",
+        title = "Watercolor Castle",
+        prompt = "Watercolor painting of a secret fantasy castle hidden behind a majestic waterfall, morning mist",
         modelId = "veretoon-v10",
         modelName = "Veretoon V1.0",
         aspectRatio = AspectRatio.Wide,
         mode = DreamTrailMode.Balanced,
-        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png",
-        author = "@toon_architect"
+        category = "Scenic"
     )
 )
 
@@ -196,7 +166,7 @@ enum class AppTab(
     val activeIcon: ImageVector,
     val inactiveIcon: ImageVector
 ) {
-    Explore("Explore", Icons.Rounded.Explore, Icons.Outlined.Explore),
+    Explore("Sketchbook", Icons.Rounded.Explore, Icons.Outlined.Explore),
     Create("Create", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
     MyArt("My Art", Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
 }
@@ -679,10 +649,6 @@ private fun StyleDetailBottomSheet(
     }
 }
 
-private enum class ExploreSubTab(val label: String) {
-    Inspiration("Inspiration"),
-    Styles("Styles")
-}
 
 @Composable
 private fun ExploreScreen(
@@ -691,22 +657,15 @@ private fun ExploreScreen(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
-    val filters = listOf("All", "Sci-Fi", "Cute", "Anime", "Scenic")
+    val filters = listOf("All", "Sci-Fi", "Cute", "Scenic")
 
-    val visibleInspirations = CuratedInspirations.filter { item ->
-        val matchesSearch = item.prompt.contains(searchQuery, ignoreCase = true) ||
-                item.author.contains(searchQuery, ignoreCase = true)
-        val matchesFilter = when (filter) {
-            "Sci-Fi" -> item.prompt.contains("cyber", ignoreCase = true) || item.prompt.contains("robot", ignoreCase = true)
-            "Cute" -> item.prompt.contains("cute", ignoreCase = true) || item.prompt.contains("baby", ignoreCase = true)
-            "Anime" -> item.prompt.contains("anime", ignoreCase = true) || item.modelName.contains("Anime", ignoreCase = true) || item.modelId == "fwaun" || item.modelId == "kiwimix"
-            "Scenic" -> item.prompt.contains("scenery", ignoreCase = true) || item.prompt.contains("forest", ignoreCase = true) || item.prompt.contains("garden", ignoreCase = true) || item.prompt.contains("library", ignoreCase = true)
-            else -> true
-        }
+    val visibleTemplates = PrivatePromptTemplates.filter { item ->
+        val matchesSearch = item.title.contains(searchQuery, ignoreCase = true) ||
+                item.prompt.contains(searchQuery, ignoreCase = true) ||
+                item.modelName.contains(searchQuery, ignoreCase = true)
+        val matchesFilter = if (filter == "All") true else item.category.equals(filter, ignoreCase = true)
         matchesSearch && matchesFilter
     }
-
-    var selectedInspirationForDetails by remember { mutableStateOf<InspirationItem?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -715,9 +674,9 @@ private fun ExploreScreen(
     ) {
         item {
             HeroHeader(
-                eyebrow = "Discover / Explore",
-                title = "Inspiration Feed",
-                body = "Explore creative masterworks, tap any artwork to remix it in the Studio.",
+                eyebrow = "Private Sketchbook",
+                title = "Idea Starters",
+                body = "Select a preset blueprint to remix and generate your own private art.",
             )
         }
 
@@ -726,7 +685,7 @@ private fun ExploreScreen(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search inspiration...") },
+                placeholder = { Text("Search templates...") },
                 singleLine = true,
                 leadingIcon = {
                     Icon(
@@ -761,7 +720,7 @@ private fun ExploreScreen(
             }
         }
 
-        val chunks = visibleInspirations.chunked(2)
+        val chunks = visibleTemplates.chunked(2)
         chunks.forEach { rowItems ->
             item {
                 Row(
@@ -770,7 +729,12 @@ private fun ExploreScreen(
                 ) {
                     rowItems.forEach { item ->
                         Box(modifier = Modifier.weight(1f)) {
-                            InspirationCard(item, onClick = { selectedInspirationForDetails = item })
+                            PrivateTemplateCard(
+                                template = item,
+                                onUse = {
+                                    onRemixInspiration(item.prompt, item.modelId, item.aspectRatio, item.mode)
+                                }
+                            )
                         }
                     }
                     if (rowItems.size < 2) {
@@ -780,197 +744,133 @@ private fun ExploreScreen(
             }
         }
     }
-
-    selectedInspirationForDetails?.let { item ->
-        InspirationDetailBottomSheet(
-            item = item,
-            onDismiss = { selectedInspirationForDetails = null },
-            onRemix = {
-                onRemixInspiration(item.prompt, item.modelId, item.aspectRatio, item.mode)
-            }
-        )
-    }
 }
 
 @Composable
-private fun InspirationCard(item: InspirationItem, onClick: () -> Unit) {
+private fun PrivateTemplateCard(
+    template: PrivateTemplateItem,
+    onUse: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp)),
-        colors = CardDefaults.cardColors(containerColor = NightCard.copy(alpha = 0.9f)),
-        shape = RoundedCornerShape(20.dp),
-    ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .background(Color.White.copy(alpha = 0.05f))
-            ) {
-                AsyncImage(
-                    model = item.imageUrl,
-                    contentDescription = item.prompt,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))
-                            )
-                        )
-                )
-                Text(
-                    text = item.author,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(8.dp)
-                )
-                // Visual tag overlay
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = 0.65f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = item.modelName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = HoneyGold,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-            Text(
-                text = item.prompt,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(10.dp)
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun InspirationDetailBottomSheet(
-    item: InspirationItem,
-    onDismiss: () -> Unit,
-    onRemix: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = NightCard,
-        contentColor = Color.White
+            .clickable(onClick = onUse)
+            .border(
+                width = 1.dp,
+                color = Color.White.copy(alpha = 0.10f),
+                shape = RoundedCornerShape(24.dp)
+            ),
+        colors = CardDefaults.cardColors(containerColor = NightCard.copy(alpha = 0.94f)),
+        shape = RoundedCornerShape(24.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(Brush.radialGradient(listOf(HoneyGold, NectarPurple, Color(0xFF31214A)))),
-                contentAlignment = Alignment.Center
-            ) {
-                AsyncImage(
-                    model = item.imageUrl,
-                    contentDescription = item.prompt,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                )
-            }
-
-            Spacer(Modifier.height(18.dp))
-
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Curated Inspiration",
-                        color = HoneyGold,
+                        text = template.title,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelLarge
+                        color = HoneyGold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = item.author,
-                        color = Color.White.copy(alpha = 0.6f),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(NectarPurple.copy(alpha = 0.2f))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = template.category,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFC084FC),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                Spacer(Modifier.height(6.dp))
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 Text(
-                    text = item.prompt,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White,
-                    modifier = Modifier.fillMaxWidth()
+                    text = template.prompt,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.04f))
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Style", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
-                    Text(item.modelName, fontWeight = FontWeight.Bold, color = Color.White)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Aspect ratio badge
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color.White.copy(alpha = 0.05f))
+                            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = template.aspectRatio.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    // Model style badge
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color.White.copy(alpha = 0.05f))
+                            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = template.modelName,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Shape", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
-                    Text(item.aspectRatio.label, fontWeight = FontWeight.Bold, color = Color.White)
-                }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Mode", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
-                    Text(item.mode.label, fontWeight = FontWeight.Bold, color = Color.White)
+
+                Button(
+                    onClick = onUse,
+                    modifier = Modifier.height(34.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = HoneyGold,
+                        contentColor = Color(0xFF2D1B00)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text(
+                        text = "Use ⚡",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Black
+                    )
                 }
             }
-
-            Spacer(Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    onRemix()
-                    onDismiss()
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = HoneyGold,
-                    contentColor = Color(0xFF2D1B00)
-                ),
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Text("Remix & Create ⚡", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-            }
-            Spacer(Modifier.height(8.dp))
         }
     }
 }

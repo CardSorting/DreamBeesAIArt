@@ -28,6 +28,17 @@ class FirebaseDreamBeesRepository : DreamBeesRepository {
     private val firestore: FirebaseFirestore get() = FirebaseFirestore.getInstance()
     private val functions: FirebaseFunctions get() = FirebaseFunctions.getInstance()
 
+    init {
+        try {
+            val settings = com.google.firebase.firestore.FirebaseFirestoreSettings.Builder()
+                .setPersistenceEnabled(true)
+                .build()
+            firestore.firestoreSettings = settings
+        } catch (e: Exception) {
+            // Settings already set or mismatch, ignore
+        }
+    }
+
     // Helper to await Task results cleanly in coroutines
     private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { continuation ->
         addOnCompleteListener { task ->
@@ -227,7 +238,8 @@ class FirebaseDreamBeesRepository : DreamBeesRepository {
                 if (!isCompleted) {
                     isCompleted = true
                     listener?.remove()
-                    continuation.resumeWithException(exception)
+                    val friendlyError = parseCallableError(exception)
+                    continuation.resumeWithException(RuntimeException(friendlyError))
                 }
             }
             .addOnSuccessListener {
@@ -309,6 +321,30 @@ class FirebaseDreamBeesRepository : DreamBeesRepository {
             isCompleted = true
             listener?.remove()
         }
+    }
+
+    private fun parseCallableError(e: Throwable): String {
+        if (e is com.google.firebase.functions.FirebaseFunctionsException) {
+            val cleanMessage = (e.message ?: "").replace(Regex("^[A-Z_]+\\s*:\\s*"), "").trim()
+            return when (e.code) {
+                com.google.firebase.functions.FirebaseFunctionsException.Code.FAILED_PRECONDITION -> 
+                    cleanMessage.ifBlank { "Not enough credits to create this picture." }
+                com.google.firebase.functions.FirebaseFunctionsException.Code.RESOURCE_EXHAUSTED -> 
+                    cleanMessage.ifBlank { "The art studio is busy. Please try again in a moment." }
+                com.google.firebase.functions.FirebaseFunctionsException.Code.UNAUTHENTICATED -> 
+                    "Please sign in again."
+                com.google.firebase.functions.FirebaseFunctionsException.Code.DEADLINE_EXCEEDED -> 
+                    "The request timed out. Please try again."
+                com.google.firebase.functions.FirebaseFunctionsException.Code.PERMISSION_DENIED -> 
+                    cleanMessage.ifBlank { "You do not have permission to do that." }
+                com.google.firebase.functions.FirebaseFunctionsException.Code.INTERNAL -> 
+                    cleanMessage.ifBlank { "Something went wrong on our side. Please try again." }
+                com.google.firebase.functions.FirebaseFunctionsException.Code.UNAVAILABLE -> 
+                    cleanMessage.ifBlank { "The service is temporarily unavailable. Please try again." }
+                else -> cleanMessage.ifBlank { "Could not start. Please try again." }
+            }
+        }
+        return e.localizedMessage ?: "Could not start. Please try again."
     }
 
     private fun formatTimeAgo(timestampMs: Long): String {
