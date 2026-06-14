@@ -908,25 +908,71 @@ private fun ExploreScreen(
             }
         }
 
-        val chunks = visibleTemplates.chunked(2)
-        chunks.forEach { rowItems ->
+        if (visibleTemplates.isEmpty()) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    rowItems.forEach { item ->
-                        Box(modifier = Modifier.weight(1f)) {
-                            PrivateTemplateCard(
-                                template = item,
-                                onUse = {
-                                    onRemixInspiration(item.prompt, item.modelId, item.aspectRatio, item.mode)
-                                }
-                            )
-                        }
+                    Text(
+                        text = "🔎",
+                        style = MaterialTheme.typography.displayMedium,
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                    Text(
+                        text = "No blueprints match your search",
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Try searching for a different keyword or resetting your filter category.",
+                        color = Color.White.copy(alpha = 0.6f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    )
+                    Spacer(modifier = Modifier.height(18.dp))
+                    Button(
+                        onClick = {
+                            searchQuery = ""
+                            filter = "All"
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = NectarPurple,
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Reset Search & Filter", fontWeight = FontWeight.Bold)
                     }
-                    if (rowItems.size < 2) {
-                        Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        } else {
+            val chunks = visibleTemplates.chunked(2)
+            chunks.forEach { rowItems ->
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                PrivateTemplateCard(
+                                    template = item,
+                                    onUse = {
+                                        onRemixInspiration(item.prompt, item.modelId, item.aspectRatio, item.mode)
+                                    }
+                                )
+                            }
+                        }
+                        if (rowItems.size < 2) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
