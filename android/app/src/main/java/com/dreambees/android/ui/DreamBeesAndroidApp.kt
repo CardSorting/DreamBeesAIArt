@@ -81,6 +81,9 @@ import com.dreambees.android.domain.models.UserWallet
 import com.dreambees.android.domain.services.ZapCostPolicy
 import com.dreambees.android.infrastructure.MockDreamBeesRepository
 import coil.compose.AsyncImage
+import androidx.compose.animation.core.*
+import androidx.compose.ui.geometry.Offset
+
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -842,6 +845,22 @@ private fun InspirationCard(item: InspirationItem, onClick: () -> Unit) {
                         .align(Alignment.BottomStart)
                         .padding(8.dp)
                 )
+                // Visual tag overlay
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.65f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = item.modelName,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HoneyGold,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             Text(
                 text = item.prompt,
@@ -1029,7 +1048,28 @@ private fun GeneratorScreen(
                     minLines = 4,
                     maxLines = 6,
                     placeholder = { Text("A friendly bee painting a rainbow…") },
+                    trailingIcon = {
+                        if (state.prompt.isNotEmpty()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Clear Prompt",
+                                tint = Color.White.copy(alpha = 0.5f),
+                                modifier = Modifier.clickable { onPromptChange("") }
+                            )
+                        }
+                    }
                 )
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = "${state.prompt.length} / 1000",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.4f)
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 val suggestionChips = listOf("3D Render", "Cute Sticker", "Retro Pixel Art", "Vibrant Watercolor")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1251,9 +1291,26 @@ private fun GeneratorScreen(
             ) {
                 Text(if (state.isGenerating) state.generationStage.label else "⚡ Create picture", fontWeight = FontWeight.Black)
             }
-            blockReason?.let {
-                Spacer(Modifier.height(8.dp))
-                Text(it, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.fillMaxWidth())
+            blockReason?.let { reason ->
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0x1FFF5959))
+                        .border(1.dp, Color(0xFFFF5959).copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⚠️", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = reason,
+                        color = Color(0xFFFF8585),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
         item {
@@ -1489,6 +1546,22 @@ private fun GalleryGridCard(item: GenerationHistoryItem, onClick: () -> Unit) {
                         .align(Alignment.BottomStart)
                         .padding(8.dp)
                 )
+                // Aspect Ratio overlay tag
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.65f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = item.aspectRatio.value,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             Text(
                 text = item.prompt,
@@ -1768,26 +1841,119 @@ private fun RatioChip(ratio: AspectRatio, selected: Boolean, onClick: () -> Unit
             contentAlignment = Alignment.Center
         ) {
             val (width, height) = when (ratio) {
-                AspectRatio.Square -> 48.dp to 48.dp
-                AspectRatio.Portrait -> 36.dp to 48.dp
+                AspectRatio.Square -> 46.dp to 46.dp
+                AspectRatio.Portrait -> 34.dp to 48.dp
                 AspectRatio.Landscape -> 48.dp to 36.dp
-                AspectRatio.Wide -> 48.dp to 27.dp
+                AspectRatio.Wide -> 50.dp to 28.dp
             }
-            Box(
-                modifier = Modifier
-                    .size(width = width, height = height)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Brush.linearGradient(listOf(HoneyGold, NectarPurple))),
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    modifier = Modifier
+                        .size(width = width, height = height)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Brush.linearGradient(listOf(HoneyGold, NectarPurple)))
+                        .border(1.dp, Color.White.copy(alpha = 0.4f), RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when (ratio) {
+                        AspectRatio.Portrait -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            ) {
+                                // Notch/camera
+                                Box(
+                                    modifier = Modifier
+                                        .size(3.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.8f))
+                                        .align(Alignment.TopCenter)
+                                )
+                                // Home indicator bar
+                                Box(
+                                    modifier = Modifier
+                                        .width(10.dp)
+                                        .height(1.5.dp)
+                                        .clip(RoundedCornerShape(1.dp))
+                                        .background(Color.White.copy(alpha = 0.8f))
+                                        .align(Alignment.BottomCenter)
+                                )
+                            }
+                        }
+                        AspectRatio.Square -> {
+                            Box(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .border(1.5.dp, Color.White.copy(alpha = 0.7f), CircleShape)
+                            )
+                        }
+                        else -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(4.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White.copy(alpha = 0.7f))
+                                        .align(Alignment.TopStart)
+                                )
+                            }
+                        }
+                    }
+                }
+                if (ratio == AspectRatio.Landscape || ratio == AspectRatio.Wide) {
+                    Box(
+                        modifier = Modifier
+                            .width(8.dp)
+                            .height(4.dp)
+                            .background(Color.White.copy(alpha = 0.5f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(16.dp)
+                            .height(2.dp)
+                            .background(Color.White.copy(alpha = 0.5f))
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(10.dp))
-        Text(ratio.label, fontWeight = FontWeight.Bold)
+        Text(ratio.label, fontWeight = FontWeight.Bold, color = Color.White)
         Text(ratio.value, color = Color.White.copy(alpha = 0.62f))
     }
 }
 
 @Composable
 private fun PreviewPanel(state: DreamBeesCoreState, onCancel: () -> Unit) {
+    val shimmerBrush = if (state.isGenerating) {
+        val transition = rememberInfiniteTransition(label = "shimmer")
+        val translateAnim by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1000f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "shimmerTranslate"
+        )
+        Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF2E1A47),
+                Color(0xFF5A2A7A),
+                Color(0xFF2E1A47),
+            ),
+            start = Offset(translateAnim - 300f, translateAnim - 300f),
+            end = Offset(translateAnim + 300f, translateAnim + 300f)
+        )
+    } else {
+        Brush.linearGradient(listOf(Color(0xFF3B1E5A), Color(0xFF111827), Color(0xFF6D3B09)))
+    }
+
     CardPanel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -1807,7 +1973,7 @@ private fun PreviewPanel(state: DreamBeesCoreState, onCancel: () -> Unit) {
                 .fillMaxWidth()
                 .height(260.dp)
                 .clip(RoundedCornerShape(28.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF3B1E5A), Color(0xFF111827), Color(0xFF6D3B09)))),
+                .background(shimmerBrush),
             contentAlignment = Alignment.Center,
         ) {
             val newestItem = state.history.firstOrNull()
