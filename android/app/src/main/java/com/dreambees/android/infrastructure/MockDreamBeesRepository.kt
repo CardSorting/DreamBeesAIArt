@@ -19,6 +19,7 @@ class MockDreamBeesRepository : DreamBeesRepository {
             aspectRatio = request.aspectRatio,
             mode = request.mode,
             createdAtLabel = "Just now",
+            imageUrl = request.model.imageUrl,
         )
     }
 

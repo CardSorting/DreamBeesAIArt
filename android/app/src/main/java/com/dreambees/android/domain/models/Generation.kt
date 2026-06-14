@@ -23,4 +23,5 @@ data class GenerationHistoryItem(
     val aspectRatio: AspectRatio,
     val mode: DreamTrailMode,
     val createdAtLabel: String,
+    val imageUrl: String? = null,
 )
