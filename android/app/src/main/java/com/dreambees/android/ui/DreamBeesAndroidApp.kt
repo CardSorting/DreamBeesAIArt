@@ -190,13 +190,13 @@ fun DreamBeesAndroidApp() {
     val engine = remember { DreamBeesEngine() }
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.Explore) }
-    BackHandler(enabled = selectedTab != AppTab.Explore) {
-        selectedTab = AppTab.Explore
-    }
     var state by remember { mutableStateOf(DreamBeesCoreState()) }
     var generationJob by remember { mutableStateOf<Job?>(null) }
     var showAuthSheet by remember { mutableStateOf(false) }
     var pendingRemix by remember { mutableStateOf<PendingRemix?>(null) }
+    BackHandler(enabled = selectedTab != AppTab.Explore && !showAuthSheet && pendingRemix == null) {
+        selectedTab = AppTab.Explore
+    }
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -425,6 +425,11 @@ fun DreamBeesAndroidApp() {
                                         mode = mode
                                     )
                                     selectedTab = AppTab.Create
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Blueprint loaded! ⚡",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         )
@@ -491,6 +496,11 @@ fun DreamBeesAndroidApp() {
                                         mode = mode
                                     )
                                     selectedTab = AppTab.Create
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Remix blueprint loaded! ⚡",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             },
                             onTriggerAuth = { showAuthSheet = true }
@@ -540,6 +550,11 @@ fun DreamBeesAndroidApp() {
                             )
                             selectedTab = AppTab.Create
                             pendingRemix = null
+                            android.widget.Toast.makeText(
+                                context,
+                                "Blueprint loaded! ⚡",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = HoneyGold, contentColor = Color(0xFF2D1B00)),
                         shape = RoundedCornerShape(12.dp)
