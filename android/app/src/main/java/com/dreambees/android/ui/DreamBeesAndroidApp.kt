@@ -81,6 +81,8 @@ import com.dreambees.android.domain.models.UserWallet
 import com.dreambees.android.domain.services.ZapCostPolicy
 import com.dreambees.android.infrastructure.MockDreamBeesRepository
 import coil.compose.AsyncImage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -88,6 +90,100 @@ private val HoneyGold = Color(0xFFFBBF24)
 private val NectarPurple = Color(0xFF8B5CF6)
 private val DeepGarden = Color(0xFF120B21)
 private val NightCard = Color(0xFF21162F)
+
+private data class InspirationItem(
+    val id: String,
+    val prompt: String,
+    val modelId: String,
+    val modelName: String,
+    val aspectRatio: AspectRatio,
+    val mode: DreamTrailMode,
+    val imageUrl: String,
+    val author: String
+)
+
+private val CuratedInspirations = listOf(
+    InspirationItem(
+        id = "cyber_bee",
+        prompt = "A cybernetic honeybee with glowing neon wings in a futuristic hive, cinematic lighting",
+        modelId = "anima",
+        modelName = "Anima",
+        aspectRatio = AspectRatio.Square,
+        mode = DreamTrailMode.Balanced,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png",
+        author = "@neon_bee"
+    ),
+    InspirationItem(
+        id = "retro_robot",
+        prompt = "Cute little robot tasting a honey drop, retro pixel art style, high detail",
+        modelId = "z-image-turbo-a100",
+        modelName = "Z-Image Turbo",
+        aspectRatio = AspectRatio.Square,
+        mode = DreamTrailMode.Assisted,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png",
+        author = "@pixel_crafter"
+    ),
+    InspirationItem(
+        id = "cyber_girl",
+        prompt = "Futuristic cyberpunk girl with neon hair, high detail illustration",
+        modelId = "wai-illustrious",
+        modelName = "Wai Illustrious",
+        aspectRatio = AspectRatio.Portrait,
+        mode = DreamTrailMode.Creative,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png",
+        author = "@cyber_queen"
+    ),
+    InspirationItem(
+        id = "panda_cloud",
+        prompt = "Glossy 3D baby panda floating on a cotton candy cloud, volumetric lighting",
+        modelId = "nova-3d-cg-xl",
+        modelName = "Nova 3D CG XL",
+        aspectRatio = AspectRatio.Portrait,
+        mode = DreamTrailMode.Balanced,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png",
+        author = "@render_master"
+    ),
+    InspirationItem(
+        id = "cheerful_scenery",
+        prompt = "Soft flat-color anime scene with cute proportions and cheerful compositions",
+        modelId = "fwaun",
+        modelName = "Fwaun",
+        aspectRatio = AspectRatio.Landscape,
+        mode = DreamTrailMode.Balanced,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png",
+        author = "@fwaun_fan"
+    ),
+    InspirationItem(
+        id = "vibrant_anime",
+        prompt = "Bright anime illustration blend for vibrant characters and upbeat scenes",
+        modelId = "kiwimix",
+        modelName = "Kiwimix",
+        aspectRatio = AspectRatio.Landscape,
+        mode = DreamTrailMode.Creative,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png",
+        author = "@kiwi_painter"
+    ),
+    InspirationItem(
+        id = "cozy_fantasy",
+        prompt = "Dreamy pastel palettes, soft light, and cozy fantasy atmospheres of a hidden garden",
+        modelId = "scyrax-pastel",
+        modelName = "Scyrax Pastel",
+        aspectRatio = AspectRatio.Wide,
+        mode = DreamTrailMode.Creative,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png",
+        author = "@pastel_dreamer"
+    ),
+    InspirationItem(
+        id = "toon_char",
+        prompt = "Clean toon-style illustrations with strong shapes and readable silhouettes",
+        modelId = "veretoon-v10",
+        modelName = "Veretoon V1.0",
+        aspectRatio = AspectRatio.Wide,
+        mode = DreamTrailMode.Balanced,
+        imageUrl = "https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png",
+        author = "@toon_architect"
+    )
+)
 
 enum class AppTab(
     val label: String,
@@ -106,6 +202,7 @@ fun DreamBeesAndroidApp() {
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.Explore) }
     var state by remember { mutableStateOf(DreamBeesCoreState()) }
+    var generationJob by remember { mutableStateOf<Job?>(null) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(state.generationStage) {
@@ -119,7 +216,32 @@ fun DreamBeesAndroidApp() {
     }
 
     LaunchedEffect(Unit) {
-        state = engine.withModels(state, repository.loadModels())
+        val models = repository.loadModels()
+        state = engine.withModels(state, models)
+        if (state.history.isEmpty() && models.isNotEmpty()) {
+            state = state.copy(
+                history = listOf(
+                    GenerationHistoryItem(
+                        id = "init_1",
+                        prompt = "A magical glowing forest of giant mushrooms and tiny blue fireflies",
+                        modelName = models[0].name,
+                        aspectRatio = AspectRatio.Landscape,
+                        mode = DreamTrailMode.Balanced,
+                        createdAtLabel = "1 hour ago",
+                        imageUrl = models[0].imageUrl
+                    ),
+                    GenerationHistoryItem(
+                        id = "init_2",
+                        prompt = "Cute retro robot reading a book in a cozy garden setting",
+                        modelName = models[1].name,
+                        aspectRatio = AspectRatio.Square,
+                        mode = DreamTrailMode.Creative,
+                        createdAtLabel = "Yesterday",
+                        imageUrl = models[1].imageUrl
+                    )
+                )
+            )
+        }
     }
 
     DreamBeesTheme {
@@ -147,17 +269,22 @@ fun DreamBeesAndroidApp() {
                             icon = {
                                 Icon(
                                     imageVector = if (isSelected) tab.activeIcon else tab.inactiveIcon,
-                                    contentDescription = tab.label,
-                                    tint = if (isSelected) HoneyGold else Color.White.copy(alpha = 0.6f)
+                                    contentDescription = tab.label
                                 )
                             },
                             label = {
                                 Text(
                                     text = tab.label,
-                                    color = if (isSelected) HoneyGold else Color.White.copy(alpha = 0.6f),
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                             },
+                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                selectedIconColor = HoneyGold,
+                                unselectedIconColor = Color.White.copy(alpha = 0.5f),
+                                selectedTextColor = HoneyGold,
+                                unselectedTextColor = Color.White.copy(alpha = 0.5f),
+                                indicatorColor = Color(0x1F8B5CF6) // subtle purple tint for active pill
+                            )
                         )
                     }
                 }
@@ -170,12 +297,22 @@ fun DreamBeesAndroidApp() {
                 color = DeepGarden,
             ) {
                 when (selectedTab) {
-                    AppTab.Explore -> StyleFeedScreen(
+                    AppTab.Explore -> ExploreScreen(
                         state = state,
-                        onSelect = { model ->
+                        onSelectModel = { model ->
                             state = engine.selectModel(state, model)
                             selectedTab = AppTab.Create
                         },
+                        onRemixInspiration = { prompt, modelId, ratio, mode ->
+                            val model = state.models.find { it.id == modelId } ?: state.selectedModel
+                            state = state.copy(
+                                prompt = prompt,
+                                selectedModel = model,
+                                aspectRatio = ratio,
+                                mode = mode
+                            )
+                            selectedTab = AppTab.Create
+                        }
                     )
 
                     AppTab.Create -> GeneratorScreen(
@@ -184,25 +321,38 @@ fun DreamBeesAndroidApp() {
                         onPromptChange = { state = engine.updatePrompt(state, it) },
                         onModeChange = { state = engine.updateMode(state, it) },
                         onAspectChange = { state = engine.updateAspectRatio(state, it) },
-                        onChooseStyle = { selectedTab = AppTab.Explore },
+                        onSelectStyle = { state = engine.selectModel(state, it) },
                         onCreate = {
                             val model = state.selectedModel ?: return@GeneratorScreen
                             if (!engine.canCreate(state)) return@GeneratorScreen
                             val request = GenerationRequest(state.prompt, model, state.aspectRatio, state.mode)
-                            scope.launch {
-                                listOf(
-                                    GenerationStage.Submitting to 12,
-                                    GenerationStage.Queued to 30,
-                                    GenerationStage.Processing to 64,
-                                    GenerationStage.Finalizing to 88,
-                                ).forEach { (stage, progress) ->
-                                    state = engine.generationProgress(state, stage, progress)
-                                    delay(500)
+                            generationJob = scope.launch {
+                                try {
+                                    listOf(
+                                        GenerationStage.Submitting to 12,
+                                        GenerationStage.Queued to 30,
+                                        GenerationStage.Processing to 64,
+                                        GenerationStage.Finalizing to 88,
+                                    ).forEach { (stage, progress) ->
+                                        state = engine.generationProgress(state, stage, progress)
+                                        delay(500)
+                                    }
+                                    val item = repository.createGeneration(request)
+                                    state = engine.completeGeneration(state, item)
+                                } catch (e: CancellationException) {
+                                    state = state.copy(
+                                        isGenerating = false,
+                                        generationStage = GenerationStage.Idle,
+                                        progress = 0
+                                    )
+                                } finally {
+                                    generationJob = null
                                 }
-                                val item = repository.createGeneration(request)
-                                state = engine.completeGeneration(state, item)
                             }
                         },
+                        onCancel = {
+                            generationJob?.cancel()
+                        }
                     )
 
                     AppTab.MyArt -> ProfileScreen(
@@ -482,11 +632,22 @@ private fun StyleDetailBottomSheet(
     }
 }
 
+private enum class ExploreSubTab(val label: String) {
+    Inspiration("Inspiration"),
+    Styles("Styles")
+}
+
 @Composable
-private fun StyleFeedScreen(state: DreamBeesCoreState, onSelect: (DreamBeeModel) -> Unit) {
+private fun ExploreScreen(
+    state: DreamBeesCoreState,
+    onSelectModel: (DreamBeeModel) -> Unit,
+    onRemixInspiration: (prompt: String, modelId: String, ratio: AspectRatio, mode: DreamTrailMode) -> Unit
+) {
+    var activeSubTab by remember { mutableStateOf(ExploreSubTab.Inspiration) }
     var searchQuery by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
     val filters = listOf("All", "Beginner", "Anime", "Premium", "Fast")
+    
     val visibleModels = state.models.filter { model ->
         val matchesFilter = when (filter) {
             "Beginner" -> model.id == "anima" || model.id == "z-image-turbo-a100"
@@ -499,7 +660,9 @@ private fun StyleFeedScreen(state: DreamBeesCoreState, onSelect: (DreamBeeModel)
                 model.description.contains(searchQuery, ignoreCase = true)
         matchesFilter && matchesSearch
     }
+
     var selectedStyleForDetails by remember { mutableStateOf<DreamBeeModel?>(null) }
+    var selectedInspirationForDetails by remember { mutableStateOf<InspirationItem?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -508,56 +671,114 @@ private fun StyleFeedScreen(state: DreamBeesCoreState, onSelect: (DreamBeeModel)
     ) {
         item {
             HeroHeader(
-                eyebrow = "Explore / Styles",
-                title = "Choose a style",
-                body = state.selectedModel?.let { "Active style: ${it.name}" }
-                    ?: "Select a visual direction for your next creation.",
+                eyebrow = "Discover / Explore",
+                title = if (activeSubTab == ExploreSubTab.Inspiration) "Inspiration Garden" else "Choose a style",
+                body = if (activeSubTab == ExploreSubTab.Inspiration) {
+                    "Explore masterworks created by the garden, tap to remix."
+                } else {
+                    state.selectedModel?.let { "Active style: ${it.name}" } ?: "Select a visual direction for your next creation."
+                },
             )
         }
+
+        // Sub-tabs capsule control
         item {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search styles...") },
-                singleLine = true,
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = "Search",
-                        tint = Color.White.copy(alpha = 0.5f)
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear",
-                            tint = Color.White.copy(alpha = 0.5f),
-                            modifier = Modifier.clickable { searchQuery = "" }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Color.White.copy(alpha = 0.05f))
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
+                    .padding(4.dp)
+            ) {
+                ExploreSubTab.entries.forEach { subTab ->
+                    val isSelected = activeSubTab == subTab
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (isSelected) NectarPurple else Color.Transparent)
+                            .clickable { activeSubTab = subTab }
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = subTab.label,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.6f)
                         )
                     }
-                },
-                shape = RoundedCornerShape(16.dp)
-            )
-        }
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(filters) { item ->
-                    FilterChip(
-                        selected = filter == item,
-                        onClick = { filter = item },
-                        label = { Text(item) },
-                    )
                 }
             }
         }
-        items(visibleModels) { model ->
-            StyleCard(
-                model = model,
-                selected = state.selectedModel?.id == model.id,
-                onClick = { selectedStyleForDetails = model },
-            )
+
+        if (activeSubTab == ExploreSubTab.Inspiration) {
+            // Render the 2-column curated inspiration grid using chunks of 2
+            val chunks = CuratedInspirations.chunked(2)
+            chunks.forEach { rowItems ->
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                InspirationCard(item, onClick = { selectedInspirationForDetails = item })
+                            }
+                        }
+                        if (rowItems.size < 2) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            // Render Styles search and filters
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Search styles...") },
+                    singleLine = true,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Search",
+                            tint = Color.White.copy(alpha = 0.5f)
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Clear",
+                                tint = Color.White.copy(alpha = 0.5f),
+                                modifier = Modifier.clickable { searchQuery = "" }
+                            )
+                        }
+                    },
+                    shape = RoundedCornerShape(16.dp)
+                )
+            }
+            item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(filters) { item ->
+                        FilterChip(
+                            selected = filter == item,
+                            onClick = { filter = item },
+                            label = { Text(item) },
+                        )
+                    }
+                }
+            }
+            items(visibleModels) { model ->
+                StyleCard(
+                    model = model,
+                    selected = state.selectedModel?.id == model.id,
+                    onClick = { selectedStyleForDetails = model },
+                )
+            }
         }
     }
 
@@ -565,8 +786,185 @@ private fun StyleFeedScreen(state: DreamBeesCoreState, onSelect: (DreamBeeModel)
         StyleDetailBottomSheet(
             model = model,
             onDismiss = { selectedStyleForDetails = null },
-            onSelect = { onSelect(model) }
+            onSelect = { onSelectModel(model) }
         )
+    }
+
+    selectedInspirationForDetails?.let { item ->
+        InspirationDetailBottomSheet(
+            item = item,
+            onDismiss = { selectedInspirationForDetails = null },
+            onRemix = {
+                onRemixInspiration(item.prompt, item.modelId, item.aspectRatio, item.mode)
+            }
+        )
+    }
+}
+
+@Composable
+private fun InspirationCard(item: InspirationItem, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp)),
+        colors = CardDefaults.cardColors(containerColor = NightCard.copy(alpha = 0.9f)),
+        shape = RoundedCornerShape(20.dp),
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .background(Color.White.copy(alpha = 0.05f))
+            ) {
+                AsyncImage(
+                    model = item.imageUrl,
+                    contentDescription = item.prompt,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))
+                            )
+                        )
+                )
+                Text(
+                    text = item.author,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp)
+                )
+            }
+            Text(
+                text = item.prompt,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(10.dp)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InspirationDetailBottomSheet(
+    item: InspirationItem,
+    onDismiss: () -> Unit,
+    onRemix: () -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = NightCard,
+        contentColor = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.radialGradient(listOf(HoneyGold, NectarPurple, Color(0xFF31214A)))),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = item.imageUrl,
+                    contentDescription = item.prompt,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Curated Inspiration",
+                        color = HoneyGold,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        text = item.author,
+                        color = Color.White.copy(alpha = 0.6f),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = item.prompt,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.04f))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Style", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                    Text(item.modelName, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Shape", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                    Text(item.aspectRatio.label, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Mode", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                    Text(item.mode.label, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = {
+                    onRemix()
+                    onDismiss()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = HoneyGold,
+                    contentColor = Color(0xFF2D1B00)
+                ),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Text("Remix & Create ⚡", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
     }
 }
 
@@ -577,9 +975,12 @@ private fun GeneratorScreen(
     onPromptChange: (String) -> Unit,
     onModeChange: (DreamTrailMode) -> Unit,
     onAspectChange: (AspectRatio) -> Unit,
-    onChooseStyle: () -> Unit,
+    onSelectStyle: (DreamBeeModel) -> Unit,
     onCreate: () -> Unit,
+    onCancel: () -> Unit,
 ) {
+    var showStylePickerSheet by remember { mutableStateOf(false) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
@@ -663,6 +1064,12 @@ private fun GeneratorScreen(
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = state.mode.helperText,
+                    color = Color.White.copy(alpha = 0.62f),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
         item {
@@ -686,13 +1093,114 @@ private fun GeneratorScreen(
                 )
             }
         }
+
+        // Quick Styles Carousel
+        item {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Visual Style", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "See All Styles ➔",
+                        color = HoneyGold,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.clickable { showStylePickerSheet = true }
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    items(state.models.take(4)) { model ->
+                        val isSelected = state.selectedModel?.id == model.id
+                        Column(
+                            modifier = Modifier
+                                .width(90.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (isSelected) NectarPurple.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.05f))
+                                .border(
+                                    width = if (isSelected) 2.dp else 1.dp,
+                                    color = if (isSelected) HoneyGold else Color.White.copy(alpha = 0.08f),
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .clickable { onSelectStyle(model) }
+                                .padding(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(60.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color.White.copy(alpha = 0.05f))
+                            ) {
+                                AsyncImage(
+                                    model = model.imageUrl,
+                                    contentDescription = model.name,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    error = androidx.compose.ui.graphics.painter.ColorPainter(Color.Transparent)
+                                )
+                                if (isSelected) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Black.copy(alpha = 0.4f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text("🐝", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = model.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) HoneyGold else Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .width(90.dp)
+                                .height(106.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .border(1.5.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                                .clickable { showStylePickerSheet = true }
+                                .padding(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text("✨", style = MaterialTheme.typography.headlineSmall)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "More",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = HoneyGold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = NightCard.copy(alpha = 0.95f)),
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onChooseStyle)
+                    .clickable(onClick = { showStylePickerSheet = true })
                     .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(28.dp))
             ) {
                 Row(
@@ -713,13 +1221,14 @@ private fun GeneratorScreen(
                                 model = model.imageUrl,
                                 contentDescription = model.name,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                error = androidx.compose.ui.graphics.painter.ColorPainter(Color.Transparent)
                             )
                         } ?: Text("🐝")
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Style", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelMedium)
+                        Text("Active Style", color = Color.White.copy(alpha = 0.68f), style = MaterialTheme.typography.labelMedium)
                         Text(state.selectedModel?.name ?: "Choose a Visual Direction", fontWeight = FontWeight.Black)
                     }
                     Icon(
@@ -748,7 +1257,64 @@ private fun GeneratorScreen(
             }
         }
         item {
-            PreviewPanel(state)
+            PreviewPanel(state, onCancel = onCancel)
+        }
+    }
+
+    if (showStylePickerSheet) {
+        StylePickerBottomSheet(
+            models = state.models,
+            selectedModel = state.selectedModel,
+            onDismiss = { showStylePickerSheet = false },
+            onSelect = onSelectStyle
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StylePickerBottomSheet(
+    models: List<DreamBeeModel>,
+    selectedModel: DreamBeeModel?,
+    onDismiss: () -> Unit,
+    onSelect: (DreamBeeModel) -> Unit
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = NightCard,
+        contentColor = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = "Choose a Visual Style",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(450.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(models) { model ->
+                    StyleCard(
+                        model = model,
+                        selected = selectedModel?.id == model.id,
+                        onClick = {
+                            onSelect(model)
+                            onDismiss()
+                        }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
@@ -769,33 +1335,102 @@ private fun ProfileScreen(
         item {
             HeroHeader(
                 eyebrow = "DreamBees Lite for Android",
-                title = "Your garden",
+                title = "Your Garden",
                 body = "Native profile and history inspired by the Electron desktop app.",
             )
         }
         item {
-            CardPanel {
-                Text("Credits", color = Color.White.copy(alpha = 0.7f))
-                Text(state.wallet.displayText(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
-                Spacer(Modifier.height(8.dp))
-                Text("Signed in as Demo Creator · Cloud sync hooks are ready for Firebase integration.")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(NightCard, Color(0xFF1D1030))))
+                    .border(1.dp, HoneyGold.copy(alpha = 0.2f), RoundedCornerShape(24.dp))
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(HoneyGold, NectarPurple))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🐝", style = MaterialTheme.typography.titleLarge)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Demo Creator", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Spacer(Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(HoneyGold.copy(alpha = 0.2f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text("Pro", color = HoneyGold, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text("Signed in via Local Sandbox", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
+
         item {
-            Text("Recent pictures", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                listOf(
+                    "Credits" to state.wallet.displayText().replace(" Zaps left", " ⚡"),
+                    "Gallery" to "${state.history.size} items 🖼️",
+                    "Status" to "Unlimited ∞"
+                ).forEach { (title, value) ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(NightCard)
+                            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
+                            .padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(title, color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.height(4.dp))
+                        Text(value, fontWeight = FontWeight.Bold, color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
         }
+
+        item {
+            Text("Recent Creations", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+        }
+
         if (state.history.isEmpty()) {
             item {
                 EmptyHistory(onNavigateToCreate)
             }
         } else {
-            items(state.history) { item ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedItemForDetails = item }
-                ) {
-                    HistoryCard(item)
+            // Render 2-column personal gallery grid using chunks of 2
+            val historyChunks = state.history.chunked(2)
+            historyChunks.forEach { rowItems ->
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowItems.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                GalleryGridCard(item, onClick = { selectedItemForDetails = item })
+                            }
+                        }
+                        if (rowItems.size < 2) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
             }
         }
@@ -809,6 +1444,61 @@ private fun ProfileScreen(
                 onRemix(item.prompt, item.modelName, item.aspectRatio, item.mode)
             }
         )
+    }
+}
+
+@Composable
+private fun GalleryGridCard(item: GenerationHistoryItem, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp)),
+        colors = CardDefaults.cardColors(containerColor = NightCard.copy(alpha = 0.9f)),
+        shape = RoundedCornerShape(20.dp),
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
+                    .background(Color.White.copy(alpha = 0.05f))
+            ) {
+                AsyncImage(
+                    model = item.imageUrl,
+                    contentDescription = item.prompt,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    error = androidx.compose.ui.graphics.painter.ColorPainter(Color.Transparent)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))
+                            )
+                        )
+                )
+                Text(
+                    text = item.modelName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = HoneyGold,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp)
+                )
+            }
+            Text(
+                text = item.prompt,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(10.dp)
+            )
+        }
     }
 }
 
@@ -918,20 +1608,43 @@ private fun GalleryDetailBottomSheet(
 
                 Button(
                     onClick = {
-                        onRemix()
-                        onDismiss()
+                        val shareIntent = android.content.Intent().apply {
+                            action = android.content.Intent.ACTION_SEND
+                            putExtra(android.content.Intent.EXTRA_TEXT, "Check out my DreamBees artwork!\nPrompt: ${item.prompt}")
+                            type = "text/plain"
+                        }
+                        context.startActivity(android.content.Intent.createChooser(shareIntent, "Share artwork prompt"))
                     },
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = HoneyGold,
-                        contentColor = Color(0xFF2D1B00)
+                        containerColor = Color.White.copy(alpha = 0.1f),
+                        contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(18.dp)
                 ) {
-                    Text("Remix ⚡", fontWeight = FontWeight.Black)
+                    Text("Share 📤", fontWeight = FontWeight.Bold)
                 }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = {
+                    onRemix()
+                    onDismiss()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = HoneyGold,
+                    contentColor = Color(0xFF2D1B00)
+                ),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Text("Remix & Create ⚡", fontWeight = FontWeight.Black)
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -1074,7 +1787,7 @@ private fun RatioChip(ratio: AspectRatio, selected: Boolean, onClick: () -> Unit
 }
 
 @Composable
-private fun PreviewPanel(state: DreamBeesCoreState) {
+private fun PreviewPanel(state: DreamBeesCoreState, onCancel: () -> Unit) {
     CardPanel {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -1148,7 +1861,20 @@ private fun PreviewPanel(state: DreamBeesCoreState) {
         AnimatedVisibility(state.isGenerating) {
             Column {
                 Spacer(Modifier.height(14.dp))
-                Text(state.generationStage.label, color = HoneyGold, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(state.generationStage.label, color = HoneyGold, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Cancel",
+                        color = Color.White.copy(alpha = 0.5f),
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.clickable { onCancel() }
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 LinearProgressIndicator(
                     progress = { state.progress / 100f },
