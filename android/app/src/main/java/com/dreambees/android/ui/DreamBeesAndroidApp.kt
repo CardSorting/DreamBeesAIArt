@@ -79,7 +79,10 @@ import com.dreambees.android.domain.models.GenerationRequest
 import com.dreambees.android.domain.models.GenerationStage
 import com.dreambees.android.domain.models.UserWallet
 import com.dreambees.android.domain.services.ZapCostPolicy
-import com.dreambees.android.infrastructure.MockDreamBeesRepository
+import com.dreambees.android.infrastructure.FirebaseDreamBeesRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.ListenerRegistration
+import androidx.compose.runtime.DisposableEffect
 import coil.compose.AsyncImage
 import androidx.compose.animation.core.*
 import androidx.compose.ui.geometry.Offset
@@ -200,14 +203,70 @@ enum class AppTab(
 
 @Composable
 fun DreamBeesAndroidApp() {
-    val repository = remember { MockDreamBeesRepository() }
+    val repository = remember { FirebaseDreamBeesRepository() }
     val engine = remember { DreamBeesEngine() }
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.Explore) }
     var state by remember { mutableStateOf(DreamBeesCoreState()) }
     var generationJob by remember { mutableStateOf<Job?>(null) }
+    var showAuthSheet by remember { mutableStateOf(false) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+
+    // Listen for Auth changes and subscribe to user wallet + history
+    var walletListener by remember { mutableStateOf<ListenerRegistration?>(null) }
+    var historyListener by remember { mutableStateOf<ListenerRegistration?>(null) }
+
+    DisposableEffect(Unit) {
+        val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            val currentUser = firebaseAuth.currentUser
+            state = state.copy(
+                isSignedIn = currentUser != null
+            )
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                walletListener?.remove()
+                walletListener = repository.observeWallet(uid) { updatedWallet ->
+                    state = state.copy(wallet = updatedWallet)
+                }
+                historyListener?.remove()
+                historyListener = repository.observeHistory(uid) { updatedHistory ->
+                    state = state.copy(history = updatedHistory)
+                }
+            } else {
+                walletListener?.remove()
+                walletListener = null
+                historyListener?.remove()
+                historyListener = null
+                scope.launch {
+                    try {
+                        repository.signInAnonymously()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        state = state.copy(isOffline = true)
+                    }
+                }
+            }
+        }
+
+        // Load models on startup
+        scope.launch {
+            try {
+                val models = repository.loadModels()
+                state = engine.withModels(state, models)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        FirebaseAuth.getInstance().addAuthStateListener(authListener)
+        onDispose {
+            FirebaseAuth.getInstance().removeAuthStateListener(authListener)
+            walletListener?.remove()
+            historyListener?.remove()
+        }
+    }
+
     LaunchedEffect(state.generationStage) {
         if (state.generationStage == GenerationStage.Complete) {
             android.widget.Toast.makeText(
@@ -215,35 +274,6 @@ fun DreamBeesAndroidApp() {
                 "Masterpiece ready! ⚡ Check it in My Art.",
                 android.widget.Toast.LENGTH_LONG
             ).show()
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        val models = repository.loadModels()
-        state = engine.withModels(state, models)
-        if (state.history.isEmpty() && models.isNotEmpty()) {
-            state = state.copy(
-                history = listOf(
-                    GenerationHistoryItem(
-                        id = "init_1",
-                        prompt = "A magical glowing forest of giant mushrooms and tiny blue fireflies",
-                        modelName = models[0].name,
-                        aspectRatio = AspectRatio.Landscape,
-                        mode = DreamTrailMode.Balanced,
-                        createdAtLabel = "1 hour ago",
-                        imageUrl = models[0].imageUrl
-                    ),
-                    GenerationHistoryItem(
-                        id = "init_2",
-                        prompt = "Cute retro robot reading a book in a cozy garden setting",
-                        modelName = models[1].name,
-                        aspectRatio = AspectRatio.Square,
-                        mode = DreamTrailMode.Creative,
-                        createdAtLabel = "Yesterday",
-                        imageUrl = models[1].imageUrl
-                    )
-                )
-            )
         }
     }
 
@@ -286,7 +316,7 @@ fun DreamBeesAndroidApp() {
                                 unselectedIconColor = Color.White.copy(alpha = 0.5f),
                                 selectedTextColor = HoneyGold,
                                 unselectedTextColor = Color.White.copy(alpha = 0.5f),
-                                indicatorColor = Color(0x1F8B5CF6) // subtle purple tint for active pill
+                                indicatorColor = Color(0x1F8B5CF6)
                             )
                         )
                     }
@@ -302,10 +332,6 @@ fun DreamBeesAndroidApp() {
                 when (selectedTab) {
                     AppTab.Explore -> ExploreScreen(
                         state = state,
-                        onSelectModel = { model ->
-                            state = engine.selectModel(state, model)
-                            selectedTab = AppTab.Create
-                        },
                         onRemixInspiration = { prompt, modelId, ratio, mode ->
                             val model = state.models.find { it.id == modelId } ?: state.selectedModel
                             state = state.copy(
@@ -331,16 +357,10 @@ fun DreamBeesAndroidApp() {
                             val request = GenerationRequest(state.prompt, model, state.aspectRatio, state.mode)
                             generationJob = scope.launch {
                                 try {
-                                    listOf(
-                                        GenerationStage.Submitting to 12,
-                                        GenerationStage.Queued to 30,
-                                        GenerationStage.Processing to 64,
-                                        GenerationStage.Finalizing to 88,
-                                    ).forEach { (stage, progress) ->
+                                    state = state.copy(isGenerating = true, generationStage = GenerationStage.Submitting, progress = 10)
+                                    val item = repository.createGenerationWithProgress(request) { stage, progress, _ ->
                                         state = engine.generationProgress(state, stage, progress)
-                                        delay(500)
                                     }
-                                    val item = repository.createGeneration(request)
                                     state = engine.completeGeneration(state, item)
                                 } catch (e: CancellationException) {
                                     state = state.copy(
@@ -348,6 +368,18 @@ fun DreamBeesAndroidApp() {
                                         generationStage = GenerationStage.Idle,
                                         progress = 0
                                     )
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    state = state.copy(
+                                        isGenerating = false,
+                                        generationStage = GenerationStage.Idle,
+                                        progress = 0
+                                    )
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Error: ${e.localizedMessage ?: "Generation failed"}",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
                                 } finally {
                                     generationJob = null
                                 }
@@ -360,6 +392,7 @@ fun DreamBeesAndroidApp() {
 
                     AppTab.MyArt -> ProfileScreen(
                         state = state,
+                        repository = repository,
                         onNavigateToCreate = { selectedTab = AppTab.Create },
                         onRemix = { prompt, modelName, ratio, mode ->
                             val model = state.models.find { it.name == modelName } ?: state.selectedModel
@@ -370,10 +403,21 @@ fun DreamBeesAndroidApp() {
                                 mode = mode
                             )
                             selectedTab = AppTab.Create
-                        }
+                        },
+                        onTriggerAuth = { showAuthSheet = true }
                     )
                 }
             }
+        }
+
+        if (showAuthSheet) {
+            AuthBottomSheet(
+                repository = repository,
+                onDismiss = { showAuthSheet = false },
+                onAuthSuccess = {
+                    android.widget.Toast.makeText(context, "Welcome to DreamBees!", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            )
         }
     }
 }
@@ -643,28 +687,25 @@ private enum class ExploreSubTab(val label: String) {
 @Composable
 private fun ExploreScreen(
     state: DreamBeesCoreState,
-    onSelectModel: (DreamBeeModel) -> Unit,
     onRemixInspiration: (prompt: String, modelId: String, ratio: AspectRatio, mode: DreamTrailMode) -> Unit
 ) {
-    var activeSubTab by remember { mutableStateOf(ExploreSubTab.Inspiration) }
     var searchQuery by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
-    val filters = listOf("All", "Beginner", "Anime", "Premium", "Fast")
-    
-    val visibleModels = state.models.filter { model ->
+    val filters = listOf("All", "Sci-Fi", "Cute", "Anime", "Scenic")
+
+    val visibleInspirations = CuratedInspirations.filter { item ->
+        val matchesSearch = item.prompt.contains(searchQuery, ignoreCase = true) ||
+                item.author.contains(searchQuery, ignoreCase = true)
         val matchesFilter = when (filter) {
-            "Beginner" -> model.id == "anima" || model.id == "z-image-turbo-a100"
-            "Anime" -> model.description.contains("anime", ignoreCase = true)
-            "Premium" -> model.id in setOf("wai-illustrious", "nova-3d-cg-xl")
-            "Fast" -> model.id == "z-image-turbo-a100"
+            "Sci-Fi" -> item.prompt.contains("cyber", ignoreCase = true) || item.prompt.contains("robot", ignoreCase = true)
+            "Cute" -> item.prompt.contains("cute", ignoreCase = true) || item.prompt.contains("baby", ignoreCase = true)
+            "Anime" -> item.prompt.contains("anime", ignoreCase = true) || item.modelName.contains("Anime", ignoreCase = true) || item.modelId == "fwaun" || item.modelId == "kiwimix"
+            "Scenic" -> item.prompt.contains("scenery", ignoreCase = true) || item.prompt.contains("forest", ignoreCase = true) || item.prompt.contains("garden", ignoreCase = true) || item.prompt.contains("library", ignoreCase = true)
             else -> true
         }
-        val matchesSearch = model.name.contains(searchQuery, ignoreCase = true) ||
-                model.description.contains(searchQuery, ignoreCase = true)
-        matchesFilter && matchesSearch
+        matchesSearch && matchesFilter
     }
 
-    var selectedStyleForDetails by remember { mutableStateOf<DreamBeeModel?>(null) }
     var selectedInspirationForDetails by remember { mutableStateOf<InspirationItem?>(null) }
 
     LazyColumn(
@@ -675,122 +716,69 @@ private fun ExploreScreen(
         item {
             HeroHeader(
                 eyebrow = "Discover / Explore",
-                title = if (activeSubTab == ExploreSubTab.Inspiration) "Inspiration Garden" else "Choose a style",
-                body = if (activeSubTab == ExploreSubTab.Inspiration) {
-                    "Explore masterworks created by the garden, tap to remix."
-                } else {
-                    state.selectedModel?.let { "Active style: ${it.name}" } ?: "Select a visual direction for your next creation."
-                },
+                title = "Inspiration Feed",
+                body = "Explore creative masterworks, tap any artwork to remix it in the Studio.",
             )
         }
 
-        // Sub-tabs capsule control
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
-                    .padding(4.dp)
-            ) {
-                ExploreSubTab.entries.forEach { subTab ->
-                    val isSelected = activeSubTab == subTab
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (isSelected) NectarPurple else Color.Transparent)
-                            .clickable { activeSubTab = subTab }
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = subTab.label,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-            }
-        }
-
-        if (activeSubTab == ExploreSubTab.Inspiration) {
-            // Render the 2-column curated inspiration grid using chunks of 2
-            val chunks = CuratedInspirations.chunked(2)
-            chunks.forEach { rowItems ->
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        rowItems.forEach { item ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                InspirationCard(item, onClick = { selectedInspirationForDetails = item })
-                            }
-                        }
-                        if (rowItems.size < 2) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        } else {
-            // Render Styles search and filters
-            item {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search styles...") },
-                    singleLine = true,
-                    leadingIcon = {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search inspiration...") },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = "Search",
+                        tint = Color.White.copy(alpha = 0.5f)
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
                         Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search",
-                            tint = Color.White.copy(alpha = 0.5f)
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Clear",
+                            tint = Color.White.copy(alpha = 0.5f),
+                            modifier = Modifier.clickable { searchQuery = "" }
                         )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear",
-                                tint = Color.White.copy(alpha = 0.5f),
-                                modifier = Modifier.clickable { searchQuery = "" }
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(16.dp)
-                )
+                    }
+                },
+                shape = RoundedCornerShape(16.dp)
+            )
+        }
+
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(filters) { item ->
+                    FilterChip(
+                        selected = filter == item,
+                        onClick = { filter = item },
+                        label = { Text(item) },
+                    )
+                }
             }
+        }
+
+        val chunks = visibleInspirations.chunked(2)
+        chunks.forEach { rowItems ->
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(filters) { item ->
-                        FilterChip(
-                            selected = filter == item,
-                            onClick = { filter = item },
-                            label = { Text(item) },
-                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowItems.forEach { item ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            InspirationCard(item, onClick = { selectedInspirationForDetails = item })
+                        }
+                    }
+                    if (rowItems.size < 2) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
-            items(visibleModels) { model ->
-                StyleCard(
-                    model = model,
-                    selected = state.selectedModel?.id == model.id,
-                    onClick = { selectedStyleForDetails = model },
-                )
-            }
         }
-    }
-
-    selectedStyleForDetails?.let { model ->
-        StyleDetailBottomSheet(
-            model = model,
-            onDismiss = { selectedStyleForDetails = null },
-            onSelect = { onSelectModel(model) }
-        )
     }
 
     selectedInspirationForDetails?.let { item ->
@@ -1336,6 +1324,23 @@ private fun StylePickerBottomSheet(
     onDismiss: () -> Unit,
     onSelect: (DreamBeeModel) -> Unit
 ) {
+    var searchQuery by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("All") }
+    val categories = listOf("All", "Anime", "Realistic", "3D", "Fast")
+
+    val filteredModels = models.filter { model ->
+        val matchesSearch = model.name.contains(searchQuery, ignoreCase = true) ||
+                model.description.contains(searchQuery, ignoreCase = true)
+        val matchesCategory = when (category) {
+            "Anime" -> model.description.contains("anime", ignoreCase = true) || model.id in setOf("anima", "fwaun", "kiwimix")
+            "Realistic" -> model.description.contains("photo", ignoreCase = true) || model.id in setOf("wai-illustrious")
+            "3D" -> model.description.contains("3d", ignoreCase = true) || model.id in setOf("nova-3d-cg-xl")
+            "Fast" -> model.id == "z-image-turbo-a100"
+            else -> true
+        }
+        matchesSearch && matchesCategory
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -1354,21 +1359,70 @@ private fun StylePickerBottomSheet(
                 fontWeight = FontWeight.Black,
                 modifier = Modifier.padding(bottom = 16.dp)
             )
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search styles...") },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = "Search",
+                        tint = Color.White.copy(alpha = 0.5f)
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Clear",
+                            tint = Color.White.copy(alpha = 0.5f),
+                            modifier = Modifier.clickable { searchQuery = "" }
+                        )
+                    }
+                },
+                shape = RoundedCornerShape(16.dp)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                items(categories) { cat ->
+                    FilterChip(
+                        selected = category == cat,
+                        onClick = { category = cat },
+                        label = { Text(cat) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(450.dp),
+                    .height(350.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(models) { model ->
-                    StyleCard(
-                        model = model,
-                        selected = selectedModel?.id == model.id,
-                        onClick = {
-                            onSelect(model)
-                            onDismiss()
+                if (filteredModels.isEmpty()) {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                            Text("No styles found", color = Color.White.copy(alpha = 0.6f))
                         }
-                    )
+                    }
+                } else {
+                    items(filteredModels) { model ->
+                        StyleCard(
+                            model = model,
+                            selected = selectedModel?.id == model.id,
+                            onClick = {
+                                onSelect(model)
+                                onDismiss()
+                            }
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -1379,10 +1433,13 @@ private fun StylePickerBottomSheet(
 @Composable
 private fun ProfileScreen(
     state: DreamBeesCoreState,
+    repository: FirebaseDreamBeesRepository,
     onNavigateToCreate: () -> Unit,
-    onRemix: (prompt: String, modelName: String, ratio: AspectRatio, mode: DreamTrailMode) -> Unit
+    onRemix: (prompt: String, modelName: String, ratio: AspectRatio, mode: DreamTrailMode) -> Unit,
+    onTriggerAuth: () -> Unit
 ) {
     var selectedItemForDetails by remember { mutableStateOf<GenerationHistoryItem?>(null) }
+    val scope = rememberCoroutineScope()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -1416,21 +1473,83 @@ private fun ProfileScreen(
                     Text("🐝", style = MaterialTheme.typography.titleLarge)
                 }
                 Spacer(Modifier.width(16.dp))
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Demo Creator", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                Column(modifier = Modifier.weight(1f)) {
+                    val user = FirebaseAuth.getInstance().currentUser
+                    val emailOrName = if (user?.isAnonymous == true) "Guest Creator" else (user?.email ?: "Registered User")
+                    Text(emailOrName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.height(4.dp))
+                    val loginType = if (user?.isAnonymous == true) "Temporary Session" else "Sync Active"
+                    Text(loginType, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
+                }
+
+                if (repository.isGuestAccount()) {
+                    Button(
+                        onClick = onTriggerAuth,
+                        colors = ButtonDefaults.buttonColors(containerColor = NectarPurple),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Sign In", fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                repository.logout()
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red.copy(alpha = 0.2f), contentColor = Color.Red),
+                        modifier = Modifier.border(1.dp, Color.Red.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Sign Out", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        if (repository.isGuestAccount()) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = HoneyGold.copy(alpha = 0.12f)),
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, HoneyGold.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                        .clickable { onTriggerAuth() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("⚠️", style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Using Guest Account",
+                                fontWeight = FontWeight.Bold,
+                                color = HoneyGold,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                "Secure your gallery and sync your designs across devices by signing up now.",
+                                color = Color.White.copy(alpha = 0.8f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                         Spacer(Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(HoneyGold.copy(alpha = 0.2f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        Button(
+                            onClick = onTriggerAuth,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = HoneyGold,
+                                contentColor = Color(0xFF2D1B00)
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("Pro", color = HoneyGold, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            Text("Upgrade", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text("Signed in via Local Sandbox", color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -1440,10 +1559,12 @@ private fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                val zapsDisplay = if (state.wallet.hasUnlimitedCredits) "∞" else "${state.wallet.zaps?.toInt() ?: 0}"
+                val tierDisplay = state.wallet.tier.replaceFirstChar { it.uppercase() }
                 listOf(
-                    "Credits" to state.wallet.displayText().replace(" Zaps left", " ⚡"),
+                    "Credits" to "$zapsDisplay ⚡",
                     "Gallery" to "${state.history.size} items 🖼️",
-                    "Status" to "Unlimited ∞"
+                    "Status" to tierDisplay
                 ).forEach { (title, value) ->
                     Column(
                         modifier = Modifier
@@ -2112,4 +2233,179 @@ private fun EmptyHistory(onNavigate: () -> Unit) {
 @Composable
 private fun DreamBeesAndroidAppPreview() {
     DreamBeesAndroidApp()
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AuthBottomSheet(
+    repository: FirebaseDreamBeesRepository,
+    onDismiss: () -> Unit,
+    onAuthSuccess: () -> Unit
+) {
+    var isRegister by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isLoading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = NightCard,
+        contentColor = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = if (isRegister) "Create Account" else "Sign In",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = if (isRegister) {
+                    "Creating an account will securely sync your Guest gallery and credits."
+                } else {
+                    "Sign in to restore your existing gallery and Zaps."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+
+            Spacer(Modifier.height(18.dp))
+
+            // Sub-tabs capsule control for Sign In vs Register
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.05f))
+                    .padding(4.dp)
+            ) {
+                listOf(false to "Sign In", true to "Create Account").forEach { (reg, label) ->
+                    val isSelected = isRegister == reg
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isSelected) NectarPurple else Color.Transparent)
+                            .clickable {
+                                isRegister = reg
+                                errorMessage = null
+                            }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Email address") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp)
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Password") },
+                singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                shape = RoundedCornerShape(16.dp)
+            )
+
+            errorMessage?.let { error ->
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = error,
+                    color = Color.Red,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            Button(
+                onClick = {
+                    if (email.isBlank() || password.isBlank()) {
+                        errorMessage = "Please fill in all fields"
+                        return@Button
+                    }
+                    if (password.length < 6) {
+                        errorMessage = "Password must be at least 6 characters"
+                        return@Button
+                    }
+                    isLoading = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            if (isRegister) {
+                                if (repository.isGuestAccount()) {
+                                    repository.linkGuestAccount(email, password)
+                                } else {
+                                    repository.signUpWithEmail(email, password)
+                                }
+                                repository.initializeUser()
+                            } else {
+                                repository.signInWithEmail(email, password)
+                            }
+                            isLoading = false
+                            onAuthSuccess()
+                            onDismiss()
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            errorMessage = e.localizedMessage ?: "Operation failed"
+                            isLoading = false
+                        }
+                    }
+                },
+                enabled = !isLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = HoneyGold,
+                    contentColor = Color(0xFF2D1B00)
+                ),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                if (isLoading) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = Color(0xFF2D1B00)
+                    )
+                } else {
+                    Text(
+                        text = if (isRegister) "Register & Secure ⚡" else "Sign In ⚡",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black
+                    )
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+        }
+    }
 }
