@@ -81,7 +81,7 @@ import com.dreambees.android.domain.models.GenerationRequest
 import com.dreambees.android.domain.models.GenerationStage
 import com.dreambees.android.domain.models.UserWallet
 import com.dreambees.android.domain.services.ZapCostPolicy
-import com.dreambees.android.infrastructure.FirebaseDreamBeesRepository
+import com.dreambees.android.infrastructure.FirebaseDripDreamBeesRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
 import androidx.compose.runtime.DisposableEffect
@@ -125,7 +125,8 @@ enum class AppTab(
 
 @Composable
 fun DreamBeesAndroidApp() {
-    val repository = remember { FirebaseDreamBeesRepository() }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val repository = remember { FirebaseDripDreamBeesRepository(context) }
     val engine = remember { DreamBeesEngine() }
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.Styles) }
@@ -137,44 +138,7 @@ fun DreamBeesAndroidApp() {
         selectedTab = AppTab.Styles
     }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
-
-    // Listen for Auth changes and subscribe to user wallet + history
-    var walletListener by remember { mutableStateOf<ListenerRegistration?>(null) }
-    var historyListener by remember { mutableStateOf<ListenerRegistration?>(null) }
-
     DisposableEffect(Unit) {
-        val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-            val currentUser = firebaseAuth.currentUser
-            state = state.copy(
-                isSignedIn = currentUser != null
-            )
-            if (currentUser != null) {
-                val uid = currentUser.uid
-                walletListener?.remove()
-                walletListener = repository.observeWallet(uid) { updatedWallet ->
-                    state = state.copy(wallet = updatedWallet)
-                }
-                historyListener?.remove()
-                historyListener = repository.observeHistory(uid) { updatedHistory ->
-                    state = state.copy(history = updatedHistory)
-                }
-            } else {
-                walletListener?.remove()
-                walletListener = null
-                historyListener?.remove()
-                historyListener = null
-                scope.launch {
-                    try {
-                        repository.signInAnonymously()
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        state = state.copy(isOffline = true)
-                    }
-                }
-            }
-        }
-
         // Load models on startup
         scope.launch {
             try {
@@ -185,11 +149,35 @@ fun DreamBeesAndroidApp() {
             }
         }
 
+        var walletReg: ListenerRegistration? = null
+        var historyReg: ListenerRegistration? = null
+
+        val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            val currentUser = firebaseAuth.currentUser
+            state = state.copy(
+                isSignedIn = currentUser != null
+            )
+            walletReg?.remove()
+            historyReg?.remove()
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                walletReg = repository.observeWallet(uid) { updatedWallet ->
+                    state = state.copy(wallet = updatedWallet)
+                }
+                historyReg = repository.observeHistory(uid) { updatedHistory ->
+                    state = state.copy(history = updatedHistory)
+                }
+            } else {
+                walletReg = null
+                historyReg = null
+            }
+        }
+
         FirebaseAuth.getInstance().addAuthStateListener(authListener)
         onDispose {
             FirebaseAuth.getInstance().removeAuthStateListener(authListener)
-            walletListener?.remove()
-            historyListener?.remove()
+            walletReg?.remove()
+            historyReg?.remove()
         }
     }
 
@@ -1391,7 +1379,7 @@ private fun StylePickerBottomSheet(
 @Composable
 private fun ProfileScreen(
     state: DreamBeesCoreState,
-    repository: FirebaseDreamBeesRepository,
+    repository: FirebaseDripDreamBeesRepository,
     onNavigateToCreate: () -> Unit,
     onRemix: (prompt: String, modelName: String, ratio: AspectRatio, mode: DreamTrailMode) -> Unit,
     onTriggerAuth: () -> Unit
@@ -1432,35 +1420,24 @@ private fun ProfileScreen(
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    val user = FirebaseAuth.getInstance().currentUser
-                    val emailOrName = if (user?.isAnonymous == true) "Guest Creator" else (user?.email ?: "Registered User")
+                    val emailOrName = "Local Creator"
                     Text(emailOrName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                     Spacer(Modifier.height(4.dp))
-                    val loginType = if (user?.isAnonymous == true) "Temporary Session" else "Sync Active"
+                    val loginType = "Drip Ticker Active ⚡"
                     Text(loginType, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
                 }
 
-                if (repository.isGuestAccount()) {
-                    Button(
-                        onClick = onTriggerAuth,
-                        colors = ButtonDefaults.buttonColors(containerColor = NectarPurple),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Sign In", fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                repository.logout()
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red.copy(alpha = 0.2f), contentColor = Color.Red),
-                        modifier = Modifier.border(1.dp, Color.Red.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Sign Out", fontWeight = FontWeight.Bold)
-                    }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            repository.logout()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.08f), contentColor = Color.White),
+                    modifier = Modifier.border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(12.dp)),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Reset 🔄", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -2196,7 +2173,7 @@ private fun DreamBeesAndroidAppPreview() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AuthBottomSheet(
-    repository: FirebaseDreamBeesRepository,
+    repository: FirebaseDripDreamBeesRepository,
     onDismiss: () -> Unit,
     onAuthSuccess: () -> Unit
 ) {

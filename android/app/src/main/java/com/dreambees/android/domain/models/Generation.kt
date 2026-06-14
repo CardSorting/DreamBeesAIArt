@@ -24,4 +24,5 @@ data class GenerationHistoryItem(
     val mode: DreamTrailMode,
     val createdAtLabel: String,
     val imageUrl: String? = null,
+    val timestampMs: Long = 0L,
 )
