@@ -86,6 +86,10 @@ import androidx.compose.runtime.DisposableEffect
 import coil.compose.AsyncImage
 import androidx.compose.animation.core.*
 import androidx.compose.ui.geometry.Offset
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.offset
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -177,6 +181,9 @@ fun DreamBeesAndroidApp() {
     val engine = remember { DreamBeesEngine() }
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableStateOf(AppTab.Explore) }
+    BackHandler(enabled = selectedTab != AppTab.Explore) {
+        selectedTab = AppTab.Explore
+    }
     var state by remember { mutableStateOf(DreamBeesCoreState()) }
     var generationJob by remember { mutableStateOf<Job?>(null) }
     var showAuthSheet by remember { mutableStateOf(false) }
@@ -260,34 +267,106 @@ fun DreamBeesAndroidApp() {
                 )
             },
             bottomBar = {
-                NavigationBar(
-                    containerColor = Color(0xF21A1028),
-                    tonalElevation = 8.dp
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(84.dp)
+                        .background(Color(0xF21A1028))
+                        .navigationBarsPadding(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    AppTab.entries.forEach { tab ->
-                        val isSelected = selectedTab == tab
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { selectedTab = tab },
-                            icon = {
-                                Icon(
-                                    imageVector = if (isSelected) tab.activeIcon else tab.inactiveIcon,
-                                    contentDescription = tab.label
+                    // Left Tab: Sketchbook (AppTab.Explore)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { selectedTab = AppTab.Explore }
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = if (selectedTab == AppTab.Explore) Icons.Rounded.Explore else Icons.Outlined.Explore,
+                            contentDescription = "Sketchbook",
+                            tint = if (selectedTab == AppTab.Explore) HoneyGold else Color.White.copy(alpha = 0.5f),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Sketchbook",
+                            color = if (selectedTab == AppTab.Explore) HoneyGold else Color.White.copy(alpha = 0.5f),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selectedTab == AppTab.Explore) FontWeight.Bold else FontWeight.Normal
+                        )
+                    }
+
+                    // Center Tab: Create (Floating Action Button style)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .offset(y = (-10).dp)
+                                .size(56.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        if (selectedTab == AppTab.Create)
+                                            listOf(NectarPurple, HoneyGold)
+                                        else
+                                            listOf(NectarPurple.copy(alpha = 0.6f), HoneyGold.copy(alpha = 0.4f))
+                                    )
                                 )
-                            },
-                            label = {
-                                Text(
-                                    text = tab.label,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = { selectedTab = AppTab.Create }
                                 )
-                            },
-                            colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
-                                selectedIconColor = HoneyGold,
-                                unselectedIconColor = Color.White.copy(alpha = 0.5f),
-                                selectedTextColor = HoneyGold,
-                                unselectedTextColor = Color.White.copy(alpha = 0.5f),
-                                indicatorColor = Color(0x1F8B5CF6)
+                                .border(
+                                    width = 2.dp,
+                                    color = if (selectedTab == AppTab.Create) Color.White else Color.White.copy(alpha = 0.15f),
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = "Create",
+                                tint = if (selectedTab == AppTab.Create) Color(0xFF120B21) else Color.White,
+                                modifier = Modifier.size(28.dp)
                             )
+                        }
+                    }
+
+                    // Right Tab: My Art (AppTab.MyArt)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { selectedTab = AppTab.MyArt }
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = if (selectedTab == AppTab.MyArt) Icons.Rounded.PhotoLibrary else Icons.Outlined.PhotoLibrary,
+                            contentDescription = "My Art",
+                            tint = if (selectedTab == AppTab.MyArt) HoneyGold else Color.White.copy(alpha = 0.5f),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "My Art",
+                            color = if (selectedTab == AppTab.MyArt) HoneyGold else Color.White.copy(alpha = 0.5f),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selectedTab == AppTab.MyArt) FontWeight.Bold else FontWeight.Normal
                         )
                     }
                 }
@@ -299,83 +378,85 @@ fun DreamBeesAndroidApp() {
                     .padding(padding),
                 color = DeepGarden,
             ) {
-                when (selectedTab) {
-                    AppTab.Explore -> ExploreScreen(
-                        state = state,
-                        onRemixInspiration = { prompt, modelId, ratio, mode ->
-                            val model = state.models.find { it.id == modelId } ?: state.selectedModel
-                            state = state.copy(
-                                prompt = prompt,
-                                selectedModel = model,
-                                aspectRatio = ratio,
-                                mode = mode
-                            )
-                            selectedTab = AppTab.Create
-                        }
-                    )
-
-                    AppTab.Create -> GeneratorScreen(
-                        state = state,
-                        blockReason = engine.blockReason(state),
-                        onPromptChange = { state = engine.updatePrompt(state, it) },
-                        onModeChange = { state = engine.updateMode(state, it) },
-                        onAspectChange = { state = engine.updateAspectRatio(state, it) },
-                        onSelectStyle = { state = engine.selectModel(state, it) },
-                        onCreate = {
-                            val model = state.selectedModel ?: return@GeneratorScreen
-                            if (!engine.canCreate(state)) return@GeneratorScreen
-                            val request = GenerationRequest(state.prompt, model, state.aspectRatio, state.mode)
-                            generationJob = scope.launch {
-                                try {
-                                    state = state.copy(isGenerating = true, generationStage = GenerationStage.Submitting, progress = 10)
-                                    val item = repository.createGenerationWithProgress(request) { stage, progress, _ ->
-                                        state = engine.generationProgress(state, stage, progress)
-                                    }
-                                    state = engine.completeGeneration(state, item)
-                                } catch (e: CancellationException) {
-                                    state = state.copy(
-                                        isGenerating = false,
-                                        generationStage = GenerationStage.Idle,
-                                        progress = 0
-                                    )
-                                } catch (e: Exception) {
-                                    e.printStackTrace()
-                                    state = state.copy(
-                                        isGenerating = false,
-                                        generationStage = GenerationStage.Idle,
-                                        progress = 0
-                                    )
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        "Error: ${e.localizedMessage ?: "Generation failed"}",
-                                        android.widget.Toast.LENGTH_LONG
-                                    ).show()
-                                } finally {
-                                    generationJob = null
-                                }
+                Crossfade(targetState = selectedTab, label = "tabTransition") { tab ->
+                    when (tab) {
+                        AppTab.Explore -> ExploreScreen(
+                            state = state,
+                            onRemixInspiration = { prompt, modelId, ratio, mode ->
+                                val model = state.models.find { it.id == modelId } ?: state.selectedModel
+                                state = state.copy(
+                                    prompt = prompt,
+                                    selectedModel = model,
+                                    aspectRatio = ratio,
+                                    mode = mode
+                                )
+                                selectedTab = AppTab.Create
                             }
-                        },
-                        onCancel = {
-                            generationJob?.cancel()
-                        }
-                    )
+                        )
 
-                    AppTab.MyArt -> ProfileScreen(
-                        state = state,
-                        repository = repository,
-                        onNavigateToCreate = { selectedTab = AppTab.Create },
-                        onRemix = { prompt, modelName, ratio, mode ->
-                            val model = state.models.find { it.name == modelName } ?: state.selectedModel
-                            state = state.copy(
-                                prompt = prompt,
-                                selectedModel = model,
-                                aspectRatio = ratio,
-                                mode = mode
-                            )
-                            selectedTab = AppTab.Create
-                        },
-                        onTriggerAuth = { showAuthSheet = true }
-                    )
+                        AppTab.Create -> GeneratorScreen(
+                            state = state,
+                            blockReason = engine.blockReason(state),
+                            onPromptChange = { state = engine.updatePrompt(state, it) },
+                            onModeChange = { state = engine.updateMode(state, it) },
+                            onAspectChange = { state = engine.updateAspectRatio(state, it) },
+                            onSelectStyle = { state = engine.selectModel(state, it) },
+                            onCreate = {
+                                val model = state.selectedModel ?: return@GeneratorScreen
+                                if (!engine.canCreate(state)) return@GeneratorScreen
+                                val request = GenerationRequest(state.prompt, model, state.aspectRatio, state.mode)
+                                generationJob = scope.launch {
+                                    try {
+                                        state = state.copy(isGenerating = true, generationStage = GenerationStage.Submitting, progress = 10)
+                                        val item = repository.createGenerationWithProgress(request) { stage, progress, _ ->
+                                            state = engine.generationProgress(state, stage, progress)
+                                        }
+                                        state = engine.completeGeneration(state, item)
+                                    } catch (e: CancellationException) {
+                                        state = state.copy(
+                                            isGenerating = false,
+                                            generationStage = GenerationStage.Idle,
+                                            progress = 0
+                                        )
+                                    } catch (e: Exception) {
+                                        e.printStackTrace()
+                                        state = state.copy(
+                                            isGenerating = false,
+                                            generationStage = GenerationStage.Idle,
+                                            progress = 0
+                                        )
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "Error: ${e.localizedMessage ?: "Generation failed"}",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                    } finally {
+                                        generationJob = null
+                                    }
+                                }
+                            },
+                            onCancel = {
+                                generationJob?.cancel()
+                            }
+                        )
+
+                        AppTab.MyArt -> ProfileScreen(
+                            state = state,
+                            repository = repository,
+                            onNavigateToCreate = { selectedTab = AppTab.Create },
+                            onRemix = { prompt, modelName, ratio, mode ->
+                                val model = state.models.find { it.name == modelName } ?: state.selectedModel
+                                state = state.copy(
+                                    prompt = prompt,
+                                    selectedModel = model,
+                                    aspectRatio = ratio,
+                                    mode = mode
+                                )
+                                selectedTab = AppTab.Create
+                            },
+                            onTriggerAuth = { showAuthSheet = true }
+                        )
+                    }
                 }
             }
         }
