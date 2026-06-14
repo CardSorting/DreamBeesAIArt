@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -62,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -95,6 +97,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private data class PendingRemix(
+    val prompt: String,
+    val modelId: String,
+    val ratio: AspectRatio,
+    val mode: DreamTrailMode
+)
 
 private val HoneyGold = Color(0xFFFBBF24)
 private val NectarPurple = Color(0xFF8B5CF6)
@@ -187,6 +196,7 @@ fun DreamBeesAndroidApp() {
     var state by remember { mutableStateOf(DreamBeesCoreState()) }
     var generationJob by remember { mutableStateOf<Job?>(null) }
     var showAuthSheet by remember { mutableStateOf(false) }
+    var pendingRemix by remember { mutableStateOf<PendingRemix?>(null) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -254,6 +264,24 @@ fun DreamBeesAndroidApp() {
         }
     }
 
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val createPulseScale by if (state.isGenerating) {
+        infiniteTransition.animateFloat(
+            initialValue = 1.0f,
+            targetValue = 1.12f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "createPulseScale"
+        )
+    } else {
+        animateFloatAsState(targetValue = if (selectedTab == AppTab.Create) 1.15f else 1.0f, label = "createScale")
+    }
+
+    val sketchbookScale by animateFloatAsState(targetValue = if (selectedTab == AppTab.Explore) 1.15f else 1.0f, label = "sketchbookScale")
+    val myArtScale by animateFloatAsState(targetValue = if (selectedTab == AppTab.MyArt) 1.15f else 1.0f, label = "myArtScale")
+
     DreamBeesTheme {
         Scaffold(
             containerColor = DeepGarden,
@@ -284,7 +312,8 @@ fun DreamBeesAndroidApp() {
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                                 onClick = { selectedTab = AppTab.Explore }
-                            ),
+                            )
+                            .scale(sketchbookScale),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -313,6 +342,7 @@ fun DreamBeesAndroidApp() {
                             modifier = Modifier
                                 .offset(y = (-10).dp)
                                 .size(56.dp)
+                                .scale(createPulseScale)
                                 .clip(CircleShape)
                                 .background(
                                     Brush.horizontalGradient(
@@ -351,7 +381,8 @@ fun DreamBeesAndroidApp() {
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
                                 onClick = { selectedTab = AppTab.MyArt }
-                            ),
+                            )
+                            .scale(myArtScale),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -383,14 +414,18 @@ fun DreamBeesAndroidApp() {
                         AppTab.Explore -> ExploreScreen(
                             state = state,
                             onRemixInspiration = { prompt, modelId, ratio, mode ->
-                                val model = state.models.find { it.id == modelId } ?: state.selectedModel
-                                state = state.copy(
-                                    prompt = prompt,
-                                    selectedModel = model,
-                                    aspectRatio = ratio,
-                                    mode = mode
-                                )
-                                selectedTab = AppTab.Create
+                                if (state.prompt.isNotBlank() && state.prompt != prompt) {
+                                    pendingRemix = PendingRemix(prompt, modelId, ratio, mode)
+                                } else {
+                                    val model = state.models.find { it.id == modelId } ?: state.selectedModel
+                                    state = state.copy(
+                                        prompt = prompt,
+                                        selectedModel = model,
+                                        aspectRatio = ratio,
+                                        mode = mode
+                                    )
+                                    selectedTab = AppTab.Create
+                                }
                             }
                         )
 
@@ -445,14 +480,18 @@ fun DreamBeesAndroidApp() {
                             repository = repository,
                             onNavigateToCreate = { selectedTab = AppTab.Create },
                             onRemix = { prompt, modelName, ratio, mode ->
-                                val model = state.models.find { it.name == modelName } ?: state.selectedModel
-                                state = state.copy(
-                                    prompt = prompt,
-                                    selectedModel = model,
-                                    aspectRatio = ratio,
-                                    mode = mode
-                                )
-                                selectedTab = AppTab.Create
+                                if (state.prompt.isNotBlank() && state.prompt != prompt) {
+                                    pendingRemix = PendingRemix(prompt, modelName, ratio, mode)
+                                } else {
+                                    val model = state.models.find { it.name == modelName } ?: state.selectedModel
+                                    state = state.copy(
+                                        prompt = prompt,
+                                        selectedModel = model,
+                                        aspectRatio = ratio,
+                                        mode = mode
+                                    )
+                                    selectedTab = AppTab.Create
+                                }
                             },
                             onTriggerAuth = { showAuthSheet = true }
                         )
@@ -468,6 +507,59 @@ fun DreamBeesAndroidApp() {
                 onAuthSuccess = {
                     android.widget.Toast.makeText(context, "Welcome to DreamBees!", android.widget.Toast.LENGTH_SHORT).show()
                 }
+            )
+        }
+
+        pendingRemix?.let { remix ->
+            AlertDialog(
+                onDismissRequest = { pendingRemix = null },
+                title = {
+                    Text(
+                        text = "Discard current draft?",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Text(
+                        text = "You are currently editing a prompt in the Studio. Remixing this item will overwrite your current draft.",
+                        color = Color.White.copy(alpha = 0.8f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val model = state.models.find { it.id == remix.modelId || it.name == remix.modelId } ?: state.selectedModel
+                            state = state.copy(
+                                prompt = remix.prompt,
+                                selectedModel = model,
+                                aspectRatio = remix.ratio,
+                                mode = remix.mode
+                            )
+                            selectedTab = AppTab.Create
+                            pendingRemix = null
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = HoneyGold, contentColor = Color(0xFF2D1B00)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Overwrite ⚡", fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = { pendingRemix = null },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.08f), contentColor = Color.White),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Keep Draft")
+                    }
+                },
+                containerColor = NightCard,
+                textContentColor = Color.White,
+                titleContentColor = Color.White,
+                shape = RoundedCornerShape(24.dp)
             )
         }
     }
