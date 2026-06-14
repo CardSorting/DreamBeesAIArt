@@ -594,22 +594,42 @@ private fun DreamBeesTopAppBar(
                 }
             }
 
+            // Zap badge — shows count and refill countdown for non-technical users
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.White.copy(alpha = 0.08f))
-                    .border(1.dp, HoneyGold.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                    .border(
+                        1.dp,
+                        if (wallet.zaps != null && wallet.zaps!! < 1.0) Color(0xFFFF5959).copy(alpha = 0.6f)
+                        else HoneyGold.copy(alpha = 0.3f),
+                        RoundedCornerShape(16.dp)
+                    )
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("⚡", color = HoneyGold, style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = wallet.displayText().replace(" Zaps", "").replace("Unlimited", "∞"),
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("⚡", color = HoneyGold, style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = wallet.displayText().replace(" Zaps", "").replace("Unlimited", "∞"),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    // Show refill countdown when not full — key UX for non-technical users
+                    val next = wallet.nextDripSeconds ?: 0
+                    if (next > 0) {
+                        val mins = next / 60
+                        val secs = next % 60
+                        val countdownText = if (mins > 0) "+1 in ${mins}m ${secs}s" else "+1 in ${secs}s"
+                        Text(
+                            text = countdownText,
+                            color = HoneyGold.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 }
             }
         }
@@ -1387,6 +1407,18 @@ private fun ProfileScreen(
     var selectedItemForDetails by remember { mutableStateOf<GenerationHistoryItem?>(null) }
     val scope = rememberCoroutineScope()
 
+    // Derive a human-friendly display name from current auth state.
+    // Email users see their email prefix; anonymous users see "Guest Creator".
+    val currentFirebaseUser = FirebaseAuth.getInstance().currentUser
+    val displayName = when {
+        currentFirebaseUser?.email != null -> currentFirebaseUser.email!!.substringBefore('@')
+        else -> "Guest Creator"
+    }
+    val accountSubtitle = when {
+        repository.isGuestAccount() -> "Guest session — art saved locally ⚡"
+        else -> "Signed in · Drip Ticker Active ⚡"
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(20.dp),
@@ -1394,9 +1426,9 @@ private fun ProfileScreen(
     ) {
         item {
             HeroHeader(
-                eyebrow = "DreamBees Lite for Android",
-                title = "Your Garden",
-                body = "Native profile and history inspired by the Electron desktop app.",
+                eyebrow = "Your DreamBees",
+                title = "My Garden",
+                body = "Everything you've created lives here."
             )
         }
         item {
@@ -1420,11 +1452,9 @@ private fun ProfileScreen(
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    val emailOrName = "Local Creator"
-                    Text(emailOrName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                    Text(displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                     Spacer(Modifier.height(4.dp))
-                    val loginType = "Drip Ticker Active ⚡"
-                    Text(loginType, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
+                    Text(accountSubtitle, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
                 }
 
                 Button(
@@ -2152,7 +2182,10 @@ private fun EmptyHistory(onNavigate: () -> Unit) {
     CardPanel {
         Text("No pictures yet", fontWeight = FontWeight.Black)
         Spacer(Modifier.height(6.dp))
-        Text("Create your first native Android DreamBees image preview from the Create tab.", color = Color.White.copy(alpha = 0.70f))
+        Text(
+            "Tap \"Create\" below to make your first DreamBees picture.",
+            color = Color.White.copy(alpha = 0.70f)
+        )
         Spacer(Modifier.height(14.dp))
         Button(
             onClick = onNavigate,
@@ -2312,7 +2345,27 @@ private fun AuthBottomSheet(
                             onDismiss()
                         } catch (e: Exception) {
                             e.printStackTrace()
-                            errorMessage = e.localizedMessage ?: "Operation failed"
+                            // Translate cryptic Firebase error codes into plain English
+                            // so non-technical users understand what went wrong.
+                            errorMessage = when {
+                                e.message?.contains("email address is already in use") == true ->
+                                    "That email is already registered. Try signing in instead."
+                                e.message?.contains("no user record") == true ||
+                                e.message?.contains("user-not-found") == true ->
+                                    "No account found with that email."
+                                e.message?.contains("wrong-password") == true ||
+                                e.message?.contains("INVALID_LOGIN_CREDENTIALS") == true ->
+                                    "Incorrect password. Please try again."
+                                e.message?.contains("badly formatted") == true ||
+                                e.message?.contains("invalid-email") == true ->
+                                    "Please enter a valid email address."
+                                e.message?.contains("too-many-requests") == true ->
+                                    "Too many attempts. Please wait a moment and try again."
+                                e.message?.contains("network") == true ||
+                                e.message?.contains("NETWORK_ERROR") == true ->
+                                    "No internet connection. Check your network and try again."
+                                else -> "Something went wrong. Please try again."
+                            }
                             isLoading = false
                         }
                     }

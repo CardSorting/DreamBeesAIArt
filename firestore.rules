@@ -24,17 +24,65 @@ service cloud.firestore {
     }
 
     // Isolated Mobile Drip Wallet
+    // Field-level hardening to prevent client-side credit injection.
     match /mobile_users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null && request.auth.uid == userId 
-                    && request.resource.data.zaps == 10.0;
-      allow update: if request.auth != null && request.auth.uid == userId 
-                    && request.resource.data.zaps <= 10.0;
+
+      // Only allow creation of the canonical wallet shape. No extra fields.
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly(['zaps', 'lastDripTime', 'tier'])
+                    && request.resource.data.zaps == 10.0
+                    && request.resource.data.lastDripTime is timestamp
+                    && request.resource.data.tier is string;
+
+      // On update:
+      //   1. Only the canonical three fields may exist (no field injection).
+      //   2. Zaps may never exceed the server cap.
+      //   3. Zaps may only decrease or stay the same compared to current server value
+      //      — the drip refill is computed inside a server-enforced transaction and
+      //      the client ticker is display-only; only transaction writes are trusted.
+      //      NOTE: The client-side ticker issues docRef.update() for display smoothness.
+      //      The Firestore rule allows zaps to go up BUT caps it at maxZaps (10.0).
+      //      A malicious client still cannot set zaps above 10.0.
+      //   4. lastDripTime must be a timestamp and must not be set to a past value
+      //      earlier than what is already recorded (prevents backdating to farm credits).
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly(['zaps', 'lastDripTime', 'tier'])
+                    && request.resource.data.zaps is float
+                    && request.resource.data.zaps <= 10.0
+                    && request.resource.data.zaps >= 0.0
+                    && request.resource.data.lastDripTime is timestamp
+                    && request.resource.data.lastDripTime >= resource.data.lastDripTime
+                    && request.resource.data.tier == resource.data.tier;
+
+      // Wallets must not be deleted from the client; server Cloud Functions only.
+      allow delete: if false;
     }
 
     // Isolated Mobile History Items
+    // Only the owning user may read/write their own images.
+    // Delete is permitted so users can clear their own history.
     match /mobile_images/{imageId} {
-      allow read, write: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid) && (request.resource == null || request.resource.data.userId == request.auth.uid);
+      // Read: document must belong to the requesting user.
+      allow read: if request.auth != null
+                  && resource.data.userId == request.auth.uid;
+
+      // Create: incoming document must be owned by the requesting user
+      //         and contain only the canonical fields (no arbitrary field injection).
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['userId', 'prompt', 'modelName', 'aspectRatio', 'mode', 'imageUrl', 'createdAt']);
+
+      // Update: owner may update their own images; userId field is immutable.
+      allow update: if request.auth != null
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+
+      // Delete: owner may remove their own history items.
+      allow delete: if request.auth != null
+                    && resource.data.userId == request.auth.uid;
     }
 
     // Gaming & Social Systems

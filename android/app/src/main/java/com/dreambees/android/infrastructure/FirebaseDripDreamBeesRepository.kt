@@ -20,25 +20,37 @@ import java.util.Date
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesRepository {
+class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesRepository, java.io.Closeable {
     private val auth = FirebaseAuth.getInstance()
     private val firestore = FirebaseFirestore.getInstance()
-    private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    
-    private val dripIntervalMs = 60 * 1000L // 1 minute
+    // SupervisorJob so child coroutine failures don't cancel sibling jobs.
+    // Must be closed via close() to prevent memory leaks when the repository
+    // is no longer needed (e.g. on Activity/ViewModel destruction).
+    private val supervisorJob = SupervisorJob()
+    private val scope = CoroutineScope(Dispatchers.Main + supervisorJob)
+
+    private val dripIntervalMs = 60 * 1000L // 1 minute — 1 Zap per minute
     private val maxZaps = 10.0
-    
+
     init {
-        // Sign in anonymously if no current user to prevent abuse
+        // Establish an anonymous session to gate Firestore rules.
+        // If already signed in (e.g. a returning user with linked email), skip.
         if (auth.currentUser == null) {
             scope.launch {
                 try {
                     auth.signInAnonymously().await()
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    // Non-fatal: the UI will show an empty wallet and retry on next
+                    // interaction. Logging for diagnostics only.
+                    android.util.Log.w("DripRepo", "Anonymous sign-in failed: ${e.message}")
                 }
             }
         }
+    }
+
+    /** Release the internal CoroutineScope. Call this when the repository is no longer needed. */
+    override fun close() {
+        supervisorJob.cancel()
     }
     
     // Helper to await Task results cleanly in coroutines
@@ -81,45 +93,57 @@ class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesR
     suspend fun initializeUser(): Boolean = true
     
     suspend fun logout() {
+        // Sign out must complete before we create a new anonymous session
+        // to avoid a race where two UIDs coexist simultaneously.
         auth.signOut()
-        // Create a new anonymous account to isolate the reset session
+        // Slight delay to allow Firebase to fully propagate sign-out state
+        // before creating the replacement anonymous session.
+        kotlinx.coroutines.delay(100)
         signInAnonymously()
     }
     
     fun observeWallet(uid: String, onUpdate: (UserWallet) -> Unit): ListenerRegistration {
         var tickerJob: Job? = null
-        
+
         val docRef = firestore.collection("mobile_users").document(uid)
         val registration = docRef.addSnapshotListener { snapshot, error ->
             tickerJob?.cancel()
-            
+
             if (error != null) {
-                error.printStackTrace()
+                android.util.Log.e("DripRepo", "Wallet listener error: ${error.message}")
                 return@addSnapshotListener
             }
-            
+
             if (snapshot == null || !snapshot.exists()) {
-                // Initialize user document in Firestore
+                // First time this user opens the app — bootstrap the wallet document.
                 val initialData = hashMapOf(
                     "zaps" to maxZaps,
-                    "lastDripTime" to Timestamp.now(),
+                    "lastDripTime" to com.google.firebase.Timestamp.now(),
                     "tier" to "mobile_free"
                 )
                 docRef.set(initialData)
+                    .addOnFailureListener { e ->
+                        android.util.Log.e("DripRepo", "Failed to initialize wallet: ${e.message}")
+                    }
                 return@addSnapshotListener
             }
-            
+
             val dbZaps = snapshot.getDouble("zaps") ?: maxZaps
-            val dbLastDrip = snapshot.getTimestamp("lastDripTime") ?: Timestamp.now()
-            
-            // Start real-time drip calculator ticker
+            val dbLastDrip = snapshot.getTimestamp("lastDripTime") ?: com.google.firebase.Timestamp.now()
+
+            // Start a display-only drip ticker. This coroutine ONLY updates the UI callback;
+            // it never writes to Firestore. The authoritative credit deduction and drip
+            // catch-up happen atomically inside the Firestore transaction in
+            // createGenerationWithProgress(). This separation ensures the UI is
+            // responsive without creating a race with the server transaction.
             tickerJob = scope.launch {
                 var currentZaps = dbZaps
                 var lastDripTimeMs = dbLastDrip.toDate().time
-                
+
                 while (isActive) {
                     val now = System.currentTimeMillis()
-                    
+
+                    // Compute the display-only drip catch-up for the UI counter.
                     if (currentZaps < maxZaps) {
                         val elapsedMs = now - lastDripTimeMs
                         if (elapsedMs >= dripIntervalMs) {
@@ -130,24 +154,20 @@ class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesR
                             } else {
                                 lastDripTimeMs + dripCount * dripIntervalMs
                             }
-                            
-                            // Securely sync back to Firestore
-                            docRef.update(
-                                "zaps", currentZaps,
-                                "lastDripTime", Timestamp(Date(lastDripTimeMs))
-                            )
+                            // NOTE: We intentionally do NOT write to Firestore here.
+                            // The Firestore transaction is the single source of truth.
                         }
                     } else {
                         lastDripTimeMs = now
                     }
-                    
+
                     val nextDripSeconds = if (currentZaps >= maxZaps) {
                         0
                     } else {
                         val remainingMs = (lastDripTimeMs + dripIntervalMs) - System.currentTimeMillis()
                         (remainingMs / 1000).toInt().coerceAtLeast(0)
                     }
-                    
+
                     onUpdate(
                         UserWallet(
                             tier = "Mobile Creator",
@@ -155,12 +175,12 @@ class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesR
                             nextDripSeconds = nextDripSeconds
                         )
                     )
-                    
+
                     delay(1000)
                 }
             }
         }
-        
+
         return object : ListenerRegistration {
             override fun remove() {
                 tickerJob?.cancel()
