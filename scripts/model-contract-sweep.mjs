@@ -14,22 +14,24 @@ const modelIds = models.length ? models : [
   'veretoon-v10',
   'nova-3d-cg-xl',
   'z-image-turbo-a100',
-  'anima'
+  'anima',
+  'fwaun',
+  'kiwimix'
 ];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function endpointFor(modelId) {
-  if (modelId === 'anima') return ANIMA_ENDPOINT;
+  if (modelId === 'anima' || modelId === 'fwaun' || modelId === 'kiwimix') return ANIMA_ENDPOINT;
   return modelId === 'z-image-turbo-a100' ? Z_IMAGE_ENDPOINT : SDXL_ENDPOINT;
 }
 
 function bodyFor(modelId) {
-  if (modelId === 'anima') {
+  if (modelId === 'anima' || modelId === 'fwaun' || modelId === 'kiwimix') {
     return {
-      prompt: `backend contract test for anima, small golden bee icon on a clean studio table`,
+      prompt: `backend contract test for ${modelId}, small golden bee icon on a clean studio table`,
       negative_prompt: 'low quality, blurry, watermark',
-      model: 'anima',
+      model: modelId,
       steps: 30,
       cfg: 4.5,
       scheduler: 'FlowMatchEuler',

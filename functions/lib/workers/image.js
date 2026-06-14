@@ -2,7 +2,7 @@ import { db, FieldValue } from "../firebaseInit.js";
 import { Wallet } from "../lib/wallet.js";
 import { getS3Client, fetchWithTimeout, logger, retryOperation } from "../lib/utils.js";
 import { B2_BUCKET, B2_PUBLIC_URL } from "../lib/constants.js";
-import { isValidModelId } from "../lib/modelConventions.js";
+import { isValidModelId, isAnimaFamilyModel } from "../lib/modelConventions.js";
 import { ForensicLogger } from "../lib/forensics.js";
 import { SubstrateHealth } from "../lib/substrateHealth.js";
 import { DEFAULT_ASPECT_RATIO, Sanitizer } from "../domain/models/ImageGenerationRequest.js";
@@ -179,7 +179,7 @@ export const processImageTask = async (req) => {
                     finalPrompt = `${finalPrompt}${qualityTags}`;
                 }
             }
-            else if (modelId === 'anima') {
+            else if (isAnimaFamilyModel(modelId)) {
                 finalSteps = steps || 30;
                 finalCfg = cfg || 4.5;
                 finalScheduler = scheduler || 'FlowMatchEuler';

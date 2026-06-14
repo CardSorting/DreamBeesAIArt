@@ -1,5 +1,83 @@
 # Changelog
 
+## 2026-06-14 — Native Android Application Scaffold
+
+### Files Changed
+
+- `android/settings.gradle.kts`
+- `android/build.gradle.kts`
+- `android/gradle.properties`
+- `android/app/build.gradle.kts`
+- `android/app/proguard-rules.pro`
+- `android/app/src/main/AndroidManifest.xml`
+- `android/app/src/main/java/com/dreambees/android/MainActivity.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/models/AspectRatio.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/models/DreamBeeModel.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/models/DreamTrailMode.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/models/Generation.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/models/UserWallet.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/repositories/DreamBeesRepository.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/services/PromptRules.kt`
+- `android/app/src/main/java/com/dreambees/android/domain/services/ZapCostPolicy.kt`
+- `android/app/src/main/java/com/dreambees/android/core/DreamBeesCoreState.kt`
+- `android/app/src/main/java/com/dreambees/android/core/DreamBeesEngine.kt`
+- `android/app/src/main/java/com/dreambees/android/infrastructure/MockDreamBeesRepository.kt`
+- `android/app/src/main/java/com/dreambees/android/ui/DreamBeesAndroidApp.kt`
+- `android/app/src/main/res/drawable/ic_dreambees.xml`
+- `android/app/src/main/res/values/colors.xml`
+- `android/app/src/main/res/values/strings.xml`
+- `android/app/src/main/res/values/styles.xml`
+- `android/app/src/main/res/xml/backup_rules.xml`
+- `android/app/src/main/res/xml/data_extraction_rules.xml`
+- `android/README.md`
+- `ROADMAP.md`
+- `.wiki/index.md`
+- `.wiki/changelog.md`
+
+### Verified Android App Changes
+
+- Added a standalone native Android project under `android/` using Kotlin, Android Gradle Plugin, and Jetpack Compose.
+- Added a launchable Android application with package/namespace `com.dreambees.android` and app label `DreamBees`.
+- Added a Compose `MainActivity` that renders `DreamBeesAndroidApp()`.
+- Added pure domain models for aspect ratio choices, DreamBees AI style models, DreamTrail modes, generation stages, generation requests, generation history items, and user wallet/Zaps display.
+- Added pure domain services for prompt trimming/submission validation and Zap cost calculation.
+- Added `DreamBeesRepository` as a domain repository contract for model loading and generation creation.
+- Added core state/orchestration in `DreamBeesCoreState` and `DreamBeesEngine`, including selected model, prompt, selected aspect ratio, DreamTrail mode, generation progress, generation history, create gating, and blocking reason copy.
+- Added `MockDreamBeesRepository` as the initial infrastructure adapter with built-in DreamBees style data and mock generated-history output; it performs no Firebase, Firestore, Cloud Functions, or storage calls.
+- Added a native Compose UI inspired by the Electron app:
+  - Styles feed for selecting DreamBees visual styles.
+  - Generator screen with prompt input, DreamTrail mode chips, aspect ratio chips, selected style summary, Create button, Zaps copy, progress states, and preview panel.
+  - Profile/history screen with credits, demo sign-in copy, and recent mock creations.
+  - Bottom navigation for `Styles`, `Create`, and `Profile`.
+- Added Android resources for icon, theme, colors, app name, backup rules, and data extraction rules.
+- Added `android/README.md` with build commands and explicit future integration notes for Firebase Auth, Firestore, Cloud Functions callable generation requests, Room/local persistence, and real image previews.
+- Updated `ROADMAP.md` to record Android as part of the DreamBees multi-client center of gravity and to add Android verification guidance.
+
+### Architecture Notes
+
+- New Android Domain files are pure Kotlin and do not import Android, Firebase, filesystem, or network APIs.
+- New Android Core files coordinate domain state transitions and do not implement low-level persistence or cloud behavior.
+- New Android Infrastructure currently consists of a mock repository adapter only; production Firebase integration is intentionally deferred behind the `DreamBeesRepository` contract.
+- New Android UI files depend on Compose and render state/dispatch intentions; they do not directly call Firebase or Cloud Functions.
+- Existing Electron, React/Vite, Firebase Functions, Next.js web portal, and root npm package files were not modified for the Android scaffold.
+
+### Verification Evidence
+
+- First Android build attempt failed at `:app:checkDebugAarMetadata` because AndroidX dependencies required `android.useAndroidX=true`.
+- Added `android/gradle.properties` with `android.useAndroidX=true`, `android.nonTransitiveRClass=true`, and JVM args.
+- Second Android build attempt reached Kotlin compilation and identified an invalid `@Composable Column.() -> Unit` receiver in `CardPanel`.
+- Updated `CardPanel` to use `@Composable ColumnScope.() -> Unit` and imported `ColumnScope`.
+- Final verification command completed successfully:
+
+```bash
+gradle -p /Users/bozoegg/Desktop/DreamBeesv12/android :app:assembleDebug --no-daemon --stacktrace
+```
+
+### Follow-up
+
+- Replace `MockDreamBeesRepository` with Firebase Auth, Firestore, callable Cloud Functions, and local persistence adapters before treating Android as production-ready.
+- Add Android tests for `DreamBeesEngine`, `PromptRules`, and `ZapCostPolicy` once the project adds a test dependency set.
+
 ## 2026-04-29 — Generation Page Next-Action and Goal-Based Creation Pass
 
 ### Files Changed

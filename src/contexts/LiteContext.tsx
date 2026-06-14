@@ -106,12 +106,30 @@ const BUILTIN_MODELS: AIModel[] = [
         isActive: true
     },
     {
+        id: 'fwaun',
+        name: 'Fwaun',
+        description: 'Soft flat-color anime style with cute deformed proportions. Auto-applies style trigger tags.',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png',
+        type: 'Image',
+        order: 19,
+        isActive: true
+    },
+    {
+        id: 'kiwimix',
+        name: 'Kiwimix',
+        description: 'Vibrant anime illustration blend with bright colors and cheerful aesthetics.',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png',
+        type: 'Image',
+        order: 20,
+        isActive: true
+    },
+    {
         id: 'crystal-cuteness',
         name: 'Crystal Cuteness',
         description: 'Adorable and sparkling aesthetics for high-quality cute art.',
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png',
         type: 'SDXL',
-        order: 19,
+        order: 21,
         isActive: true
     },
     {
@@ -120,7 +138,7 @@ const BUILTIN_MODELS: AIModel[] = [
         description: 'Vibrant toon-style illustrations with clean outlines.',
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png',
         type: 'SDXL',
-        order: 20,
+        order: 22,
         isActive: true
     },
     {
@@ -129,7 +147,7 @@ const BUILTIN_MODELS: AIModel[] = [
         description: 'Premium SDXL model optimized for high-quality 3D and CGI art with extreme detail.',
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         type: 'Generator',
-        order: 22,
+        order: 23,
         isActive: true
     }
 ];

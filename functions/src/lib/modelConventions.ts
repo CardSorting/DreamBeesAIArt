@@ -21,8 +21,20 @@ export const MODEL_IDS = {
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
-    ANIMA: 'anima'
+    ANIMA: 'anima',
+    FWAUN: 'fwaun',
+    KIWIMIX: 'kiwimix'
 } as const;
+
+export const ANIMA_FAMILY_MODELS = [
+    MODEL_IDS.ANIMA,
+    MODEL_IDS.FWAUN,
+    MODEL_IDS.KIWIMIX
+] as const;
+
+export function isAnimaFamilyModel(modelId: string): boolean {
+    return (ANIMA_FAMILY_MODELS as readonly string[]).includes(modelId);
+}
 
 export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
 
@@ -60,6 +72,18 @@ export const MODEL_GENERATION_PARAMS = {
         defaultScheduler: 'FlowMatchEuler',
         defaultCfg: 4.5,
         hiresFix: false
+    },
+    [MODEL_IDS.FWAUN]: {
+        defaultSteps: 30,
+        defaultScheduler: 'FlowMatchEuler',
+        defaultCfg: 4.5,
+        hiresFix: false
+    },
+    [MODEL_IDS.KIWIMIX]: {
+        defaultSteps: 30,
+        defaultScheduler: 'FlowMatchEuler',
+        defaultCfg: 4.5,
+        hiresFix: false
     }
 } as const;
 
@@ -79,7 +103,9 @@ export const MODEL_CATEGORIES = {
         'rin-anime-popcute',
         'crystal-cuteness',
         'veretoon-v10',
-        'anima'
+        'anima',
+        'fwaun',
+        'kiwimix'
     ]
 } as const;
 
@@ -104,6 +130,9 @@ export function getModelCost(modelId: string): number {
 
 export function getModelEndpoint(modelId: string): string {
     const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
+    if (isAnimaFamilyModel(modelId)) {
+        return MODEL_ENDPOINTS[MODEL_IDS.ANIMA];
+    }
     return MODEL_ENDPOINTS[modelId as keyof typeof MODEL_ENDPOINTS] || SDXL_ENDPOINT;
 }
 
