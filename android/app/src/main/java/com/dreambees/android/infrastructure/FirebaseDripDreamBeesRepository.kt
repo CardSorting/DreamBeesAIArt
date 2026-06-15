@@ -33,19 +33,7 @@ class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesR
     private val maxZaps = 10.0
 
     init {
-        // Establish an anonymous session to gate Firestore rules.
-        // If already signed in (e.g. a returning user with linked email), skip.
-        if (auth.currentUser == null) {
-            scope.launch {
-                try {
-                    auth.signInAnonymously().await()
-                } catch (e: Exception) {
-                    // Non-fatal: the UI will show an empty wallet and retry on next
-                    // interaction. Logging for diagnostics only.
-                    android.util.Log.w("DripRepo", "Anonymous sign-in failed: ${e.message}")
-                }
-            }
-        }
+        // Gated strictly behind Google Sign-In. No automatic anonymous sessions.
     }
 
     /** Release the internal CoroutineScope. Call this when the repository is no longer needed. */
@@ -93,13 +81,7 @@ class FirebaseDripDreamBeesRepository(private val context: Context) : DreamBeesR
     suspend fun initializeUser(): Boolean = true
     
     suspend fun logout() {
-        // Sign out must complete before we create a new anonymous session
-        // to avoid a race where two UIDs coexist simultaneously.
         auth.signOut()
-        // Slight delay to allow Firebase to fully propagate sign-out state
-        // before creating the replacement anonymous session.
-        kotlinx.coroutines.delay(100)
-        signInAnonymously()
     }
     
     fun observeWallet(uid: String, onUpdate: (UserWallet) -> Unit): ListenerRegistration {

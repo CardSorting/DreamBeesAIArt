@@ -14,6 +14,8 @@ import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
@@ -30,12 +32,13 @@ class FirebaseDreamBeesRepository : DreamBeesRepository {
 
     init {
         try {
-            val settings = com.google.firebase.firestore.FirebaseFirestoreSettings.Builder()
-                .setPersistenceEnabled(true)
+            val cacheSettings = PersistentCacheSettings.newBuilder().build()
+            val settings = FirebaseFirestoreSettings.Builder()
+                .setLocalCacheSettings(cacheSettings)
                 .build()
             firestore.firestoreSettings = settings
         } catch (e: Exception) {
-            // Settings already set or mismatch, ignore
+            // Settings already applied or instance mismatch — safe to ignore
         }
     }
 

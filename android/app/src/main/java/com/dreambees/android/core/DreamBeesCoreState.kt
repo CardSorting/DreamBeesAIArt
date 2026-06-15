@@ -15,6 +15,7 @@ data class DreamBeesCoreState(
     val aspectRatio: AspectRatio = AspectRatio.Square,
     val wallet: UserWallet = UserWallet(),
     val isSignedIn: Boolean = true,
+    val isGuest: Boolean = true,
     val isOffline: Boolean = false,
     val isGenerating: Boolean = false,
     val generationStage: GenerationStage = GenerationStage.Idle,
