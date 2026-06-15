@@ -1,12 +1,15 @@
 package com.dreambees.android.ui
 
+import android.app.Application
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
@@ -28,7 +31,7 @@ sealed interface AuthState {
     data object Offline : AuthState
 }
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private var _authState by mutableStateOf<AuthState>(AuthState.SplashLoading)
     var authState: AuthState
         get() = _authState
@@ -36,6 +39,26 @@ class AuthViewModel : ViewModel() {
             android.util.Log.e("AuthViewModel", "authState changing from $_authState to $value")
             _authState = value
         }
+
+    private val connectivityManager = application.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            viewModelScope.launch {
+                if (authState is AuthState.Offline) {
+                    checkInitialSession()
+                }
+            }
+        }
+
+        override fun onLost(network: Network) {
+            viewModelScope.launch {
+                if (authState is AuthState.Unauthenticated || authState is AuthState.Authenticating) {
+                    authState = AuthState.Offline
+                }
+            }
+        }
+    }
 
     private val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val currentUser = firebaseAuth.currentUser
@@ -49,15 +72,52 @@ class AuthViewModel : ViewModel() {
 
     init {
         FirebaseAuth.getInstance().addAuthStateListener(authListener)
-        checkInitialSession()
+
+        // Register dynamic network callback
+        val networkRequest = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        try {
+            connectivityManager.registerNetworkCallback(networkRequest, networkCallback)
+        } catch (e: Exception) {
+            android.util.Log.e("AuthViewModel", "Failed to register network callback", e)
+        }
+
+        // Check initial connectivity status
+        if (!isNetworkAvailableInternal()) {
+            authState = AuthState.Offline
+        } else {
+            checkInitialSession()
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
         FirebaseAuth.getInstance().removeAuthStateListener(authListener)
+        try {
+            connectivityManager.unregisterNetworkCallback(networkCallback)
+        } catch (e: Exception) {
+            android.util.Log.e("AuthViewModel", "Failed to unregister network callback", e)
+        }
+    }
+
+    private fun isNetworkAvailableInternal(): Boolean {
+        val network = connectivityManager.activeNetwork ?: return false
+        val activeNetwork = connectivityManager.getNetworkCapabilities(network) ?: return false
+        return when {
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
+            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+            else -> false
+        }
     }
 
     fun checkInitialSession() {
+        if (!isNetworkAvailableInternal()) {
+            authState = AuthState.Offline
+            return
+        }
+
         authState = AuthState.SplashLoading
         viewModelScope.launch {
             // Keep splash on screen for a minimum duration to avoid flickering
@@ -70,18 +130,6 @@ class AuthViewModel : ViewModel() {
             } else {
                 authState = AuthState.Unauthenticated
             }
-        }
-    }
-
-    fun isNetworkAvailable(context: Context): Boolean {
-        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = connectivityManager.activeNetwork ?: return false
-        val activeNetwork = connectivityManager.getNetworkCapabilities(network) ?: return false
-        return when {
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
-            activeNetwork.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
-            else -> false
         }
     }
 
@@ -111,6 +159,7 @@ class AuthViewModel : ViewModel() {
                 }
             }
     }
+
     fun handleSignInFailure(exception: Exception) {
         android.util.Log.e("AuthViewModel", "handleSignInFailure: exception class=${exception::class.java.name}, message=${exception.message}", exception)
         val statusCode = (exception as? com.google.android.gms.common.api.ApiException)?.statusCode

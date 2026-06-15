@@ -1,4 +1,8 @@
+@file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+
 package com.dreambees.android.ui
+
+import android.content.Context
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -102,6 +106,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -139,6 +147,7 @@ enum class AppTab(
     MyArt("My Art", Icons.Rounded.PhotoLibrary, Icons.Outlined.PhotoLibrary),
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun DreamBeesAndroidApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -256,51 +265,65 @@ fun DreamBeesAndroidApp() {
     val myArtScale by animateFloatAsState(targetValue = if (selectedTab == AppTab.MyArt) 1.15f else 1.0f, label = "myArtScale")
 
     DreamBeesTheme {
-        AnimatedContent(
-            targetState = authViewModel.authState,
-            transitionSpec = {
-                if (initialState is AuthState.SplashLoading) {
-                    (fadeIn(animationSpec = tween(600, easing = LinearOutSlowInEasing)) + 
-                     scaleIn(initialScale = 1.06f, animationSpec = tween(600, easing = LinearOutSlowInEasing)))
-                        .togetherWith(
-                            fadeOut(animationSpec = tween(600, easing = FastOutLinearInEasing)) + 
-                            scaleOut(targetScale = 0.90f, animationSpec = tween(600, easing = FastOutLinearInEasing))
+        SharedTransitionLayout {
+            AnimatedContent(
+                targetState = authViewModel.authState,
+                transitionSpec = {
+                    if (initialState is AuthState.SplashLoading) {
+                        (fadeIn(animationSpec = tween(600, easing = LinearOutSlowInEasing)) + 
+                         scaleIn(initialScale = 1.06f, animationSpec = tween(600, easing = LinearOutSlowInEasing)))
+                            .togetherWith(
+                                fadeOut(animationSpec = tween(600, easing = FastOutLinearInEasing)) + 
+                                scaleOut(targetScale = 0.90f, animationSpec = tween(600, easing = FastOutLinearInEasing))
+                            )
+                    } else {
+                        fadeIn(animationSpec = tween(300)).togetherWith(fadeOut(animationSpec = tween(300)))
+                    }
+                },
+                label = "appStateTransition"
+            ) { navState ->
+                when (navState) {
+                    is AuthState.SplashLoading -> {
+                        SplashScreen(
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            animatedContentScope = this@AnimatedContent
                         )
-                } else {
-                    fadeIn(animationSpec = tween(300)).togetherWith(fadeOut(animationSpec = tween(300)))
-                }
-            },
-            label = "appStateTransition"
-        ) { navState ->
-            when (navState) {
-                is AuthState.SplashLoading -> {
-                    SplashScreen()
-                }
-                is AuthState.Offline -> {
-                    OfflineScreen(onRetry = {
-                        authViewModel.checkInitialSession()
-                    })
-                }
-                is AuthState.Unauthenticated,
-                is AuthState.Authenticating,
-                is AuthState.Error -> {
-                    AuthScreen(
-                        state = navState,
-                        viewModel = authViewModel,
-                        onSignInClick = {
-                            if (!authViewModel.isGooglePlayServicesAvailable(context)) {
-                                authViewModel.handleSignInFailure(Exception("Google Play Services are unavailable on this device. Sign in requires Google Play Services."))
-                                return@AuthScreen
+                    }
+                    is AuthState.Offline -> {
+                        OfflineScreen(onRetry = {
+                            authViewModel.checkInitialSession()
+                        })
+                    }
+                    is AuthState.Unauthenticated,
+                    is AuthState.Authenticating,
+                    is AuthState.Error -> {
+                        AuthScreen(
+                            state = navState,
+                            viewModel = authViewModel,
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            animatedContentScope = this@AnimatedContent,
+                            onSignInClick = {
+                                if (!authViewModel.isGooglePlayServicesAvailable(context)) {
+                                    authViewModel.handleSignInFailure(Exception("Google Play Services are unavailable on this device. Sign in requires Google Play Services."))
+                                    return@AuthScreen
+                                }
+                                val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                                val activeNetwork = connectivityManager.activeNetwork
+                                val caps = connectivityManager.getNetworkCapabilities(activeNetwork)
+                                val hasInternet = caps != null && (
+                                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+                                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                                        caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
+                                )
+                                if (!hasInternet) {
+                                    authViewModel.handleSignInFailure(com.google.android.gms.common.api.ApiException(com.google.android.gms.common.api.Status(7, "Offline")))
+                                    return@AuthScreen
+                                }
+                                authViewModel.startAuthenticating()
+                                launcher.launch(googleSignInClient.signInIntent)
                             }
-                            if (!authViewModel.isNetworkAvailable(context)) {
-                                authViewModel.handleSignInFailure(com.google.android.gms.common.api.ApiException(com.google.android.gms.common.api.Status(7, "Offline")))
-                                return@AuthScreen
-                            }
-                            authViewModel.startAuthenticating()
-                            launcher.launch(googleSignInClient.signInIntent)
-                        }
-                    )
-                }
+                        )
+                    }
                 is AuthState.Authenticated -> {
                     Scaffold(
                         containerColor = DeepGarden,
@@ -579,6 +602,7 @@ fun DreamBeesAndroidApp() {
             }
         }
     }
+}
 }
 
 @Composable
@@ -2360,7 +2384,10 @@ private fun HoneycombBackground() {
 }
 
 @Composable
-private fun SplashScreen() {
+private fun SplashScreen(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedContentScope: AnimatedContentScope
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulseLogo")
     val scale by infiniteTransition.animateFloat(
         initialValue = 0.94f,
@@ -2384,34 +2411,46 @@ private fun SplashScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(100.dp)
-                    .scale(scale)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                HoneyGold.copy(alpha = 0.45f),
-                                NectarPurple.copy(alpha = 0.15f),
-                                Color.Transparent
-                            )
+            with(sharedTransitionScope) {
+                Box(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .scale(scale)
+                        .sharedElement(
+                            rememberSharedContentState(key = "auth_logo"),
+                            animatedVisibilityScope = animatedContentScope
                         )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("🐝", style = MaterialTheme.typography.displayMedium)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    HoneyGold.copy(alpha = 0.45f),
+                                    NectarPurple.copy(alpha = 0.15f),
+                                    Color.Transparent
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🐝", style = MaterialTheme.typography.displayMedium)
+                }
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Text(
-                text = "DreamBees AI",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color.White, HoneyGold)
+            with(sharedTransitionScope) {
+                Text(
+                    text = "DreamBees AI",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Color.White, HoneyGold)
+                        ),
+                        fontWeight = FontWeight.Black
                     ),
-                    fontWeight = FontWeight.Black
+                    modifier = Modifier.sharedElement(
+                        rememberSharedContentState(key = "auth_title"),
+                        animatedVisibilityScope = animatedContentScope
+                    )
                 )
-            )
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Portal to AI Imagination",
@@ -2477,6 +2516,8 @@ private fun OfflineScreen(onRetry: () -> Unit) {
 private fun AuthScreen(
     state: AuthState,
     viewModel: AuthViewModel,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedContentScope: AnimatedContentScope,
     onSignInClick: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -2527,31 +2568,43 @@ private fun AuthScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(90.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(HoneyGold, NectarPurple)
+            with(sharedTransitionScope) {
+                Box(
+                    modifier = Modifier
+                        .size(90.dp)
+                        .sharedElement(
+                            rememberSharedContentState(key = "auth_logo"),
+                            animatedVisibilityScope = animatedContentScope
                         )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("🐝", style = MaterialTheme.typography.displaySmall)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(HoneyGold, NectarPurple)
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("🐝", style = MaterialTheme.typography.displaySmall)
+                }
             }
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            Text(
-                text = "DreamBees AI",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color.White, HoneyGold)
+            with(sharedTransitionScope) {
+                Text(
+                    text = "DreamBees AI",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Color.White, HoneyGold)
+                        ),
+                        fontWeight = FontWeight.Black
                     ),
-                    fontWeight = FontWeight.Black
+                    modifier = Modifier.sharedElement(
+                        rememberSharedContentState(key = "auth_title"),
+                        animatedVisibilityScope = animatedContentScope
+                    )
                 )
-            )
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 
