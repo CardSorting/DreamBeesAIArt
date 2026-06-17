@@ -42,6 +42,14 @@
         "function": "web"
       },
       {
+        "source": "/robots.txt",
+        "function": "web"
+      },
+      {
+        "source": "/llms.txt",
+        "function": "web"
+      },
+      {
         "source": "/api/**",
         "function": "api"
       },
@@ -88,7 +96,70 @@
       {
         "source": "/pricing/calculator",
         "function": "web"
+      },
+      {
+        "source": "/pricing",
+        "function": "web"
+      },
+      {
+        "source": "/alternatives/**",
+        "function": "web"
+      },
+      {
+        "source": "/guides/**",
+        "function": "web"
+      },
+      {
+        "source": "/use-cases/**",
+        "function": "web"
       }
+    ],
+    "redirects": [
+      { "source": "/vs/midjourney", "destination": "/alternatives/midjourney", "type": 301 },
+      { "source": "/vs/leonardo", "destination": "/alternatives/leonardo-ai", "type": 301 },
+      { "source": "/vs/leonardo-ai", "destination": "/alternatives/leonardo-ai", "type": 301 },
+      { "source": "/vs/firefly", "destination": "/alternatives/adobe-firefly", "type": 301 },
+      { "source": "/vs/adobe-firefly", "destination": "/alternatives/adobe-firefly", "type": 301 },
+      { "source": "/vs/dalle", "destination": "/alternatives/dall-e-3", "type": 301 },
+      { "source": "/vs/dall-e", "destination": "/alternatives/dall-e-3", "type": 301 },
+      { "source": "/vs/comfyui", "destination": "/alternatives/comfyui", "type": 301 },
+      { "source": "/vs/stable-diffusion", "destination": "/alternatives/stable-diffusion", "type": 301 },
+      { "source": "/midjourney-alternative", "destination": "/alternatives/midjourney", "type": 301 },
+      { "source": "/leonardo-alternative", "destination": "/alternatives/leonardo-ai", "type": 301 },
+      { "source": "/best-ai-image-generator", "destination": "/guides/best-ai-image-generator", "type": 301 },
+      { "source": "/anime-ai-art", "destination": "/use-cases/anime-ai-art", "type": 301 },
+      { "source": "/photorealistic-ai-art", "destination": "/use-cases/photorealistic-ai-art", "type": 301 },
+      { "source": "/ai-art-without-discord", "destination": "/use-cases/ai-art-without-discord", "type": 301 },
+      { "source": "/private-ai-art", "destination": "/use-cases/private-local-ai-art", "type": 301 },
+      { "source": "/local-ai-art", "destination": "/use-cases/private-local-ai-art", "type": 301 },
+      { "source": "/free-ai-image-generator", "destination": "/guides/free-ai-image-generator", "type": 301 },
+      { "source": "/game-concept-art", "destination": "/use-cases/game-concept-art", "type": 301 },
+      { "source": "/vs/ideogram", "destination": "/alternatives/ideogram", "type": 301 },
+      { "source": "/ideogram-alternative", "destination": "/alternatives/ideogram", "type": 301 },
+      { "source": "/stable-diffusion-for-beginners", "destination": "/guides/stable-diffusion-for-beginners", "type": 301 },
+      { "source": "/stable-diffusion-beginners", "destination": "/guides/stable-diffusion-for-beginners", "type": 301 },
+      { "source": "/flux-ai-art", "destination": "/use-cases/flux-ai-art", "type": 301 },
+      { "source": "/flux-ai", "destination": "/use-cases/flux-ai-art", "type": 301 },
+      { "source": "/ai-image-api", "destination": "/use-cases/api-ai-image-generation", "type": 301 },
+      { "source": "/commercial-ai-art", "destination": "/guides/ai-art-commercial-use", "type": 301 },
+      { "source": "/ai-art-prompts", "destination": "/guides/how-to-write-ai-art-prompts", "type": 301 },
+      { "source": "/how-to-write-ai-prompts", "destination": "/guides/how-to-write-ai-art-prompts", "type": 301 },
+      { "source": "/vs/civitai", "destination": "/alternatives/civitai", "type": 301 },
+      { "source": "/vs/bing", "destination": "/alternatives/bing-image-creator", "type": 301 },
+      { "source": "/vs/bing-image-creator", "destination": "/alternatives/bing-image-creator", "type": 301 },
+      { "source": "/bing-image-creator-alternative", "destination": "/alternatives/bing-image-creator", "type": 301 },
+      { "source": "/microsoft-designer-alternative", "destination": "/alternatives/bing-image-creator", "type": 301 },
+      { "source": "/product-photography-ai", "destination": "/use-cases/product-photography-ai", "type": 301 },
+      { "source": "/social-media-ai-art", "destination": "/use-cases/social-media-ai-art", "type": 301 },
+      { "source": "/ai-social-media-art", "destination": "/use-cases/social-media-ai-art", "type": 301 },
+      { "source": "/youtube-thumbnail-ai", "destination": "/use-cases/social-media-ai-art", "type": 301 },
+      { "source": "/vs/canva", "destination": "/alternatives/canva-ai", "type": 301 },
+      { "source": "/vs/canva-ai", "destination": "/alternatives/canva-ai", "type": 301 },
+      { "source": "/canva-ai-alternative", "destination": "/alternatives/canva-ai", "type": 301 },
+      { "source": "/canva-magic-media-alternative", "destination": "/alternatives/canva-ai", "type": 301 },
+      { "source": "/logo-branding-ai", "destination": "/use-cases/logo-branding-ai", "type": 301 },
+      { "source": "/ai-logo-generator", "destination": "/use-cases/logo-branding-ai", "type": 301 },
+      { "source": "/ai-branding-generator", "destination": "/use-cases/logo-branding-ai", "type": 301 }
     ],
     "headers": [
       {
@@ -109,6 +180,42 @@
           {
             "key": "X-Content-Type-Options",
             "value": "nosniff"
+          }
+        ]
+      },
+      {
+        "source": "/account/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/auth/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/dashboard/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
+          }
+        ]
+      },
+      {
+        "source": "/generator/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
           }
         ]
       },

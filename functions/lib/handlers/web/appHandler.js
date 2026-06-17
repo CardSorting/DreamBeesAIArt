@@ -1,145 +1,75 @@
 import { db } from "../../firebaseInit.js";
 import { logger } from "../../lib/utils.js";
+import { SITE_URL, DEFAULT_OG_IMAGE, PRICING_PAGE_SEO, ALTERNATIVES_PAGE_SEO, GUIDES_PAGE_SEO, USE_CASES_PAGE_SEO, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, buildMetaTags, escapeHtml, isNoIndexPath, } from "../../lib/seo.js";
 const APP_PAGE_CACHE_MS = 60 * 60 * 1000;
 const pageCache = new Map();
-const PRICING_PAGE_SEO = {
-    '/pricing': {
-        title: 'DreamBees Pricing | AI Art Plans, Credit Packs & Enterprise',
-        desc: 'Flexible pricing for every creator. Choose the Alchemist plan for daily generation power, the Architect plan for API scale, or grab one-time credit packs. Zaps never expire.',
-        image: '/assets/zap_market_preview.png',
-        skeletonH1: 'DreamBees Pricing — Plans, Credits & Enterprise',
-        skeletonP: 'Compare plans, credit packs, and enterprise options for AI art generation on DreamBees.',
-        structuredData: [
-            {
-                '@context': 'https://schema.org',
-                '@type': 'Product',
-                'name': 'DreamBees Alchemist Plan',
-                'description': 'Unlimited AI image generation with dedicated high-speed GPUs.',
-                'brand': { '@type': 'Brand', 'name': 'DreamBees' },
-                'offers': {
-                    '@type': 'Offer',
-                    'price': '29.00',
-                    'priceCurrency': 'USD',
-                    'priceValidUntil': '2027-12-31',
-                    'availability': 'https://schema.org/InStock',
-                    'url': 'https://dreambeesai.com/pricing/plans'
-                }
-            },
-            {
-                '@context': 'https://schema.org',
-                '@type': 'BreadcrumbList',
-                'itemListElement': [
-                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://dreambeesai.com' },
-                    { '@type': 'ListItem', 'position': 2, 'name': 'Pricing', 'item': 'https://dreambeesai.com/pricing' }
-                ]
-            }
-        ]
+const BLOG_POSTS = {
+    'prompt-director-drift-evaluation': {
+        title: 'Prompt Director Drift Evaluation | DreamBeesAI',
+        desc: 'Evaluating the impact of prompt director models on image variance and quality.',
+        skeletonH1: 'Prompt Director Drift Evaluation',
+        date: '2026-01-03',
     },
-    '/pricing/plans': {
-        title: 'AI Art Subscription Plans | Alchemist & Architect Tiers | DreamBees',
-        desc: 'Pick the right AI image generation plan. Alchemist ($29/mo) for daily creators, Architect ($99/mo) for production scale and API access. Annual billing saves 20%.',
-        image: '/assets/zap_market_preview.png',
-        skeletonH1: 'DreamBees Plans — Alchemist & Architect',
-        skeletonP: 'Subscription plans for AI image generation. Compare features and pricing across all tiers.',
-        structuredData: [
-            {
-                '@context': 'https://schema.org',
-                '@type': 'FAQPage',
-                'mainEntity': [
-                    {
-                        '@type': 'Question',
-                        'name': 'What is included in the Alchemist plan?',
-                        'acceptedAnswer': {
-                            '@type': 'Answer',
-                            'text': 'The Alchemist plan ($29/month or $23/month billed annually) includes 500 monthly Zaps, 100 daily free Fast/Standard runs, 100 daily free Anima runs, and a 25% discount on Premium/Ultra runs.'
-                        }
-                    },
-                    {
-                        '@type': 'Question',
-                        'name': 'What does the Architect plan offer?',
-                        'acceptedAnswer': {
-                            '@type': 'Answer',
-                            'text': 'The Architect plan ($99/month or $79/month billed annually) includes 2,500 monthly Zaps, 300 daily free Fast/Standard runs, 500 daily free Anima runs, a 60% developer discount, and full API access with a 99.9% uptime SLA.'
-                        }
-                    },
-                    {
-                        '@type': 'Question',
-                        'name': 'Can I cancel anytime?',
-                        'acceptedAnswer': {
-                            '@type': 'Answer',
-                            'text': 'Yes. You can cancel, pause, or downgrade your subscription at any time from your account settings. Unused monthly Zaps expire at the end of your billing cycle.'
-                        }
-                    }
-                ]
-            }
-        ]
+    'elon-musk-docket-case': {
+        title: 'OpenAI vs Elon Musk: Analysis | DreamBeesAI',
+        desc: 'Analyzing the legal and governance implications of the OpenAI vs Elon Musk docket.',
+        skeletonH1: 'OpenAI vs Elon Musk',
+        image: '/assets/blog/openai_vs_elon_musk.png',
+        date: '2026-01-16',
     },
-    '/pricing/credits': {
-        title: 'Buy AI Generation Credits | Zap Packs from $1.99 | DreamBees',
-        desc: 'One-time credit packs starting at $1.99. 15 to 2,500 Zaps for AI image generation. Zaps never expire and carry over month to month. Best value with bulk packs.',
-        image: '/assets/zap_launchpad_preview.png',
-        skeletonH1: 'Buy Zaps — Credit Packs for AI Generation',
-        skeletonP: 'Top up your creative power with one-time credit packs. Choose from 7 tiers to fit any workflow.',
-        structuredData: [
-            {
-                '@context': 'https://schema.org',
-                '@type': 'Product',
-                'name': 'DreamBees Credit Packs',
-                'description': 'One-time credit packs for AI image generation. Zaps never expire.',
-                'brand': { '@type': 'Brand', 'name': 'DreamBees' },
-                'offers': [
-                    { '@type': 'Offer', 'name': 'Taste Test', 'price': '1.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
-                    { '@type': 'Offer', 'name': 'Starter Pack', 'price': '4.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
-                    { '@type': 'Offer', 'name': 'Pro Booster', 'price': '9.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
-                    { '@type': 'Offer', 'name': 'Studio Vault', 'price': '19.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
-                    { '@type': 'Offer', 'name': 'Infinite Source', 'price': '49.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' },
-                    { '@type': 'Offer', 'name': 'Mystic Bulk', 'price': '99.99', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock' }
-                ]
-            }
-        ]
-    },
-    '/pricing/compare': {
-        title: 'AI Art Generator Comparison | DreamBees vs Midjourney vs Leonardo',
-        desc: 'Side-by-side feature and pricing comparison of DreamBees, Midjourney, Leonardo AI, and Adobe Firefly for AI image generation. Honest, no-fluff comparison.',
-        image: '/assets/zap_market_preview.png',
-        skeletonH1: 'AI Art Generator Comparison',
-        skeletonP: 'Compare DreamBees to leading AI image generators on price, features, and creator-friendly terms.'
-    },
-    '/pricing/enterprise': {
-        title: 'DreamBees Enterprise | Dedicated GPU Clusters & Custom AI Art API',
-        desc: 'Production-grade AI image generation for teams. Dedicated A100/H100 clusters, custom model fine-tuning, 99.9% uptime SLA, and priority support. Talk to our enterprise team.',
-        image: '/assets/zap_market_preview.png',
-        skeletonH1: 'DreamBees Enterprise Solutions',
-        skeletonP: 'Dedicated GPU infrastructure, custom model hosting, and SLA-backed support for production AI art workflows.'
-    },
-    '/pricing/calculator': {
-        title: 'AI Generation Cost Calculator | Estimate Your Monthly Spend | DreamBees',
-        desc: 'Calculate your monthly AI image generation costs. Compare pay-as-you-go, Alchemist subscription, and Architect plan pricing to find your best value.',
-        image: '/assets/zap_market_preview.png',
-        skeletonH1: 'AI Generation Cost Calculator',
-        skeletonP: 'Estimate monthly AI art generation costs across all DreamBees plans.'
-    }
 };
+function pricingBreadcrumb(path, canonicalUrl) {
+    const pathLabel = path.replace('/pricing/', '').replace(/^\w/, (c) => c.toUpperCase());
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+            { '@type': 'ListItem', position: 2, name: 'Pricing', item: `${SITE_URL}/pricing` },
+            { '@type': 'ListItem', position: 3, name: pathLabel, item: canonicalUrl },
+        ],
+    };
+}
+function applyPageConfig(cfg, path, canonicalUrl, structuredData) {
+    return {
+        title: cfg.title,
+        desc: cfg.desc,
+        image: cfg.image,
+        skeletonH1: cfg.skeletonH1,
+        skeletonP: cfg.skeletonP,
+        structuredData: [
+            ...(cfg.structuredData ?? []),
+            ...(path !== '/pricing' ? [pricingBreadcrumb(path, canonicalUrl)] : []),
+        ],
+    };
+}
 export const handleApp = async (req, res) => {
     const path = req.path;
     const cached = pageCache.get(path);
     if (cached && cached.expiresAt > Date.now()) {
         res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        if (cached.statusCode === 404) {
+            res.set('X-Robots-Tag', 'noindex, nofollow');
+        }
         res.status(cached.statusCode).send(cached.html);
         return;
     }
-    const baseUrl = 'https://dreambeesai.com';
-    let title = "DreamBees Lite | Unlimited Desktop AI Art Generation";
-    let desc = "Experience the power of Stable Diffusion on your desktop. Unlimited generations, blazing fast speeds, and complete creative control. Download DreamBees Lite for macOS and Windows today.";
-    let image = `${baseUrl}/assets/hero_background_bee_1777509577091.png`;
+    let title = 'DreamBees Lite | Unlimited Desktop AI Art Generation';
+    let desc = 'Experience the power of Stable Diffusion on your desktop. Unlimited generations, blazing fast speeds, and complete creative control. Download DreamBees Lite for macOS and Windows today.';
+    let image = DEFAULT_OG_IMAGE;
     const structuredData = [];
     let statusCode = 200;
-    const canonicalUrl = `${baseUrl}${path}`;
-    // Skeleton Content
-    let skeletonH1 = "DreamBees Lite: Professional Desktop AI Art";
-    let skeletonP = "Unlimited AI image generation for artists and creators. Download the native app for macOS and Windows.";
+    const canonicalUrl = `${SITE_URL}${path}`;
+    let skeletonH1 = 'DreamBees Lite: Professional Desktop AI Art';
+    let skeletonP = 'Unlimited AI image generation for artists and creators. Download the native app for macOS and Windows.';
+    const robots = isNoIndexPath(path) || path.startsWith('/tasks')
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1';
     try {
-        // 1. DISCOVERY / IMAGES
+        if (isNoIndexPath(path)) {
+            statusCode = path === '/auth' || path === '/account' ? 200 : statusCode;
+        }
+        // Discovery / images
         if (path.startsWith('/discovery/')) {
             const rawId = path.split('/').pop();
             const id = (rawId && rawId.includes('-')) ? rawId.split('-').pop() : rawId;
@@ -150,27 +80,29 @@ export const handleApp = async (req, res) => {
                 }
                 if (docSnap.exists) {
                     const data = docSnap.data();
-                    const prompt = data.prompt || "AI Artwork";
-                    title = `${prompt.slice(0, 60)}... | DreamBeesAI`;
+                    const prompt = String(data.prompt || 'AI Artwork');
+                    const safePrompt = prompt.slice(0, 60);
+                    title = `${safePrompt}${prompt.length > 60 ? '...' : ''} | DreamBeesAI`;
                     desc = `Full details and prompt for this AI generation: "${prompt.slice(0, 150)}"`;
-                    image = data.thumbnailUrl || data.url || data.imageUrl || image;
+                    image = String(data.thumbnailUrl || data.url || data.imageUrl || image);
                     skeletonH1 = prompt;
                     skeletonP = `A beautiful AI generation created with DreamBeesAI. Model used: ${data.modelId || 'Stable Diffusion'}.`;
                     structuredData.push({
-                        "@context": "https://schema.org",
-                        "@type": "VisualArtwork",
-                        "name": prompt.slice(0, 100),
-                        "image": image,
-                        "creator": { "@type": "Person", "name": data.userDisplayName || "AI Creator" }
+                        '@context': 'https://schema.org',
+                        '@type': 'ImageObject',
+                        name: prompt.slice(0, 100),
+                        contentUrl: image,
+                        description: prompt.slice(0, 200),
+                        creator: { '@type': 'Person', name: data.userDisplayName || 'AI Creator' },
                     });
                     structuredData.push({
-                        "@context": "https://schema.org",
-                        "@type": "BreadcrumbList",
-                        "itemListElement": [
-                            { "@type": "ListItem", "position": 1, "name": "Home", "item": baseUrl },
-                            { "@type": "ListItem", "position": 2, "name": "Discovery", "item": `${baseUrl}/discovery` },
-                            { "@type": "ListItem", "position": 3, "name": prompt.slice(0, 20), "item": canonicalUrl }
-                        ]
+                        '@context': 'https://schema.org',
+                        '@type': 'BreadcrumbList',
+                        itemListElement: [
+                            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                            { '@type': 'ListItem', position: 2, name: 'Discovery', item: `${SITE_URL}/discovery` },
+                            { '@type': 'ListItem', position: 3, name: prompt.slice(0, 20), item: canonicalUrl },
+                        ],
                     });
                 }
                 else {
@@ -178,52 +110,85 @@ export const handleApp = async (req, res) => {
                 }
             }
             else {
-                title = "Discover AI Generated Art | DreamBeesAI";
-                desc = "Explore the best AI art generated by the DreamBees community. Photorealistic, anime, and 3D concept art.";
+                title = 'Discover AI Generated Art | DreamBeesAI';
+                desc = 'Explore the best AI art generated by the DreamBees community. Photorealistic, anime, and 3D concept art.';
+                skeletonH1 = 'Discover AI Generated Art';
+                skeletonP = desc;
             }
         }
-        // 2. BLOG
+        // Blog
         else if (path.startsWith('/blog/')) {
             const id = path.split('/').pop();
-            if (id === 'prompt-director-drift-evaluation') {
-                title = "Prompt Director Drift Evaluation | DreamBeesAI";
-                desc = "Evaluating the impact of prompt director models on image variance and quality.";
-                skeletonH1 = "Blog: Prompt Director Drift Evaluation";
-            }
-            else if (id === 'elon-musk-docket-case') {
-                title = "OpenAI vs Elon Musk: Analysis | DreamBeesAI";
-                desc = "Analyzing the legal and governance implications of the OpenAI vs Elon Musk docket.";
-                skeletonH1 = "Blog: OpenAI vs Elon Musk";
-                image = `${baseUrl}/assets/blog/openai_vs_elon_musk.png`;
+            const post = id ? BLOG_POSTS[id] : undefined;
+            if (post) {
+                title = post.title;
+                desc = post.desc;
+                skeletonH1 = `Blog: ${post.skeletonH1}`;
+                if (post.image)
+                    image = `${SITE_URL}${post.image}`;
+                structuredData.push({
+                    '@context': 'https://schema.org',
+                    '@type': 'Article',
+                    headline: post.skeletonH1,
+                    description: post.desc,
+                    datePublished: post.date,
+                    author: { '@type': 'Organization', name: 'DreamBeesAI' },
+                    publisher: {
+                        '@type': 'Organization',
+                        name: 'DreamBeesAI',
+                        logo: { '@type': 'ImageObject', url: `${SITE_URL}/dreambees_icon.png` },
+                    },
+                    mainEntityOfPage: canonicalUrl,
+                });
+                structuredData.push({
+                    '@context': 'https://schema.org',
+                    '@type': 'BreadcrumbList',
+                    itemListElement: [
+                        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+                        { '@type': 'ListItem', position: 3, name: post.skeletonH1, item: canonicalUrl },
+                    ],
+                });
             }
             else if (id && id !== 'blog') {
                 statusCode = 404;
             }
             else {
-                title = "AI Art & Technology Blog | DreamBeesAI";
-                desc = "Insights into stable diffusion, cloud rendering, and the future of AI art creation.";
+                title = 'AI Art & Technology Blog | DreamBeesAI';
+                desc = 'Insights into stable diffusion, cloud rendering, and the future of AI art creation.';
+                skeletonH1 = 'AI Art & Technology Blog';
+                skeletonP = desc;
             }
         }
-        // 3. MODELS
+        // Models
         else if (path.startsWith('/model/')) {
             const id = path.split('/').pop();
             if (id && id !== 'model') {
                 const modelSnap = await db.collection('models').doc(id).get();
                 if (modelSnap.exists) {
                     const data = modelSnap.data();
-                    title = `${data.name} AI Model - DreamBeesAI`;
-                    desc = data.description || `Instagram-style showcase feed for the ${data.name} AI model. High-quality trained weights for niche styles.`;
-                    image = data.image || image;
-                    skeletonH1 = `${data.name} AI Model Showcase`;
-                    skeletonP = data.description || `Exlpore what's possible with the ${data.name} model on DreamBeesAI.`;
+                    const name = String(data.name || 'AI Model');
+                    title = `${name} AI Model - DreamBeesAI`;
+                    desc = String(data.description || `Showcase feed for the ${name} AI model. High-quality trained weights for niche styles.`);
+                    image = String(data.image || image);
+                    skeletonH1 = `${name} AI Model Showcase`;
+                    skeletonP = desc;
                     structuredData.push({
-                        "@context": "https://schema.org",
-                        "@type": "BreadcrumbList",
-                        "itemListElement": [
-                            { "@type": "ListItem", "position": 1, "name": "Home", "item": baseUrl },
-                            { "@type": "ListItem", "position": 2, "name": "Models", "item": `${baseUrl}/models` },
-                            { "@type": "ListItem", "position": 3, "name": data.name, "item": canonicalUrl }
-                        ]
+                        '@context': 'https://schema.org',
+                        '@type': 'Product',
+                        name,
+                        description: desc,
+                        image,
+                        brand: { '@type': 'Brand', name: 'DreamBees' },
+                    });
+                    structuredData.push({
+                        '@context': 'https://schema.org',
+                        '@type': 'BreadcrumbList',
+                        itemListElement: [
+                            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                            { '@type': 'ListItem', position: 2, name: 'Models', item: `${SITE_URL}/models` },
+                            { '@type': 'ListItem', position: 3, name, item: canonicalUrl },
+                        ],
                     });
                 }
                 else {
@@ -231,88 +196,129 @@ export const handleApp = async (req, res) => {
                 }
             }
         }
-        // 4. PRICING SUB-PAGES
+        // Pricing & downloads (static SEO cluster)
         else if (PRICING_PAGE_SEO[path]) {
-            const cfg = PRICING_PAGE_SEO[path];
+            const applied = applyPageConfig(PRICING_PAGE_SEO[path], path, canonicalUrl, structuredData);
+            title = applied.title;
+            desc = applied.desc;
+            image = applied.image.startsWith('http') ? applied.image : `${SITE_URL}${applied.image}`;
+            skeletonH1 = applied.skeletonH1;
+            skeletonP = applied.skeletonP;
+            structuredData.push(...applied.structuredData);
+        }
+        else if (ALTERNATIVES_PAGE_SEO[path]) {
+            const cfg = ALTERNATIVES_PAGE_SEO[path];
             title = cfg.title;
             desc = cfg.desc;
-            image = cfg.image;
+            image = cfg.image.startsWith('http') ? cfg.image : `${SITE_URL}${cfg.image}`;
             skeletonH1 = cfg.skeletonH1;
             skeletonP = cfg.skeletonP;
-            if (cfg.structuredData) {
+            if (cfg.structuredData)
                 structuredData.push(...cfg.structuredData);
-            }
-            // Always add breadcrumb for pricing sub-pages
-            const pathLabel = path.replace('/pricing/', '').replace(/^\w/, c => c.toUpperCase());
             structuredData.push({
                 '@context': 'https://schema.org',
                 '@type': 'BreadcrumbList',
-                'itemListElement': [
-                    { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': baseUrl },
-                    { '@type': 'ListItem', 'position': 2, 'name': 'Pricing', 'item': `${baseUrl}/pricing` },
-                    { '@type': 'ListItem', 'position': 3, 'name': pathLabel, 'item': canonicalUrl }
-                ]
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Alternatives', item: `${SITE_URL}/alternatives` },
+                    ...(path !== '/alternatives'
+                        ? [{ '@type': 'ListItem', position: 3, name: cfg.skeletonH1.slice(0, 40), item: canonicalUrl }]
+                        : []),
+                ],
             });
         }
-        // 5. LANDING / SPECIAL PAGES
-        else if (path === '/landing' || path === '/') {
+        else if (GUIDES_PAGE_SEO[path]) {
+            const cfg = GUIDES_PAGE_SEO[path];
+            title = cfg.title;
+            desc = cfg.desc;
+            image = cfg.image.startsWith('http') ? cfg.image : `${SITE_URL}${cfg.image}`;
+            skeletonH1 = cfg.skeletonH1;
+            skeletonP = cfg.skeletonP;
             structuredData.push({
-                "@context": "https://schema.org",
-                "@type": "SoftwareApplication",
-                "name": "DreamBeesAI",
-                "applicationCategory": "DesignApplication",
-                "operatingSystem": "Web",
-                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-                "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "1240" },
-                "description": desc
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+                    ...(path !== '/guides'
+                        ? [{ '@type': 'ListItem', position: 3, name: cfg.skeletonH1, item: canonicalUrl }]
+                        : []),
+                ],
             });
         }
-        const metaTags = `
-  <title>${title}</title>
-  <meta name="description" content="${desc}" />
-  <link rel="canonical" href="${canonicalUrl}" />
-  <meta property="og:site_name" content="DreamBeesAI" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${desc}" />
-  <meta property="og:image" content="${image.startsWith('http') ? image : baseUrl + image}" />
-  <meta property="og:url" content="${baseUrl}${path}" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${title}" />
-  <meta name="twitter:description" content="${desc}" />
-  <meta name="twitter:image" content="${image.startsWith('http') ? image : baseUrl + image}" />
-  ${structuredData.length > 0 ? structuredData.map(sd => `<script type="application/ld+json">${JSON.stringify(sd)}</script>`).join('\n') : ''}
-`;
-        const html = `
-<!DOCTYPE html>
+        else if (USE_CASES_PAGE_SEO[path]) {
+            const cfg = USE_CASES_PAGE_SEO[path];
+            title = cfg.title;
+            desc = cfg.desc;
+            image = cfg.image.startsWith('http') ? cfg.image : `${SITE_URL}${cfg.image}`;
+            skeletonH1 = cfg.skeletonH1;
+            skeletonP = cfg.skeletonP;
+            structuredData.push({
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Use Cases', item: `${SITE_URL}/use-cases` },
+                    ...(path !== '/use-cases'
+                        ? [{ '@type': 'ListItem', position: 3, name: cfg.skeletonH1, item: canonicalUrl }]
+                        : []),
+                ],
+            });
+        }
+        // Landing / home
+        else if (path === '/landing' || path === '/') {
+            structuredData.push(ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, {
+                '@context': 'https://schema.org',
+                '@type': 'SoftwareApplication',
+                name: 'DreamBeesAI',
+                applicationCategory: 'DesignApplication',
+                operatingSystem: 'Web',
+                offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                description: desc,
+            });
+        }
+        const pageRobots = statusCode === 404 ? 'noindex, nofollow' : robots;
+        const metaTags = buildMetaTags({
+            title,
+            desc,
+            canonicalUrl,
+            image,
+            path,
+            robots: pageRobots,
+            structuredData,
+        });
+        const safeH1 = escapeHtml(skeletonH1);
+        const safeP = escapeHtml(skeletonP);
+        const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metaTags}
 </head>
-<body style="margin:0; background: #000; color: #fff;">
-    <div id="root">
-        <!-- SERVER-SIDE SKELETON FOR SEO -->
-        <div style="padding: 2rem; max-width: 800px; margin: 0 auto; font-family: sans-serif; display: none; visibility: hidden;">
-            <h1 style="color: #fff; font-size: 2.5rem; margin-bottom: 1rem;">${skeletonH1}</h1>
-            <p style="color: #ccc; font-size: 1.25rem; line-height: 1.6;">${skeletonP}</p>
-        </div>
-    </div>
-    <div id="loading-fallback" style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif;">
-        <p style="font-size: 1.2rem; letter-spacing: 0.1em; color: rgba(255,255,255,0.7);">ORCHESTRATING IMAGINATION...</p>
+<body style="margin:0; background:#060608; color:#fff;">
+    <main id="root">
+        <article style="padding:2rem; max-width:800px; margin:0 auto; font-family:system-ui,sans-serif;">
+            <h1 style="color:#fff; font-size:2rem; margin-bottom:1rem; line-height:1.2;">${safeH1}</h1>
+            <p style="color:#ccc; font-size:1.125rem; line-height:1.6;">${safeP}</p>
+        </article>
+    </main>
+    <div id="loading-fallback" style="display:flex; align-items:center; justify-content:center; height:100vh; font-family:sans-serif;">
+        <p style="font-size:1.2rem; letter-spacing:0.1em; color:rgba(255,255,255,0.7);">ORCHESTRATING IMAGINATION...</p>
     </div>
     <script type="module" src="/src/main.jsx"></script>
 </body>
-</html>
-        `;
+</html>`;
         pageCache.set(path, { html, statusCode, expiresAt: Date.now() + APP_PAGE_CACHE_MS });
         res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        if (statusCode === 404 || pageRobots.includes('noindex')) {
+            res.set('X-Robots-Tag', pageRobots);
+        }
         res.status(statusCode).send(html);
     }
     catch (err) {
-        logger.error("Error in serveApp:", err);
-        res.status(500).send("Internal Server Error");
+        logger.error('Error in serveApp:', err);
+        res.status(500).send('Internal Server Error');
     }
 };
 //# sourceMappingURL=appHandler.js.map

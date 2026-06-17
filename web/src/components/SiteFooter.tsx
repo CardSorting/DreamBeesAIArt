@@ -15,9 +15,12 @@ const sitemap = [
   { index: '04', label: 'Plans', href: '/pricing/plans', match: '/pricing/plans' },
   { index: '05', label: 'Credits', href: '/pricing/credits', match: '/pricing/credits' },
   { index: '06', label: 'Compare', href: '/pricing/compare', match: '/pricing/compare' },
-  { index: '07', label: 'Enterprise', href: '/pricing/enterprise', match: '/pricing/enterprise' },
-  { index: '08', label: 'Calculator', href: '/pricing/calculator', match: '/pricing/calculator' },
-  { index: '09', label: 'FAQ', href: '/#faq', match: 'hash:faq' },
+  { index: '07', label: 'Alternatives', href: '/alternatives', match: '/alternatives' },
+  { index: '08', label: 'Enterprise', href: '/pricing/enterprise', match: '/pricing/enterprise' },
+  { index: '09', label: 'Calculator', href: '/pricing/calculator', match: '/pricing/calculator' },
+  { index: '10', label: 'Guides', href: '/guides', match: '/guides' },
+  { index: '11', label: 'Use cases', href: '/use-cases', match: '/use-cases' },
+  { index: '12', label: 'FAQ', href: '/#faq', match: 'hash:faq' },
 ] as const;
 
 const studioNotes = [

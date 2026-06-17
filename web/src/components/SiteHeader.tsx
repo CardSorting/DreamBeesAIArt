@@ -11,9 +11,9 @@ import { MakersMark } from '@/components/MakersMark';
 const navItems = [
   { index: '01', label: 'How it works', href: '/#how-it-works', match: 'hash:how-it-works' },
   { index: '02', label: 'Features', href: '/#features', match: 'hash:features' },
-  { index: '03', label: 'Studio', href: '/generator', match: '/generator' },
-  { index: '04', label: 'Download', href: '/downloads', match: '/downloads' },
-  { index: '05', label: 'Pricing', href: '/pricing', match: '/pricing' },
+  { index: '03', label: 'Download', href: '/downloads', match: '/downloads' },
+  { index: '04', label: 'Pricing', href: '/pricing', match: '/pricing' },
+  { index: '05', label: 'Compare', href: '/pricing/compare', match: '/pricing/compare' },
 ] as const;
 
 export function SiteHeader() {

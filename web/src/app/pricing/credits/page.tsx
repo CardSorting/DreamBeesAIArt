@@ -11,8 +11,7 @@ import { functions } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-// SEO metadata injected server-side by the `web` cloud function
-// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
+// SEO: metadata + JSON-LD from web/src/lib/seo.ts (see app/pricing/*/layout.tsx)
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 

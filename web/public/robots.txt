@@ -1,0 +1,24 @@
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+
+# Marketing & product pages
+Allow: /pricing
+Allow: /pricing/
+Allow: /downloads
+Allow: /discovery
+Allow: /alternatives
+Allow: /guides
+Allow: /use-cases
+
+Disallow: /account
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /generator
+Disallow: /api/
+
+# Sitemap (dynamic, includes discovery + models)
+Sitemap: https://dreambeesai.com/sitemap.xml
+
+# LLM / AI crawler context (llmstxt.org convention)
+# See https://dreambeesai.com/llms.txt

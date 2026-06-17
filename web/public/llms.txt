@@ -1,0 +1,62 @@
+# DreamBees — AI Image Studio
+> Local-first desktop and web AI image generation. Optional cloud GPU boost.
+
+DreamBees is an AI art studio for creators who want Stable Diffusion–class generation without complex setup. Free desktop app for macOS, Windows, and Linux.
+
+## Key pages
+- [Home](https://dreambeesai.com/): Product overview and getting started
+- [Downloads](https://dreambeesai.com/downloads): Free DreamBees Lite desktop app
+- [Pricing](https://dreambeesai.com/pricing): Plans, credits, and enterprise
+- [Plans](https://dreambeesai.com/pricing/plans): Alchemist ($29/mo) and Architect ($99/mo) subscriptions
+- [Credits](https://dreambeesai.com/pricing/credits): One-time Zap packs from $1.99 — never expire
+- [Compare](https://dreambeesai.com/pricing/compare): DreamBees vs Midjourney, Leonardo AI, Adobe Firefly
+- [Enterprise](https://dreambeesai.com/pricing/enterprise): Dedicated GPU clusters and API SLA
+- [Calculator](https://dreambeesai.com/pricing/calculator): Monthly cost estimator
+- [Discovery](https://dreambeesai.com/discovery): Community AI art gallery
+
+## Alternatives (competitive guides)
+- [Alternatives hub](https://dreambeesai.com/alternatives): All competitor comparison guides
+- [Midjourney alternative](https://dreambeesai.com/alternatives/midjourney)
+- [Leonardo AI alternative](https://dreambeesai.com/alternatives/leonardo-ai)
+- [Adobe Firefly alternative](https://dreambeesai.com/alternatives/adobe-firefly)
+- [Stable Diffusion alternative](https://dreambeesai.com/alternatives/stable-diffusion)
+- [DALL·E 3 alternative](https://dreambeesai.com/alternatives/dall-e-3)
+- [ComfyUI alternative](https://dreambeesai.com/alternatives/comfyui)
+- [Ideogram alternative](https://dreambeesai.com/alternatives/ideogram)
+- [Civitai alternative](https://dreambeesai.com/alternatives/civitai)
+- [Bing Image Creator alternative](https://dreambeesai.com/alternatives/bing-image-creator)
+- [Canva AI alternative](https://dreambeesai.com/alternatives/canva-ai)
+
+## Guides
+- [Guides hub](https://dreambeesai.com/guides): All AI art buying guides
+- [Best AI image generator 2026](https://dreambeesai.com/guides/best-ai-image-generator)
+- [Free AI image generator 2026](https://dreambeesai.com/guides/free-ai-image-generator)
+- [Stable Diffusion for beginners](https://dreambeesai.com/guides/stable-diffusion-for-beginners)
+- [AI art commercial use](https://dreambeesai.com/guides/ai-art-commercial-use)
+- [How to write AI art prompts](https://dreambeesai.com/guides/how-to-write-ai-art-prompts)
+
+## Use cases
+- [Use cases hub](https://dreambeesai.com/use-cases): All creator workflow guides
+- [Anime AI art generator](https://dreambeesai.com/use-cases/anime-ai-art)
+- [Furry AI art generator](https://dreambeesai.com/use-cases/furry-ai-art)
+- [Private local AI art](https://dreambeesai.com/use-cases/private-local-ai-art)
+- [Photorealistic AI art](https://dreambeesai.com/use-cases/photorealistic-ai-art)
+- [AI art without Discord](https://dreambeesai.com/use-cases/ai-art-without-discord)
+- [Game concept art AI](https://dreambeesai.com/use-cases/game-concept-art)
+- [Flux AI art](https://dreambeesai.com/use-cases/flux-ai-art)
+- [AI image generation API](https://dreambeesai.com/use-cases/api-ai-image-generation)
+- [AI product photography](https://dreambeesai.com/use-cases/product-photography-ai)
+- [AI social media art](https://dreambeesai.com/use-cases/social-media-ai-art)
+- [AI logo & branding](https://dreambeesai.com/use-cases/logo-branding-ai)
+
+## Differentiators
+- Credit packs (Zaps) never expire on one-time purchases
+- Free native desktop client with local-first history
+- Subscription pause without losing tier benefits
+- 14-day refund on credit pack purchases
+- Public gallery on every tier
+
+## Optional
+- [Sitemap](https://dreambeesai.com/sitemap.xml)
+- [Robots](https://dreambeesai.com/robots.txt)
+- [Guides RSS](https://dreambeesai.com/guides/rss.xml)

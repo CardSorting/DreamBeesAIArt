@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Building2, Crown, Shield, Server, Users, ArrowRight, Check, Sparkles, Mail } from 'lucide-react';
-// SEO metadata injected server-side by the `web` cloud function
-// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
+// SEO: metadata + JSON-LD from web/src/lib/seo.ts (see app/pricing/enterprise/layout.tsx)
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 

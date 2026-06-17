@@ -1,0 +1,19 @@
+{
+  "name": "DreamBees",
+  "short_name": "DreamBees",
+  "description": "Local-first AI image studio with optional cloud power.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "/dreambees_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["graphics", "productivity", "utilities"]
+}

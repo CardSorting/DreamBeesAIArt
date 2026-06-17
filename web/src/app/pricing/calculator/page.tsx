@@ -4,10 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Calculator, Sparkles, Shield, ArrowRight } from 'lucide-react';
-// Note: SEO metadata for this page is injected server-side by the
-// Firebase `web` cloud function (see functions/src/handlers/web/appHandler.ts)
-// which intercepts requests via the /pricing/calculator rewrite in firebase.json
-// and serves prerendered HTML with full OG/Twitter/JSON-LD tags.
+// SEO: metadata + JSON-LD from web/src/lib/seo.ts (see app/pricing/calculator/layout.tsx)
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 

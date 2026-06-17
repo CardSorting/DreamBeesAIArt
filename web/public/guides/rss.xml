@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>DreamBees AI Art Guides</title>
+    <link>https://dreambeesai.com/guides</link>
+    <description>Buying guides and tutorials for AI image generation — comparisons, prompts, and commercial use.</description>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 17 Jun 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://dreambeesai.com/guides/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Best AI Image Generator (2026)</title>
+      <link>https://dreambeesai.com/guides/best-ai-image-generator</link>
+      <guid isPermaLink="true">https://dreambeesai.com/guides/best-ai-image-generator</guid>
+      <description>Honest roundup comparing the best AI image generators for every creator workflow.</description>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Free AI Image Generator (2026)</title>
+      <link>https://dreambeesai.com/guides/free-ai-image-generator</link>
+      <guid isPermaLink="true">https://dreambeesai.com/guides/free-ai-image-generator</guid>
+      <description>Compare free AI image generator tiers — daily limits, watermarks, and desktop apps.</description>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Stable Diffusion for Beginners (2026)</title>
+      <link>https://dreambeesai.com/guides/stable-diffusion-for-beginners</link>
+      <guid isPermaLink="true">https://dreambeesai.com/guides/stable-diffusion-for-beginners</guid>
+      <description>Learn Stable Diffusion without ComfyUI complexity.</description>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>AI Art Commercial Use (2026)</title>
+      <link>https://dreambeesai.com/guides/ai-art-commercial-use</link>
+      <guid isPermaLink="true">https://dreambeesai.com/guides/ai-art-commercial-use</guid>
+      <description>Commercial rights and tier comparison for AI image generators.</description>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Write AI Art Prompts (2026)</title>
+      <link>https://dreambeesai.com/guides/how-to-write-ai-art-prompts</link>
+      <guid isPermaLink="true">https://dreambeesai.com/guides/how-to-write-ai-art-prompts</guid>
+      <description>Practical prompt structure for Stable Diffusion, Flux, and anime models.</description>
+      <pubDate>Wed, 17 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

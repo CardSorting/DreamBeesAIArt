@@ -6,8 +6,8 @@ import { motion } from 'framer-motion';
 import { Check, Minus, Shield, Sparkles, ArrowRight } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-// SEO metadata injected server-side by the `web` cloud function
-// (see functions/src/handlers/web/appHandler.ts + firebase.json rewrite).
+import { SeoRelatedLinks } from '@/components/SeoRelatedLinks';
+import { COMPARE_FAQ_ITEMS, CONTENT_LAST_REVIEWED } from '@/lib/seo';
 
 const ROWS = [
     { label: 'Monthly price (cheapest paid plan)', db: '$29', mj: '$10', leo: '$12', adobe: '$5' },
@@ -60,7 +60,7 @@ export default function PricingComparePage() {
                         transition={{ delay: 0.1 }}
                         className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
                     >
-                        Last updated June 2026. Prices and features below are based on each vendor's public pricing page.
+                        Last updated <time dateTime={CONTENT_LAST_REVIEWED}>June 2026</time>. Prices and features below are based on each vendor&apos;s public pricing page.
                         Where a feature is absent, we show &ldquo;—&rdquo;.
                     </motion.p>
                 </div>
@@ -114,6 +114,59 @@ export default function PricingComparePage() {
                         </ul>
                     </div>
                 </section>
+
+                <section className="mt-10" aria-labelledby="compare-faq-heading">
+                    <h2 id="compare-faq-heading" className="text-xl font-black mb-4 text-center">Comparison FAQ</h2>
+                    <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 m-0">
+                        {COMPARE_FAQ_ITEMS.map((item) => (
+                            <div key={item.question} className="p-4 rounded-xl border border-white/10 bg-white/[0.03]">
+                                <dt className="font-bold text-sm text-zinc-100 mb-2">{item.question}</dt>
+                                <dd className="text-xs text-zinc-400 leading-relaxed m-0 seo-faq-answer">{item.answer}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+
+                <p className="mt-8 text-center text-sm text-zinc-500">
+                  Deep dives:{' '}
+                  <Link href="/alternatives/midjourney" className="text-amber-400 hover:text-amber-300 font-semibold">Midjourney</Link>
+                  {' · '}
+                  <Link href="/alternatives/leonardo-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Leonardo AI</Link>
+                  {' · '}
+                  <Link href="/alternatives/adobe-firefly" className="text-amber-400 hover:text-amber-300 font-semibold">Adobe Firefly</Link>
+                  {' · '}
+                  <Link href="/alternatives/dall-e-3" className="text-amber-400 hover:text-amber-300 font-semibold">DALL·E 3</Link>
+                  {' · '}
+                  <Link href="/alternatives/comfyui" className="text-amber-400 hover:text-amber-300 font-semibold">ComfyUI</Link>
+                  {' · '}
+                  <Link href="/alternatives/ideogram" className="text-amber-400 hover:text-amber-300 font-semibold">Ideogram</Link>
+                  {' · '}
+                  <Link href="/alternatives/civitai" className="text-amber-400 hover:text-amber-300 font-semibold">Civitai</Link>
+                  {' · '}
+                  <Link href="/alternatives/bing-image-creator" className="text-amber-400 hover:text-amber-300 font-semibold">Bing Image Creator</Link>
+                  {' · '}
+                  <Link href="/alternatives/canva-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Canva AI</Link>
+                  {' · '}
+                  <Link href="/guides/stable-diffusion-for-beginners" className="text-amber-400 hover:text-amber-300 font-semibold">SD for beginners</Link>
+                  {' · '}
+                  <Link href="/guides/ai-art-commercial-use" className="text-amber-400 hover:text-amber-300 font-semibold">Commercial use</Link>
+                  {' · '}
+                  <Link href="/use-cases/flux-ai-art" className="text-amber-400 hover:text-amber-300 font-semibold">Flux AI</Link>
+                  {' · '}
+                  <Link href="/use-cases/api-ai-image-generation" className="text-amber-400 hover:text-amber-300 font-semibold">Image API</Link>
+                  {' · '}
+                  <Link href="/use-cases/social-media-ai-art" className="text-amber-400 hover:text-amber-300 font-semibold">Social media AI</Link>
+                  {' · '}
+                  <Link href="/use-cases/logo-branding-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Logo &amp; branding</Link>
+                  {' · '}
+                  <Link href="/alternatives/stable-diffusion" className="text-amber-400 hover:text-amber-300 font-semibold">Stable Diffusion</Link>
+                  {' · '}
+                  <Link href="/guides/best-ai-image-generator" className="text-amber-400 hover:text-amber-300 font-semibold">Best AI (2026)</Link>
+                  {' · '}
+                  <Link href="/alternatives" className="text-amber-400 hover:text-amber-300 font-semibold">All alternatives</Link>
+                </p>
+
+                <SeoRelatedLinks />
 
                 <section className="mt-10 p-6 md:p-8 rounded-[32px] border border-amber-500/30 bg-amber-500/5 text-center">
                     <h2 className="text-2xl font-black mb-2">Try DreamBees free</h2>
