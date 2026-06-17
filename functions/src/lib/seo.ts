@@ -327,6 +327,55 @@ export const ALTERNATIVES_PAGE_SEO: Record<string, SeoPageConfig> = {
         skeletonH1: 'A Canva AI alternative for serious image generation',
         skeletonP: 'Dedicated AI art studio beyond Canva template workflows.',
     },
+    '/alternatives/playground-ai': {
+        title: 'Playground AI Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+        desc: 'Playground AI alternative with free desktop app, curated SDXL and Flux models, and local prompt history.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A Playground AI alternative with local-first creative control',
+        skeletonP: 'Desktop studio and curated models beyond web-only filter boards.',
+    },
+    '/alternatives/nightcafe': {
+        title: 'NightCafe Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+        desc: 'NightCafe alternative with free desktop app, curated models, local prompt history, and credit packs that never expire.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A NightCafe alternative with a private creative studio',
+        skeletonP: 'Local-first studio beyond web-only style presets and credit anxiety.',
+    },
+    '/alternatives/starryai': {
+        title: 'StarryAI Alternative (2026) | DreamBees — Desktop Studio + Curated Models',
+        desc: 'StarryAI alternative with free desktop app, curated SDXL and Flux models, and local prompt history.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A StarryAI alternative with deeper creative control',
+        skeletonP: 'Desktop studio beyond mobile-first style packs.',
+    },
+    '/alternatives/getimg-ai': {
+        title: 'GetImg.ai Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+        desc: 'GetImg.ai alternative with free desktop app, curated models, local history, and optional Architect API.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A GetImg.ai alternative with a full creative studio',
+        skeletonP: 'Creator studio beyond API-only image pipelines.',
+    },
+    '/alternatives/novelai': {
+        title: 'NovelAI Alternative (2026) | DreamBees — Anime Models + Desktop Studio',
+        desc: 'NovelAI alternative with curated anime SDXL models, free desktop app, and non-expiring credits.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A NovelAI alternative with a full anime creative studio',
+        skeletonP: 'Desktop studio and curated anime models beyond web-only workflows.',
+    },
+    '/alternatives/fotor': {
+        title: 'Fotor Alternative (2026) | DreamBees — AI Art Studio Beyond Photo Editing',
+        desc: 'Fotor alternative with curated SDXL and Flux models, free desktop app, and non-expiring credits.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A Fotor alternative built for AI art creation',
+        skeletonP: 'Dedicated AI art studio beyond browser-based photo editors.',
+    },
+    '/alternatives/deepai': {
+        title: 'DeepAI Alternative (2026) | DreamBees — Desktop Studio + Curated Models',
+        desc: 'DeepAI alternative with curated Flux and SDXL models, free desktop app, and non-expiring credits.',
+        image: '/assets/zap_market_preview.png',
+        skeletonH1: 'A DeepAI alternative with a full creative studio',
+        skeletonP: 'Creator studio beyond simple web generators and API-only workflows.',
+    },
 };
 
 export const GUIDES_PAGE_SEO: Record<string, SeoPageConfig> = {
@@ -371,6 +420,27 @@ export const GUIDES_PAGE_SEO: Record<string, SeoPageConfig> = {
         image: '/assets/zap_market_preview.png',
         skeletonH1: 'How to write AI art prompts',
         skeletonP: 'Practical prompt structure for better AI images.',
+    },
+    '/guides/flux-vs-sdxl': {
+        title: 'Flux vs SDXL (2026) — Which AI Image Model to Use | DreamBees',
+        desc: 'Flux vs SDXL explained: photorealism vs illustration, speed, and when to use each on DreamBees.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'Flux vs SDXL',
+        skeletonP: 'Model comparison for photorealism, illustration, and workflow fit.',
+    },
+    '/guides/best-anime-ai-image-generator': {
+        title: 'Best Anime AI Image Generator (2026) — Honest Picks | DreamBees',
+        desc: 'Best anime AI image generators: DreamBees, NovelAI, Midjourney, Leonardo AI, and SDXL compared.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'Best anime AI image generator (2026)',
+        skeletonP: 'Honest anime AI art generator comparison.',
+    },
+    '/guides/best-photorealistic-ai-image-generator': {
+        title: 'Best Photorealistic AI Image Generator (2026) — Honest Picks | DreamBees',
+        desc: 'Best photorealistic AI image generators: DreamBees, Adobe Firefly, Midjourney, Leonardo AI, and DeepAI compared.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'Best photorealistic AI image generator (2026)',
+        skeletonP: 'Honest photorealistic AI art generator comparison.',
     },
 };
 
@@ -458,6 +528,27 @@ export const USE_CASES_PAGE_SEO: Record<string, SeoPageConfig> = {
         image: '/assets/hero_background_bee_1777509577091.png',
         skeletonH1: 'AI logo and branding',
         skeletonP: 'Brand exploration with curated models and local desktop history.',
+    },
+    '/use-cases/book-cover-ai-art': {
+        title: 'AI Book Cover Generator | DreamBees — Fiction, Nonfiction & KDP Art',
+        desc: 'Create AI book cover art for KDP, self-publishing, and client projects with DreamBees illustration and Flux models.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'AI book cover art',
+        skeletonP: 'Cover concepts for fiction, nonfiction, and self-publishing workflows.',
+    },
+    '/use-cases/print-on-demand-ai-art': {
+        title: 'AI Print-on-Demand Art Generator | DreamBees — Etsy, Redbubble & Merch',
+        desc: 'Create AI art for print-on-demand — Etsy, Redbubble, tees, and posters with DreamBees commercial tiers and Flux models.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'AI art for print-on-demand',
+        skeletonP: 'POD merch and marketplace art with commercial use on paid tiers.',
+    },
+    '/use-cases/interior-design-ai-art': {
+        title: 'AI Interior Design Generator | DreamBees — Room Mockups & Staging',
+        desc: 'Generate AI interior design mockups, room staging, and decor concepts with DreamBees Flux photorealism.',
+        image: '/assets/hero_background_bee_1777509577091.png',
+        skeletonH1: 'AI interior design',
+        skeletonP: 'Room mockups and staging with photoreal Flux models.',
     },
 };
 
@@ -575,6 +666,13 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [Civitai alternative](${SITE_URL}/alternatives/civitai)
 - [Bing Image Creator alternative](${SITE_URL}/alternatives/bing-image-creator)
 - [Canva AI alternative](${SITE_URL}/alternatives/canva-ai)
+- [Playground AI alternative](${SITE_URL}/alternatives/playground-ai)
+- [NightCafe alternative](${SITE_URL}/alternatives/nightcafe)
+- [StarryAI alternative](${SITE_URL}/alternatives/starryai)
+- [GetImg.ai alternative](${SITE_URL}/alternatives/getimg-ai)
+- [NovelAI alternative](${SITE_URL}/alternatives/novelai)
+- [Fotor alternative](${SITE_URL}/alternatives/fotor)
+- [DeepAI alternative](${SITE_URL}/alternatives/deepai)
 
 ## Guides
 - [Guides hub](${SITE_URL}/guides): All AI art buying guides
@@ -583,6 +681,9 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [Stable Diffusion for beginners](${SITE_URL}/guides/stable-diffusion-for-beginners)
 - [AI art commercial use](${SITE_URL}/guides/ai-art-commercial-use)
 - [How to write AI art prompts](${SITE_URL}/guides/how-to-write-ai-art-prompts)
+- [Flux vs SDXL guide](${SITE_URL}/guides/flux-vs-sdxl)
+- [Best anime AI generator](${SITE_URL}/guides/best-anime-ai-image-generator)
+- [Best photorealistic AI generator](${SITE_URL}/guides/best-photorealistic-ai-image-generator)
 
 ## Use cases
 - [Use cases hub](${SITE_URL}/use-cases): All creator workflow guides
@@ -597,6 +698,9 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [AI product photography](${SITE_URL}/use-cases/product-photography-ai)
 - [AI social media art](${SITE_URL}/use-cases/social-media-ai-art)
 - [AI logo & branding](${SITE_URL}/use-cases/logo-branding-ai)
+- [AI book cover art](${SITE_URL}/use-cases/book-cover-ai-art)
+- [AI print-on-demand art](${SITE_URL}/use-cases/print-on-demand-ai-art)
+- [AI interior design](${SITE_URL}/use-cases/interior-design-ai-art)
 
 ## Differentiators
 - Credit packs (Zaps) never expire on one-time purchases

@@ -172,12 +172,22 @@ export const INDEXABLE_MARKETING_ROUTES = [
   '/alternatives/civitai',
   '/alternatives/bing-image-creator',
   '/alternatives/canva-ai',
+  '/alternatives/playground-ai',
+  '/alternatives/nightcafe',
+  '/alternatives/starryai',
+  '/alternatives/getimg-ai',
+  '/alternatives/novelai',
+  '/alternatives/fotor',
+  '/alternatives/deepai',
   '/guides',
   '/guides/best-ai-image-generator',
   '/guides/free-ai-image-generator',
   '/guides/stable-diffusion-for-beginners',
   '/guides/ai-art-commercial-use',
   '/guides/how-to-write-ai-art-prompts',
+  '/guides/flux-vs-sdxl',
+  '/guides/best-anime-ai-image-generator',
+  '/guides/best-photorealistic-ai-image-generator',
   '/use-cases',
   '/use-cases/anime-ai-art',
   '/use-cases/furry-ai-art',
@@ -190,6 +200,9 @@ export const INDEXABLE_MARKETING_ROUTES = [
   '/use-cases/product-photography-ai',
   '/use-cases/social-media-ai-art',
   '/use-cases/logo-branding-ai',
+  '/use-cases/book-cover-ai-art',
+  '/use-cases/print-on-demand-ai-art',
+  '/use-cases/interior-design-ai-art',
 ] as const;
 
 /** Full URLs for IndexNow / Search Console bulk submit — derived from INDEXABLE_MARKETING_ROUTES. */
@@ -234,6 +247,57 @@ export const HOME_FAQ_ITEMS = [
     answer:
       'Canva excels at templates and brand kits inside a design suite. DreamBees targets dedicated AI art with curated SDXL and Flux models, a free desktop studio, and local prompt history.',
   },
+  {
+    question: 'What is the best AI art generator for anime?',
+    answer:
+      'DreamBees, NovelAI, and Midjourney each excel at different anime workflows. DreamBees offers curated anime models with a free desktop studio — see our best anime AI generator guide.',
+  },
+  {
+    question: 'What is the best photorealistic AI image generator?',
+    answer:
+      'DreamBees, Adobe Firefly, and Midjourney each excel at different realism workflows. DreamBees offers curated Flux models with a free desktop studio — see our best photorealistic AI generator guide.',
+  },
+] as const;
+
+export const DOWNLOADS_HUB_FAQ = [
+  {
+    question: 'Do I need technical setup to install DreamBees Lite?',
+    answer:
+      'No. DreamBees Lite installs like a normal desktop app on macOS, Windows, and Linux — no Python, ComfyUI, or terminal configuration required.',
+  },
+  {
+    question: 'Can I use the web app and desktop together?',
+    answer:
+      'Yes. Start in the browser, install the desktop client later, or use both with the same DreamBees account and shared history.',
+  },
+  {
+    question: 'What is Cloud-Boost acceleration?',
+    answer:
+      'Cloud-Boost is optional server-side GPU generation when you want faster outputs. Local-first generation runs on your machine by default.',
+  },
+  {
+    question: 'Is DreamBees Lite free to download?',
+    answer:
+      'Yes. DreamBees Lite is free for macOS, Windows, and Linux. The Dreamer tier includes daily free generations with no credit card required.',
+  },
+] as const;
+
+export const PRICING_HUB_FAQ = [
+  {
+    question: 'Do DreamBees credit packs expire?',
+    answer:
+      'One-time Zap credit packs never expire. Monthly subscription Zaps reset each billing cycle. This differs from many competitors where free boosts reset daily.',
+  },
+  {
+    question: 'What is the difference between Alchemist and Architect?',
+    answer:
+      'Alchemist ($29/mo) targets daily creators with 500 monthly Zaps. Architect ($99/mo) adds API access, higher limits, and a 99.9% uptime SLA for production teams.',
+  },
+  {
+    question: 'Can I pause my DreamBees subscription?',
+    answer:
+      'Yes. DreamBees supports subscription pause for 1–3 months without losing your tier benefits — a feature most AI art competitors do not offer.',
+  },
 ] as const;
 
 export const CONTENT_LAST_REVIEWED = '2026-06-17';
@@ -276,6 +340,21 @@ export const COMPARE_FAQ_ITEMS = [
     question: 'How does DreamBees compare to Canva AI?',
     answer:
       'Canva AI suits template-based design inside a brand kit workflow. DreamBees targets dedicated AI art with curated models, local history, and optional cloud GPUs — see our Canva AI alternative guide.',
+  },
+  {
+    question: 'Is DreamBees better than Playground AI?',
+    answer:
+      'Playground AI is strong for quick web generations and community filters. DreamBees adds a free desktop studio, non-expiring credit packs, and local prompt history — see our Playground AI alternative guide.',
+  },
+  {
+    question: 'How does DreamBees compare to NightCafe?',
+    answer:
+      'NightCafe excels at style presets and community galleries. DreamBees offers a desktop studio, non-expiring credits, and local history — see our NightCafe alternative guide.',
+  },
+  {
+    question: 'Does DreamBees have an API for developers?',
+    answer:
+      'Yes. DreamBees Architect ($99/mo) includes a production REST API with 99.9% uptime SLA — see our image generation API use case and GetImg.ai alternative guide.',
   },
 ] as const;
 
@@ -442,6 +521,8 @@ export const HOME_SEO: PageSeoConfig = {
       'DreamBees | AI Image Studio — Local-First Desktop & Web',
       'Create AI images without the confusing setup. Professional local-first desktop studio with optional cloud power. Download free for macOS, Windows, and Linux.',
       '/assets/hero_background_bee_1777509577091.png',
+      CONTENT_LAST_REVIEWED,
+      { speakable: true },
     ),
     faqSchema([...HOME_FAQ_ITEMS]),
     {
@@ -466,7 +547,16 @@ export const DOWNLOADS_SEO: PageSeoConfig = {
   image: '/assets/hero_background_bee_1777509577091.png',
   keywords: ['download dreambees', 'AI art desktop app', 'stable diffusion mac', 'stable diffusion windows'],
   structuredData: [
+    webPageSchema(
+      '/downloads',
+      'Download DreamBees Lite | Free Desktop AI Art',
+      'Download DreamBees Lite for macOS, Windows, and Linux — local-first AI image generation with optional cloud boost.',
+      '/assets/hero_background_bee_1777509577091.png',
+      CONTENT_LAST_REVIEWED,
+      { speakable: true },
+    ),
     breadcrumb({ name: 'Home', path: '/' }, { name: 'Downloads', path: '/downloads' }),
+    faqSchema([...DOWNLOADS_HUB_FAQ]),
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -491,6 +581,15 @@ export const PRICING_PAGES: Record<string, PageSeoConfig> = {
     image: '/assets/zap_market_preview.png',
     keywords: ['AI art pricing', 'stable diffusion subscription', 'AI image generator plans', 'dreambees pricing'],
     structuredData: [
+      webPageSchema(
+        '/pricing',
+        'DreamBees Pricing | AI Art Plans, Credit Packs & Enterprise',
+        'Flexible pricing for every creator — subscriptions, non-expiring credit packs, enterprise GPUs, and competitor comparison.',
+        '/assets/zap_market_preview.png',
+        CONTENT_LAST_REVIEWED,
+        { speakable: true },
+      ),
+      faqSchema([...PRICING_HUB_FAQ]),
       ...PRICING_TIER_PRODUCTS,
       {
         '@context': 'https://schema.org',
@@ -504,9 +603,10 @@ export const PRICING_PAGES: Record<string, PageSeoConfig> = {
           { '@type': 'ListItem', position: 5, name: 'Competitor Comparison', url: `${SITE_URL}/pricing/compare` },
           { '@type': 'ListItem', position: 6, name: 'Alternatives Hub', url: `${SITE_URL}/alternatives` },
           { '@type': 'ListItem', position: 7, name: 'Best AI Generators Guide', url: `${SITE_URL}/guides/best-ai-image-generator` },
-          { '@type': 'ListItem', position: 8, name: 'Free AI Generator Guide', url: `${SITE_URL}/guides/free-ai-image-generator` },
-          { '@type': 'ListItem', position: 9, name: 'Commercial Use Guide', url: `${SITE_URL}/guides/ai-art-commercial-use` },
-          { '@type': 'ListItem', position: 10, name: 'Use Cases Hub', url: `${SITE_URL}/use-cases` },
+          { '@type': 'ListItem', position: 8, name: 'Best Photoreal AI Guide', url: `${SITE_URL}/guides/best-photorealistic-ai-image-generator` },
+          { '@type': 'ListItem', position: 9, name: 'Free AI Generator Guide', url: `${SITE_URL}/guides/free-ai-image-generator` },
+          { '@type': 'ListItem', position: 10, name: 'Commercial Use Guide', url: `${SITE_URL}/guides/ai-art-commercial-use` },
+          { '@type': 'ListItem', position: 11, name: 'Use Cases Hub', url: `${SITE_URL}/use-cases` },
         ],
       },
       breadcrumb({ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }),
@@ -585,6 +685,14 @@ export const PRICING_PAGES: Record<string, PageSeoConfig> = {
     articlePublishedTime: '2026-01-01T00:00:00.000Z',
     articleModifiedTime: `${CONTENT_LAST_REVIEWED}T00:00:00.000Z`,
     structuredData: [
+      webPageSchema(
+        '/pricing/compare',
+        'AI Art Generator Comparison | DreamBees vs Midjourney vs Leonardo',
+        'Side-by-side feature and pricing comparison of DreamBees, Midjourney, Leonardo AI, and Adobe Firefly for AI image generation.',
+        '/assets/zap_market_preview.png',
+        CONTENT_LAST_REVIEWED,
+        { speakable: true },
+      ),
       breadcrumb(
         { name: 'Home', path: '/' },
         { name: 'Pricing', path: '/pricing' },
@@ -611,6 +719,13 @@ export const PRICING_PAGES: Record<string, PageSeoConfig> = {
           { '@type': 'ListItem', position: 6, name: 'Bing Image Creator', url: 'https://www.bing.com/images/create' },
           { '@type': 'ListItem', position: 7, name: 'Civitai', url: 'https://civitai.com' },
           { '@type': 'ListItem', position: 8, name: 'Canva AI', url: 'https://www.canva.com/ai-image-generator' },
+          { '@type': 'ListItem', position: 9, name: 'Playground AI', url: 'https://playground.com' },
+          { '@type': 'ListItem', position: 10, name: 'NightCafe', url: 'https://creator.nightcafe.studio' },
+          { '@type': 'ListItem', position: 11, name: 'StarryAI', url: 'https://starryai.com' },
+          { '@type': 'ListItem', position: 12, name: 'GetImg.ai', url: 'https://getimg.ai' },
+          { '@type': 'ListItem', position: 13, name: 'NovelAI', url: 'https://novelai.net' },
+          { '@type': 'ListItem', position: 14, name: 'Fotor', url: 'https://www.fotor.com' },
+          { '@type': 'ListItem', position: 15, name: 'DeepAI', url: 'https://deepai.org' },
         ],
       },
     ],

@@ -58,7 +58,7 @@ export default function PricingComparePage() {
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed"
+                        className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed seo-speakable"
                     >
                         Last updated <time dateTime={CONTENT_LAST_REVIEWED}>June 2026</time>. Prices and features below are based on each vendor&apos;s public pricing page.
                         Where a feature is absent, we show &ldquo;—&rdquo;.
@@ -147,6 +147,20 @@ export default function PricingComparePage() {
                   {' · '}
                   <Link href="/alternatives/canva-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Canva AI</Link>
                   {' · '}
+                  <Link href="/alternatives/playground-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Playground AI</Link>
+                  {' · '}
+                  <Link href="/alternatives/nightcafe" className="text-amber-400 hover:text-amber-300 font-semibold">NightCafe</Link>
+                  {' · '}
+                  <Link href="/alternatives/starryai" className="text-amber-400 hover:text-amber-300 font-semibold">StarryAI</Link>
+                  {' · '}
+                  <Link href="/alternatives/getimg-ai" className="text-amber-400 hover:text-amber-300 font-semibold">GetImg.ai</Link>
+                  {' · '}
+                  <Link href="/alternatives/novelai" className="text-amber-400 hover:text-amber-300 font-semibold">NovelAI</Link>
+                  {' · '}
+                  <Link href="/alternatives/fotor" className="text-amber-400 hover:text-amber-300 font-semibold">Fotor</Link>
+                  {' · '}
+                  <Link href="/alternatives/deepai" className="text-amber-400 hover:text-amber-300 font-semibold">DeepAI</Link>
+                  {' · '}
                   <Link href="/guides/stable-diffusion-for-beginners" className="text-amber-400 hover:text-amber-300 font-semibold">SD for beginners</Link>
                   {' · '}
                   <Link href="/guides/ai-art-commercial-use" className="text-amber-400 hover:text-amber-300 font-semibold">Commercial use</Link>
@@ -159,9 +173,21 @@ export default function PricingComparePage() {
                   {' · '}
                   <Link href="/use-cases/logo-branding-ai" className="text-amber-400 hover:text-amber-300 font-semibold">Logo &amp; branding</Link>
                   {' · '}
+                  <Link href="/use-cases/book-cover-ai-art" className="text-amber-400 hover:text-amber-300 font-semibold">Book covers</Link>
+                  {' · '}
+                  <Link href="/use-cases/print-on-demand-ai-art" className="text-amber-400 hover:text-amber-300 font-semibold">Print-on-demand</Link>
+                  {' · '}
+                  <Link href="/use-cases/interior-design-ai-art" className="text-amber-400 hover:text-amber-300 font-semibold">Interior design</Link>
+                  {' · '}
                   <Link href="/alternatives/stable-diffusion" className="text-amber-400 hover:text-amber-300 font-semibold">Stable Diffusion</Link>
                   {' · '}
                   <Link href="/guides/best-ai-image-generator" className="text-amber-400 hover:text-amber-300 font-semibold">Best AI (2026)</Link>
+                  {' · '}
+                  <Link href="/guides/flux-vs-sdxl" className="text-amber-400 hover:text-amber-300 font-semibold">Flux vs SDXL</Link>
+                  {' · '}
+                  <Link href="/guides/best-anime-ai-image-generator" className="text-amber-400 hover:text-amber-300 font-semibold">Best anime AI</Link>
+                  {' · '}
+                  <Link href="/guides/best-photorealistic-ai-image-generator" className="text-amber-400 hover:text-amber-300 font-semibold">Best photoreal AI</Link>
                   {' · '}
                   <Link href="/alternatives" className="text-amber-400 hover:text-amber-300 font-semibold">All alternatives</Link>
                 </p>

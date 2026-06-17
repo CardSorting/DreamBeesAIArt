@@ -58,7 +58,7 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       {
         question: 'What is the best anime AI art generator?',
         answer:
-          'For beginners, DreamBees offers curated anime models with a simple UI. Power users may combine DreamBees daily work with ComfyUI for custom pipelines.',
+          'DreamBees suits beginners with curated anime models; NovelAI targets subscription anime writers. See our best anime AI generator guide and NovelAI alternative for an honest comparison.',
       },
       {
         question: 'Can I generate anime art locally?',
@@ -72,8 +72,8 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       },
     ],
     keywords: ['anime ai art generator', 'anime ai art', 'illustration ai generator', 'anima model'],
-    relatedPath: '/alternatives/comfyui',
-    relatedLabel: 'ComfyUI alternative',
+    relatedPath: '/guides/best-anime-ai-image-generator',
+    relatedLabel: 'Best anime AI generator guide',
   },
   {
     slug: 'furry-ai-art',
@@ -174,7 +174,7 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       {
         question: 'What is the best photorealistic AI image generator?',
         answer:
-          'For ease of use, DreamBees bundles realism models with a simple UI. Power users may pair DreamBees daily work with ComfyUI for custom pipelines.',
+          'DreamBees suits beginners with curated Flux realism models; Adobe Firefly targets Creative Cloud teams. See our best photorealistic AI generator guide and Flux vs SDXL comparison.',
       },
       {
         question: 'Can I generate photorealistic images locally?',
@@ -193,8 +193,8 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       'realistic ai image generator',
       'flux ai photorealistic',
     ],
-    relatedPath: '/guides/best-ai-image-generator',
-    relatedLabel: 'Best AI generators guide',
+    relatedPath: '/guides/best-photorealistic-ai-image-generator',
+    relatedLabel: 'Best photoreal AI generator guide',
   },
   {
     slug: 'ai-art-without-discord',
@@ -314,8 +314,8 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       },
     ],
     keywords: ['flux ai image generator', 'flux ai art', 'black forest labs flux', 'flux photorealistic ai'],
-    relatedPath: '/guides/stable-diffusion-for-beginners',
-    relatedLabel: 'Stable Diffusion beginners guide',
+    relatedPath: '/guides/best-photorealistic-ai-image-generator',
+    relatedLabel: 'Best photoreal AI generator guide',
   },
   {
     slug: 'api-ai-image-generation',
@@ -389,7 +389,7 @@ export const USE_CASE_PAGES: UseCasePage[] = [
       {
         question: 'What is the best AI tool for product mockups?',
         answer:
-          'DreamBees suits sellers who want Flux realism with a desktop studio. Compare also with Adobe Firefly if you live inside Creative Cloud.',
+          'DreamBees suits sellers who want Flux realism with a desktop studio. For browser-only photo editors, see our Fotor alternative — or Adobe Firefly if you live inside Creative Cloud.',
       },
     ],
     keywords: [
@@ -485,13 +485,157 @@ export const USE_CASE_PAGES: UseCasePage[] = [
     relatedPath: '/guides/ai-art-commercial-use',
     relatedLabel: 'Commercial use guide',
   },
+  {
+    slug: 'book-cover-ai-art',
+    title: 'AI Book Cover Generator | DreamBees — Fiction, Nonfiction & KDP Art',
+    description:
+      'Create AI book cover art for KDP, self-publishing, and client projects. DreamBees offers illustration and Flux models with a free desktop studio and commercial tiers.',
+    h1: 'AI book cover art — fiction, nonfiction, and self-publishing',
+    intro:
+      'Authors and publishers need compelling cover directions fast — not weeks of stock photo hunting. DreamBees lets you iterate cover concepts locally with curated illustration and photoreal models before handing off to a designer.',
+    bullets: [
+      'Illustration presets for fantasy, romance, thriller, and nonfiction covers',
+      'Flux realism for photoreal and lifestyle cover directions',
+      'Free desktop app to iterate privately before sharing drafts',
+      'Local history to compare typography-friendly compositions',
+      'Commercial use on paid tiers for KDP and client publishing',
+      'Credit packs from $1.99 — never expire between launch cycles',
+    ],
+    faq: [
+      {
+        question: 'Can I use DreamBees for KDP book covers?',
+        answer:
+          'Paid DreamBees tiers include commercial use for publishing workflows. Review our commercial use guide and ensure final covers meet your distributor\'s content policies.',
+      },
+      {
+        question: 'Does DreamBees add text to book covers?',
+        answer:
+          'DreamBees generates cover art and compositions. Most authors add title and author text in Canva, Photoshop, or a dedicated cover tool.',
+      },
+      {
+        question: 'What models work best for book cover AI art?',
+        answer:
+          'Use illustration presets for genre fiction (fantasy, romance, sci-fi). Flux works well for photoreal nonfiction and lifestyle covers.',
+      },
+    ],
+    keywords: [
+      'ai book cover generator',
+      'ai book cover art',
+      'kdp book cover ai',
+      'self publishing cover ai',
+    ],
+    relatedPath: '/use-cases/logo-branding-ai',
+    relatedLabel: 'Logo & branding use case',
+  },
+  {
+    slug: 'print-on-demand-ai-art',
+    title: 'AI Print-on-Demand Art Generator | DreamBees — Etsy, Redbubble & Merch',
+    description:
+      'Create AI art for print-on-demand — Etsy, Redbubble, tees, and posters. DreamBees offers commercial tiers, Flux realism, and a free desktop studio for POD sellers.',
+    h1: 'AI art for print-on-demand — merch, posters, and Etsy listings',
+    intro:
+      'Print-on-demand sellers need repeatable art styles, commercial rights, and fast iteration — not credits that vanish mid-launch. DreamBees lets POD creators generate listing art locally and scale with non-expiring credit packs.',
+    bullets: [
+      'Commercial use on paid tiers for Etsy, Redbubble, and merch listings',
+      'Illustration and Flux models for posters, apparel, and sticker art',
+      'Free desktop app to batch-iterate designs before upload',
+      'Local history to reuse winning styles across product lines',
+      'Credit packs from $1.99 — never expire between product launches',
+      'High-resolution exports for print-ready workflows',
+    ],
+    faq: [
+      {
+        question: 'Can I sell DreamBees AI art on Etsy or Redbubble?',
+        answer:
+          'Paid DreamBees tiers include commercial use for POD and marketplace listings. Review our commercial use guide and your platform\'s AI content policies.',
+      },
+      {
+        question: 'What resolution works for print-on-demand?',
+        answer:
+          'Export at the highest resolution your workflow supports. DreamBees Flux and SDXL models produce detail suitable for posters and apparel at standard POD sizes.',
+      },
+      {
+        question: 'Is DreamBees good for POD sellers vs NightCafe?',
+        answer:
+          'DreamBees offers a desktop studio, non-expiring credits, and clearer commercial tiers — see our NightCafe alternative guide for a full comparison.',
+      },
+    ],
+    keywords: [
+      'print on demand ai art',
+      'ai art for etsy',
+      'redbubble ai art generator',
+      'pod ai image generator',
+    ],
+    relatedPath: '/guides/ai-art-commercial-use',
+    relatedLabel: 'Commercial use guide',
+  },
+  {
+    slug: 'interior-design-ai-art',
+    title: 'AI Interior Design Generator | DreamBees — Room Mockups & Staging',
+    description:
+      'Generate AI interior design mockups, room staging, and decor concepts. DreamBees Flux photorealism and a free desktop studio for designers and homeowners.',
+    h1: 'AI interior design — room mockups, staging, and decor concepts',
+    intro:
+      'Interior designers and homeowners need fast room visualizations — not complex 3D software or stock photo hunts. DreamBees Flux realism and SDXL presets help you iterate layouts, materials, and mood locally before client presentations.',
+    bullets: [
+      'Flux photoreal models for room staging and material swaps',
+      'Free desktop app to iterate mockups privately',
+      'Local history to compare layout and palette variations',
+      'Commercial use on paid tiers for client presentations',
+      'Credit packs from $1.99 — never expire between projects',
+      'Faster iteration than traditional rendering for concept phase',
+    ],
+    faq: [
+      {
+        question: 'Can DreamBees generate realistic room mockups?',
+        answer:
+          'Yes. Flux and photoreal SDXL presets work well for interior staging, furniture placement, and material visualization.',
+      },
+      {
+        question: 'Is AI interior design art commercially usable?',
+        answer:
+          'Paid DreamBees tiers include commercial use for client presentations and marketing. Review our commercial use guide and project contracts.',
+      },
+      {
+        question: 'How does DreamBees compare to dedicated interior AI tools?',
+        answer:
+          'DreamBees offers a general-purpose studio with photoreal models — ideal when you also need product shots, branding, and social assets in one workflow.',
+      },
+    ],
+    keywords: [
+      'ai interior design generator',
+      'ai room staging',
+      'ai home decor generator',
+      'interior design mockup ai',
+    ],
+    relatedPath: '/use-cases/photorealistic-ai-art',
+    relatedLabel: 'Photorealistic AI art',
+  },
 ];
 
 export const USE_CASE_SLUGS = USE_CASE_PAGES.map((p) => p.slug);
 
+export const USE_CASES_HUB_FAQ = [
+  {
+    question: 'What can I use DreamBees AI art for?',
+    answer:
+      'DreamBees supports anime illustration, photorealism, interior design mockups, game concept art, social media assets, book covers, print-on-demand merch, product photography, API-scale generation, and private local workflows.',
+  },
+  {
+    question: 'Is DreamBees good for commercial client work?',
+    answer:
+      'Paid DreamBees tiers include commercial use for client and brand deliverables. See our commercial use guide for tier-specific rights.',
+  },
+  {
+    question: 'Can I generate AI art locally without Discord?',
+    answer:
+      'Yes. DreamBees runs in the browser and as a free desktop app — no Discord or chat server required. See our AI art without Discord use case.',
+  },
+] as const;
+
 /** High-intent use cases surfaced in internal linking clusters (G2/Capterra pattern). */
 export const FEATURED_USE_CASE_SLUGS = [
-  'logo-branding-ai',
+  'print-on-demand-ai-art',
   'social-media-ai-art',
   'flux-ai-art',
   'api-ai-image-generation',
@@ -570,7 +714,7 @@ export function useCaseMetadata(slug: string) {
 export const USE_CASES_HUB_SEO: PageSeoConfig = {
   title: 'AI Art Use Cases | DreamBees — Anime, Realism, Privacy & More',
   description:
-    'Explore DreamBees for anime art, Flux photorealism, API-scale generation, furry character work, private local workflows, and Discord-free AI art.',
+    'Explore DreamBees for anime art, Flux photorealism, interior design mockups, book covers, print-on-demand merch, social media assets, API-scale generation, private local workflows, and Discord-free AI art.',
   path: '/use-cases',
   image: '/assets/hero_background_bee_1777509577091.png',
   keywords: [
@@ -585,9 +729,10 @@ export const USE_CASES_HUB_SEO: PageSeoConfig = {
     webPageSchema(
       '/use-cases',
       'AI Art Use Cases | DreamBees — Anime, Realism, Privacy & More',
-      'Explore DreamBees for anime art, Flux photorealism, API-scale generation, and private local workflows.',
+      'Explore DreamBees for anime art, Flux photorealism, book covers, social media, API generation, and private local workflows.',
       '/assets/hero_background_bee_1777509577091.png',
       CONTENT_LAST_REVIEWED,
+      { speakable: true },
     ),
     {
       '@context': 'https://schema.org',
@@ -597,6 +742,7 @@ export const USE_CASES_HUB_SEO: PageSeoConfig = {
         { '@type': 'ListItem', position: 2, name: 'Use Cases', item: `${SITE_URL}/use-cases` },
       ],
     },
+    faqSchema([...USE_CASES_HUB_FAQ]),
     collectionPageSchema(
       '/use-cases',
       'AI Art Use Cases',

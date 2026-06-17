@@ -4,6 +4,24 @@ const ARTICLE_DATE_MODIFIED = '2026-06-17';
 
 export const ALTERNATIVE_LAST_UPDATED = ARTICLE_DATE_MODIFIED;
 
+export const ALTERNATIVES_HUB_FAQ = [
+  {
+    question: 'What is the best Midjourney alternative in 2026?',
+    answer:
+      'DreamBees is a strong Midjourney alternative for creators who want a free desktop studio, non-expiring credit packs, and local prompt history. See our Midjourney alternative guide for a full feature comparison.',
+  },
+  {
+    question: 'Which AI art generators have a free desktop app?',
+    answer:
+      'DreamBees Lite is a free native desktop app for macOS, Windows, and Linux. Most competitors — Midjourney, Leonardo AI, Playground AI, and Canva AI — are web-only.',
+  },
+  {
+    question: 'Do DreamBees credits expire?',
+    answer:
+      'One-time Zap credit packs never expire. Monthly subscription Zaps reset each billing cycle — unlike many competitors where free boosts reset daily or monthly.',
+  },
+] as const;
+
 export interface AlternativePage {
   slug: string;
   competitorName: string;
@@ -499,6 +517,335 @@ export const ALTERNATIVE_PAGES: AlternativePage[] = [
       'dreambees vs canva ai',
     ],
   },
+  {
+    slug: 'playground-ai',
+    competitorName: 'Playground AI',
+    competitorUrl: 'https://playground.com',
+    title: 'Playground AI Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+    description:
+      'Looking for a Playground AI alternative? DreamBees offers a free desktop app, curated SDXL and Flux models, local prompt history, and credit packs that never expire.',
+    h1: 'A Playground AI alternative with local-first creative control',
+    intro:
+      'Playground AI is popular for quick web generations and community filters — but credits reset, there is no native desktop client, and advanced workflows stay web-bound. DreamBees gives creators a studio with local history and optional cloud GPUs.',
+    wins: [
+      'Free DreamBees Lite desktop — Playground is web-only',
+      'Curated SDXL, Flux, and anime models with simple presets',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'Optional cloud GPU boost when you need speed',
+    ],
+    tradeoffs: [
+      'Playground AI has a large community filter library and social features',
+      'Playground free tier includes daily generations for casual users',
+      'DreamBees trades social discovery for a private studio workflow',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good Playground AI alternative?',
+        answer:
+          'Yes, if you want a desktop studio, non-expiring credit packs, and local prompt history. Playground remains strong for quick web generations and community-shared filters.',
+      },
+      {
+        question: 'Does DreamBees have filters like Playground AI?',
+        answer:
+          'DreamBees uses curated model and style presets instead of community filter boards. You get consistent quality without browsing endless filter packs.',
+      },
+      {
+        question: 'Can I use DreamBees for free like Playground?',
+        answer:
+          'Yes. DreamBees Dreamer tier includes 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'playground ai alternative',
+      'playground ai image generator alternative',
+      'playground.com alternative',
+      'dreambees vs playground ai',
+    ],
+  },
+  {
+    slug: 'nightcafe',
+    competitorName: 'NightCafe',
+    competitorUrl: 'https://creator.nightcafe.studio',
+    title: 'NightCafe Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+    description:
+      'Looking for a NightCafe alternative? DreamBees offers a free desktop app, curated SDXL and Flux models, local prompt history, and credit packs that never expire.',
+    h1: 'A NightCafe alternative with a private creative studio',
+    intro:
+      'NightCafe is known for style presets, community galleries, and daily credit allotments — but there is no desktop client, credits expire on many plans, and advanced workflows stay web-bound. DreamBees gives creators local history and optional cloud GPUs.',
+    wins: [
+      'Free DreamBees Lite desktop — NightCafe is web-only',
+      'Curated SDXL, Flux, and anime models beyond NightCafe style presets',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'No daily credit anxiety — Dreamer tier includes consistent daily Zaps',
+    ],
+    tradeoffs: [
+      'NightCafe has a large community gallery and social discovery features',
+      'NightCafe style presets are beginner-friendly for quick aesthetic picks',
+      'DreamBees trades social feed discovery for a private studio workflow',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good NightCafe alternative?',
+        answer:
+          'Yes, if you want a desktop studio, non-expiring credit packs, and local prompt history. NightCafe remains strong for community galleries and quick style-preset generations.',
+      },
+      {
+        question: 'Does DreamBees have style presets like NightCafe?',
+        answer:
+          'DreamBees uses curated model and style presets tuned for consistent quality — similar ease without browsing community algorithm feeds.',
+      },
+      {
+        question: 'Can I use DreamBees for free like NightCafe?',
+        answer:
+          'Yes. DreamBees Dreamer tier includes 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'nightcafe alternative',
+      'nightcafe ai alternative',
+      'nightcafe studio alternative',
+      'dreambees vs nightcafe',
+    ],
+  },
+  {
+    slug: 'starryai',
+    competitorName: 'StarryAI',
+    competitorUrl: 'https://starryai.com',
+    title: 'StarryAI Alternative (2026) | DreamBees — Desktop Studio + Curated Models',
+    description:
+      'Looking for a StarryAI alternative? DreamBees offers a free desktop app, curated SDXL and Flux models, local prompt history, and credit packs that never expire.',
+    h1: 'A StarryAI alternative with deeper creative control',
+    intro:
+      'StarryAI is popular on mobile and web for quick style-based generations — but credits are plan-bound, there is no desktop studio, and advanced model choice is limited. DreamBees gives creators curated checkpoints and local-first workflows.',
+    wins: [
+      'Free DreamBees Lite desktop — StarryAI is mobile/web-first',
+      'Curated SDXL, Flux, and anime models beyond StarryAI style packs',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'Web + desktop with the same account',
+    ],
+    tradeoffs: [
+      'StarryAI has strong mobile apps and simple style-first UX',
+      'StarryAI community features suit casual social sharing',
+      'DreamBees targets creators who outgrow mobile-only workflows',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good StarryAI alternative?',
+        answer:
+          'Yes, if you want a desktop studio, curated models beyond style packs, and non-expiring credit packs. StarryAI remains convenient for quick mobile generations.',
+      },
+      {
+        question: 'Does DreamBees work on mobile like StarryAI?',
+        answer:
+          'DreamBees runs in the browser on mobile and as a native desktop app on macOS, Windows, and Linux. Most power users prefer desktop for iteration and local history.',
+      },
+      {
+        question: 'Can I use DreamBees for free like StarryAI?',
+        answer:
+          'Yes. DreamBees Dreamer tier includes 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'starryai alternative',
+      'starry ai alternative',
+      'starryai image generator alternative',
+      'dreambees vs starryai',
+    ],
+  },
+  {
+    slug: 'getimg-ai',
+    competitorName: 'GetImg.ai',
+    competitorUrl: 'https://getimg.ai',
+    title: 'GetImg.ai Alternative (2026) | DreamBees — Desktop Studio + Non-Expiring Credits',
+    description:
+      'Looking for a GetImg.ai alternative? DreamBees offers a free desktop app, curated SDXL and Flux models, local prompt history, and credit packs that never expire beyond API-only workflows.',
+    h1: 'A GetImg.ai alternative with a full creative studio',
+    intro:
+      'GetImg.ai targets developers and power users with API access and web tools — but there is no native desktop client, and credit-based plans suit batch API calls more than daily creative iteration. DreamBees gives artists a studio with local history.',
+    wins: [
+      'Free DreamBees Lite desktop — GetImg is web/API-first',
+      'Curated SDXL, Flux, and anime models in a polished UI',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Optional Architect API tier with 99.9% SLA',
+      'Public gallery on every tier',
+    ],
+    tradeoffs: [
+      'GetImg.ai excels at API integrations and bulk image pipelines',
+      'GetImg offers many single-purpose AI tools in one platform',
+      'DreamBees trades API-first flexibility for a creator-focused studio',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good GetImg.ai alternative?',
+        answer:
+          'Yes, if you want a desktop studio and curated models for daily creative work. GetImg remains strong for API-driven apps and developer integrations — see our API use case for DreamBees Architect.',
+      },
+      {
+        question: 'Does DreamBees have an API like GetImg?',
+        answer:
+          'Yes. DreamBees Architect ($99/mo) includes production REST API access with a 99.9% uptime SLA. See our AI image generation API use case.',
+      },
+      {
+        question: 'Can I use DreamBees for free like GetImg trials?',
+        answer:
+          'DreamBees Dreamer tier is free with 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'getimg ai alternative',
+      'getimg.ai alternative',
+      'getimg alternative',
+      'dreambees vs getimg',
+    ],
+  },
+  {
+    slug: 'novelai',
+    competitorName: 'NovelAI',
+    competitorUrl: 'https://novelai.net',
+    title: 'NovelAI Alternative (2026) | DreamBees — Anime Models + Desktop Studio',
+    description:
+      'Looking for a NovelAI alternative? DreamBees offers curated anime SDXL models, a free desktop app, local prompt history, and credit packs that never expire.',
+    h1: 'A NovelAI alternative with a full anime creative studio',
+    intro:
+      'NovelAI is beloved for anime illustration and storytelling workflows — but it is subscription-bound, web-only, and focused on a single ecosystem. DreamBees gives anime creators curated checkpoints, a free desktop studio, and optional cloud GPUs.',
+    wins: [
+      'Free DreamBees Lite desktop — NovelAI is web-only',
+      'Curated anime models including Anima and character-focused checkpoints',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'Broader model library beyond anime — Flux, photoreal, furry',
+    ],
+    tradeoffs: [
+      'NovelAI has deep anime-specific tooling and a dedicated community',
+      'NovelAI excels at serialized storytelling and img2img anime pipelines',
+      'DreamBees trades NovelAI niche depth for a general-purpose studio',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good NovelAI alternative for anime art?',
+        answer:
+          'Yes, if you want curated anime models, a desktop studio, and non-expiring credits. NovelAI remains strong for dedicated anime storytelling workflows and its existing community.',
+      },
+      {
+        question: 'Does DreamBees have anime-specific models?',
+        answer:
+          'Yes. DreamBees curates anime and illustration checkpoints like Anima, plus character-focused models. See our anime AI art use case and best anime generator guide.',
+      },
+      {
+        question: 'Can I use DreamBees for free like NovelAI trials?',
+        answer:
+          'DreamBees Dreamer tier is free with 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'novelai alternative',
+      'novel ai alternative',
+      'novelai image generator alternative',
+      'dreambees vs novelai',
+    ],
+  },
+  {
+    slug: 'fotor',
+    competitorName: 'Fotor',
+    competitorUrl: 'https://www.fotor.com',
+    title: 'Fotor Alternative (2026) | DreamBees — AI Art Studio Beyond Photo Editing',
+    description:
+      'Looking for a Fotor alternative? DreamBees offers curated SDXL and Flux models, a free desktop app, local prompt history, and credit packs that never expire — beyond browser-based photo editors.',
+    h1: 'A Fotor alternative built for AI art creation, not just photo touch-ups',
+    intro:
+      'Fotor bundles photo editing, collages, and AI image generation in a browser-first toolkit — but it is not a dedicated creative studio for iterative AI art. DreamBees gives artists curated models, a free desktop app, and local prompt history for serious generation workflows.',
+    wins: [
+      'Free DreamBees Lite desktop — Fotor is web-first',
+      'Curated SDXL, Flux, and anime models tuned for art generation',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'Optional Architect API tier with 99.9% SLA',
+    ],
+    tradeoffs: [
+      'Fotor excels at quick photo edits, collages, and social templates',
+      'Fotor bundles many design utilities in one browser app',
+      'DreamBees trades all-in-one photo editing for focused AI art generation',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good Fotor alternative for AI art?',
+        answer:
+          'Yes, if you want curated generation models and a desktop studio for daily creative work. Fotor remains strong for quick photo edits and template-based design — see our product photography use case for DreamBees workflows.',
+      },
+      {
+        question: 'Does DreamBees replace Fotor photo editing tools?',
+        answer:
+          'DreamBees focuses on AI image generation, not traditional photo retouching. Many creators use DreamBees for generation and keep a photo editor for final touch-ups.',
+      },
+      {
+        question: 'Can I use DreamBees for free like Fotor trials?',
+        answer:
+          'DreamBees Dreamer tier is free with 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'fotor alternative',
+      'fotor ai alternative',
+      'fotor ai image generator alternative',
+      'dreambees vs fotor',
+    ],
+  },
+  {
+    slug: 'deepai',
+    competitorName: 'DeepAI',
+    competitorUrl: 'https://deepai.org',
+    title: 'DeepAI Alternative (2026) | DreamBees — Desktop Studio + Curated Models',
+    description:
+      'Looking for a DeepAI alternative? DreamBees offers curated Flux and SDXL models, a free desktop app, local prompt history, and credit packs that never expire — beyond simple web generators.',
+    h1: 'A DeepAI alternative with a full creative studio',
+    intro:
+      'DeepAI is popular for quick free web generations and API access — but it lacks a native desktop client, curated model library, and iterative creative workflow. DreamBees gives artists a studio with local history and optional cloud GPUs.',
+    wins: [
+      'Free DreamBees Lite desktop — DeepAI is web/API-first',
+      'Curated SDXL, Flux, and anime models in a polished UI',
+      'One-time credit packs never expire',
+      'Local-first prompt history on your machine',
+      'Public gallery on every tier',
+      'Optional Architect API tier with 99.9% SLA',
+    ],
+    tradeoffs: [
+      'DeepAI excels at fast free experiments and simple API calls',
+      'DeepAI offers many single-purpose AI tools in one platform',
+      'DreamBees trades API-first simplicity for a creator-focused studio',
+    ],
+    faq: [
+      {
+        question: 'Is DreamBees a good DeepAI alternative?',
+        answer:
+          'Yes, if you want curated models, a desktop studio, and non-expiring credits for daily creative work. DeepAI remains strong for quick free web tests and developer API integrations.',
+      },
+      {
+        question: 'Does DreamBees have an API like DeepAI?',
+        answer:
+          'Yes. DreamBees Architect ($99/mo) includes production REST API access with a 99.9% uptime SLA. See our AI image generation API use case.',
+      },
+      {
+        question: 'Can I use DreamBees for free like DeepAI?',
+        answer:
+          'DreamBees Dreamer tier is free with 10 daily Zaps, 20 Anima runs, and a free desktop app — no credit card required.',
+      },
+    ],
+    keywords: [
+      'deepai alternative',
+      'deep ai alternative',
+      'deepai image generator alternative',
+      'dreambees vs deepai',
+    ],
+  },
 ];
 
 export const ALTERNATIVE_SLUGS = ALTERNATIVE_PAGES.map((p) => p.slug);
@@ -535,7 +882,7 @@ export function alternativeSeoConfig(page: AlternativePage): PageSeoConfig {
 export const ALTERNATIVES_HUB_SEO: PageSeoConfig = {
   title: 'AI Art Generator Alternatives (2026) | Compare DreamBees',
   description:
-    'Explore DreamBees as an alternative to Midjourney, Leonardo AI, Adobe Firefly, Canva AI, Bing Image Creator, and self-hosted Stable Diffusion. Honest comparisons with features, pricing, and FAQs.',
+    'Explore DreamBees as an alternative to Midjourney, Leonardo AI, Adobe Firefly, Canva AI, Playground AI, NightCafe, StarryAI, GetImg.ai, NovelAI, Fotor, DeepAI, Bing Image Creator, and self-hosted Stable Diffusion. Honest comparisons with features, pricing, and FAQs.',
   path: '/alternatives',
   image: '/assets/zap_market_preview.png',
   keywords: [
@@ -548,8 +895,10 @@ export const ALTERNATIVES_HUB_SEO: PageSeoConfig = {
     webPageSchema(
       '/alternatives',
       'AI Art Generator Alternatives (2026) | Compare DreamBees',
-      'Explore DreamBees as an alternative to Midjourney, Leonardo AI, Adobe Firefly, and self-hosted Stable Diffusion. Honest comparisons with features, pricing, and FAQs.',
+      'Explore DreamBees as an alternative to Midjourney, Leonardo AI, Adobe Firefly, Canva AI, Playground AI, and more. Honest comparisons with features, pricing, and FAQs.',
       '/assets/zap_market_preview.png',
+      ARTICLE_DATE_MODIFIED,
+      { speakable: true },
     ),
     {
       '@context': 'https://schema.org',
@@ -559,6 +908,7 @@ export const ALTERNATIVES_HUB_SEO: PageSeoConfig = {
         { '@type': 'ListItem', position: 2, name: 'Alternatives', item: `${SITE_URL}/alternatives` },
       ],
     },
+    faqSchema([...ALTERNATIVES_HUB_FAQ]),
     collectionPageSchema(
       '/alternatives',
       'AI Art Generator Alternatives',

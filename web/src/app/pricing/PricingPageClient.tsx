@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SeoRelatedLinks } from '@/components/SeoRelatedLinks';
+import { PRICING_HUB_FAQ, CONTENT_LAST_REVIEWED } from '@/lib/seo';
 
 type Plan = {
   name: string;
@@ -276,6 +277,21 @@ export default function PricingPage() {
             <span className="text-amber-400 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1">Read guide <ArrowRight size={10} /></span>
           </Link>
         </div>
+
+        <section className="mb-10" aria-labelledby="pricing-faq-heading">
+          <h2 id="pricing-faq-heading" className="text-xl font-black mb-2 text-center">Pricing FAQ</h2>
+          <p className="text-center text-zinc-500 text-xs mb-6">
+            Updated <time dateTime={CONTENT_LAST_REVIEWED}>June 2026</time> — credits, tiers, and subscription policies
+          </p>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 m-0 max-w-3xl mx-auto">
+            {PRICING_HUB_FAQ.map((item) => (
+              <div key={item.question} className="p-4 rounded-xl border border-white/10 bg-white/[0.03] text-left">
+                <dt className="font-bold text-sm text-zinc-100 mb-2">{item.question}</dt>
+                <dd className="text-xs text-zinc-400 leading-relaxed m-0 seo-faq-answer">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <SeoRelatedLinks className="mb-10" />
 

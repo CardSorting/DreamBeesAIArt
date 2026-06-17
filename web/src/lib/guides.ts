@@ -61,6 +61,30 @@ export const GUIDE_PAGES: GuidePage[] = [
       'Great images start with clear prompts — not magic words. This guide covers structure, style cues, and common mistakes for Stable Diffusion, Flux, and anime models on DreamBees.',
     badge: 'Prompt guide',
   },
+  {
+    slug: 'flux-vs-sdxl',
+    title: 'Flux vs SDXL (2026) — Which AI Model Should You Use?',
+    h1: 'Flux vs SDXL — which AI image model should you use?',
+    intro:
+      'Flux and SDXL are the two dominant open-weights families behind most AI art tools in 2026. This guide explains when to pick photoreal Flux, when SDXL wins, and how DreamBees makes both accessible without ComfyUI.',
+    badge: 'Model comparison',
+  },
+  {
+    slug: 'best-anime-ai-image-generator',
+    title: 'Best Anime AI Image Generator (2026) — Honest Picks',
+    h1: 'Best anime AI image generator (2026)',
+    intro:
+      'Anime AI art has dedicated tools — NovelAI, Midjourney aesthetics, Leonardo model variety — and general studios with curated checkpoints. This guide compares who each platform is actually best for in 2026.',
+    badge: 'Anime picks',
+  },
+  {
+    slug: 'best-photorealistic-ai-image-generator',
+    title: 'Best Photorealistic AI Image Generator (2026) — Honest Picks',
+    h1: 'Best photorealistic AI image generator (2026)',
+    intro:
+      'Photorealistic AI spans Flux realism, Adobe Firefly safety rails, Midjourney aesthetics, and free web tools like DeepAI. This guide compares who each platform is actually best for product shots, portraits, and cinematic scenes.',
+    badge: 'Photoreal picks',
+  },
 ];
 
 export const BEST_AI_IMAGE_GENERATOR_FAQ = [
@@ -231,6 +255,20 @@ const PICKS = [
     url: 'https://www.bing.com/images/create',
     summary: 'Free DALL·E-class images inside Microsoft accounts. Web-only with resetting boosts.',
   },
+  {
+    position: 8,
+    name: 'Playground AI',
+    bestFor: 'Quick web generations & community filters',
+    url: 'https://playground.com',
+    summary: 'Popular free web tool with community filter boards. No desktop client or local history.',
+  },
+  {
+    position: 9,
+    name: 'NightCafe',
+    bestFor: 'Style presets & community gallery',
+    url: 'https://creator.nightcafe.studio',
+    summary: 'Beginner-friendly style presets and social discovery. Web-only with credit-based plans.',
+  },
 ] as const;
 
 const FREE_TIER_PICKS = [
@@ -257,6 +295,12 @@ const FREE_TIER_PICKS = [
     freeIncludes: 'Free DALL·E-class generations with Microsoft account boosts',
     catch: 'Web-only; boosts reset; no desktop studio or local history',
     url: 'https://www.bing.com/images/create',
+  },
+  {
+    name: 'Playground AI Free',
+    freeIncludes: 'Daily free generations on the web with community filters',
+    catch: 'Web-only; no desktop app; credits and limits change by plan',
+    url: 'https://playground.com',
   },
   {
     name: 'Stable Diffusion (self-hosted)',
@@ -523,6 +567,329 @@ export const HOW_TO_WRITE_AI_ART_PROMPTS_SEO: PageSeoConfig = {
   ],
 };
 
+export const BEST_ANIME_AI_IMAGE_GENERATOR_FAQ = [
+  {
+    question: 'What is the best anime AI image generator in 2026?',
+    answer:
+      'DreamBees leads for curated anime models with a free desktop studio. NovelAI excels at dedicated anime storytelling. Midjourney offers polished aesthetic defaults via Discord or web.',
+  },
+  {
+    question: 'Is NovelAI still the best for anime AI art?',
+    answer:
+      'NovelAI remains strong for anime-specific storytelling and img2img pipelines. Creators who want a desktop studio, broader model library, and non-expiring credits often prefer DreamBees — see our NovelAI alternative guide.',
+  },
+  {
+    question: 'Can I generate anime art locally?',
+    answer:
+      'Yes. DreamBees Lite runs anime checkpoints locally on macOS, Windows, and Linux with history saved on your machine.',
+  },
+  {
+    question: 'Which anime AI generator has a free tier?',
+    answer:
+      'DreamBees Dreamer tier includes daily free generations and a free desktop app. NovelAI and Midjourney require paid subscriptions for meaningful use.',
+  },
+] as const;
+
+const ANIME_PICKS = [
+  {
+    position: 1,
+    name: 'DreamBees',
+    bestFor: 'Curated anime models + desktop studio',
+    url: SITE_URL,
+    summary: 'Anima and character-focused checkpoints, free desktop app, local history, non-expiring credit packs.',
+  },
+  {
+    position: 2,
+    name: 'NovelAI',
+    bestFor: 'Dedicated anime storytelling',
+    url: 'https://novelai.net',
+    summary: 'Deep anime tooling and community. Subscription-bound, web-only.',
+  },
+  {
+    position: 3,
+    name: 'Midjourney',
+    bestFor: 'Polished anime aesthetics',
+    url: 'https://midjourney.com',
+    summary: 'Strong default anime styles. Discord/web workflows from $10/mo.',
+  },
+  {
+    position: 4,
+    name: 'Leonardo AI',
+    bestFor: 'Anime model variety',
+    url: 'https://leonardo.ai',
+    summary: 'Large anime model library with per-model settings. Web-first.',
+  },
+  {
+    position: 5,
+    name: 'Self-hosted SDXL',
+    bestFor: 'Unlimited custom anime checkpoints',
+    url: `${SITE_URL}/alternatives/stable-diffusion`,
+    summary: 'Unlimited local runs with community anime LoRAs. Steep setup curve.',
+  },
+] as const;
+
+export const BEST_ANIME_AI_IMAGE_GENERATOR_SEO: PageSeoConfig = {
+  title: 'Best Anime AI Image Generator (2026) — Honest Picks | DreamBees',
+  description:
+    'Best anime AI image generators in 2026: DreamBees, NovelAI, Midjourney, Leonardo AI, and SDXL. Compare models, desktop apps, free tiers, and who each tool is best for.',
+  path: '/guides/best-anime-ai-image-generator',
+  image: '/assets/hero_background_bee_1777509577091.png',
+  keywords: [
+    'best anime ai image generator',
+    'anime ai art generator 2026',
+    'novelai alternative anime',
+    'best ai for anime art',
+  ],
+  articlePublishedTime: '2026-01-01T00:00:00.000Z',
+  articleModifiedTime: ARTICLE_ISO,
+  structuredData: [
+    webPageSchema(
+      '/guides/best-anime-ai-image-generator',
+      'Best Anime AI Image Generator (2026)',
+      'Honest anime AI art generator comparison for 2026.',
+      '/assets/hero_background_bee_1777509577091.png',
+      GUIDE_LAST_UPDATED,
+      { speakable: true },
+    ),
+    guidesBreadcrumb('best-anime-ai-image-generator', 'Best Anime AI Image Generator'),
+    faqSchema([...BEST_ANIME_AI_IMAGE_GENERATOR_FAQ]),
+    articleSchema({
+      headline: 'Best Anime AI Image Generator (2026)',
+      description: 'Honest picks for anime illustration and character art.',
+      path: '/guides/best-anime-ai-image-generator',
+      dateModified: GUIDE_LAST_UPDATED,
+    }),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Best Anime AI Image Generators 2026',
+      itemListElement: ANIME_PICKS.map((p) => ({
+        '@type': 'ListItem',
+        position: p.position,
+        name: p.name,
+        url: p.url,
+        description: p.summary,
+      })),
+    },
+  ],
+};
+
+export const BEST_PHOTOREALISTIC_AI_IMAGE_GENERATOR_FAQ = [
+  {
+    question: 'What is the best photorealistic AI image generator in 2026?',
+    answer:
+      'DreamBees leads for Flux realism with a free desktop studio. Adobe Firefly suits Creative Cloud teams. Midjourney offers polished aesthetic defaults. See our full picks below.',
+  },
+  {
+    question: 'Is Flux better than Midjourney for photorealism?',
+    answer:
+      'Flux excels at fine detail and product shots. Midjourney often wins on cinematic composition out of the box. DreamBees hosts both Flux and SDXL — see our Flux vs SDXL guide.',
+  },
+  {
+    question: 'Can I generate photorealistic images locally?',
+    answer:
+      'Yes. DreamBees Lite runs Flux and realism checkpoints on macOS, Windows, and Linux with history saved on your machine.',
+  },
+  {
+    question: 'What is the best free photorealistic AI generator?',
+    answer:
+      'DeepAI offers quick free web generations with limits. DreamBees Dreamer tier includes daily free runs plus a free desktop app — see our DeepAI alternative for a full comparison.',
+  },
+] as const;
+
+const PHOTOREAL_PICKS = [
+  {
+    position: 1,
+    name: 'DreamBees',
+    bestFor: 'Flux realism + desktop studio',
+    url: SITE_URL,
+    summary: 'Curated Flux and photoreal checkpoints, free desktop app, local history, non-expiring credit packs.',
+  },
+  {
+    position: 2,
+    name: 'Adobe Firefly',
+    bestFor: 'Creative Cloud integration',
+    url: 'https://firefly.adobe.com',
+    summary: 'Commercial-safe training data and Photoshop integration. Subscription-bound credits.',
+  },
+  {
+    position: 3,
+    name: 'Midjourney',
+    bestFor: 'Cinematic photoreal aesthetics',
+    url: 'https://midjourney.com',
+    summary: 'Strong default realism styles. Discord/web workflows from $10/mo.',
+  },
+  {
+    position: 4,
+    name: 'Leonardo AI',
+    bestFor: 'Per-model photoreal control',
+    url: 'https://leonardo.ai',
+    summary: 'Large realism model library with fine-grained settings. Web-first.',
+  },
+  {
+    position: 5,
+    name: 'DeepAI',
+    bestFor: 'Quick free web generations',
+    url: 'https://deepai.org',
+    summary: 'Simple free tier for fast experiments. Web-only, limited iteration tools.',
+  },
+] as const;
+
+export const BEST_PHOTOREALISTIC_AI_IMAGE_GENERATOR_SEO: PageSeoConfig = {
+  title: 'Best Photorealistic AI Image Generator (2026) — Honest Picks | DreamBees',
+  description:
+    'Best photorealistic AI image generators in 2026: DreamBees, Adobe Firefly, Midjourney, Leonardo AI, and DeepAI. Compare Flux realism, desktop apps, free tiers, and who each tool is best for.',
+  path: '/guides/best-photorealistic-ai-image-generator',
+  image: '/assets/hero_background_bee_1777509577091.png',
+  keywords: [
+    'best photorealistic ai image generator',
+    'photorealistic ai art generator 2026',
+    'flux ai photorealistic',
+    'realistic ai image generator',
+  ],
+  articlePublishedTime: '2026-01-01T00:00:00.000Z',
+  articleModifiedTime: ARTICLE_ISO,
+  structuredData: [
+    webPageSchema(
+      '/guides/best-photorealistic-ai-image-generator',
+      'Best Photorealistic AI Image Generator (2026)',
+      'Honest photorealistic AI art generator comparison for 2026.',
+      '/assets/hero_background_bee_1777509577091.png',
+      GUIDE_LAST_UPDATED,
+      { speakable: true },
+    ),
+    guidesBreadcrumb('best-photorealistic-ai-image-generator', 'Best Photorealistic AI Generator'),
+    faqSchema([...BEST_PHOTOREALISTIC_AI_IMAGE_GENERATOR_FAQ]),
+    articleSchema({
+      headline: 'Best Photorealistic AI Image Generator (2026)',
+      description: 'Honest picks for product shots, portraits, and cinematic realism.',
+      path: '/guides/best-photorealistic-ai-image-generator',
+      dateModified: GUIDE_LAST_UPDATED,
+    }),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Best Photorealistic AI Image Generators 2026',
+      itemListElement: PHOTOREAL_PICKS.map((p) => ({
+        '@type': 'ListItem',
+        position: p.position,
+        name: p.name,
+        url: p.url,
+        description: p.summary,
+      })),
+    },
+  ],
+};
+
+export const FLUX_VS_SDXL_FAQ = [
+  {
+    question: 'What is the difference between Flux and SDXL?',
+    answer:
+      'Flux excels at photorealism, fine detail, and text-in-image. SDXL is versatile for illustration, anime, and stylized art with a huge ecosystem of community checkpoints.',
+  },
+  {
+    question: 'Is Flux better than Stable Diffusion SDXL?',
+    answer:
+      'Neither is universally better. Choose Flux for photoreal product shots and typography. Choose SDXL for anime, illustration, and niche fine-tuned styles.',
+  },
+  {
+    question: 'Can DreamBees run both Flux and SDXL?',
+    answer:
+      'Yes. DreamBees curates Flux and SDXL checkpoints in one studio — switch models without ComfyUI node graphs or manual installs.',
+  },
+  {
+    question: 'Which model is faster on consumer hardware?',
+    answer:
+      'SDXL often runs faster on mid-range GPUs. Flux can be heavier locally — DreamBees optional cloud boost helps when your hardware is slow.',
+  },
+] as const;
+
+const FLUX_VS_SDXL_ROWS = [
+  { model: 'Flux', bestFor: 'Photorealism, product photos, text-in-image', speed: 'Moderate–heavy locally', styles: 'Realism, typography, detail' },
+  { model: 'SDXL', bestFor: 'Illustration, anime, stylized art', speed: 'Faster on many GPUs', styles: 'Huge checkpoint ecosystem' },
+  { model: 'DreamBees (both)', bestFor: 'Switch models in one studio', speed: 'Local + optional cloud', styles: 'Curated presets, no ComfyUI' },
+] as const;
+
+export const FLUX_VS_SDXL_SEO: PageSeoConfig = {
+  title: 'Flux vs SDXL (2026) — Which AI Image Model to Use | DreamBees',
+  description:
+    'Flux vs SDXL explained for creators: photorealism vs illustration, speed, hardware needs, and when to use each on DreamBees without ComfyUI complexity.',
+  path: '/guides/flux-vs-sdxl',
+  image: '/assets/hero_background_bee_1777509577091.png',
+  keywords: [
+    'flux vs sdxl',
+    'flux vs stable diffusion',
+    'sdxl vs flux',
+    'which ai image model to use',
+    'flux ai vs sdxl',
+  ],
+  articlePublishedTime: '2026-01-01T00:00:00.000Z',
+  articleModifiedTime: ARTICLE_ISO,
+  structuredData: [
+    webPageSchema(
+      '/guides/flux-vs-sdxl',
+      'Flux vs SDXL (2026)',
+      'When to use Flux vs SDXL for AI image generation.',
+      '/assets/hero_background_bee_1777509577091.png',
+      GUIDE_LAST_UPDATED,
+      { speakable: true },
+    ),
+    guidesBreadcrumb('flux-vs-sdxl', 'Flux vs SDXL'),
+    faqSchema([...FLUX_VS_SDXL_FAQ]),
+    articleSchema({
+      headline: 'Flux vs SDXL (2026)',
+      description: 'Model comparison for photorealism, illustration, and workflow fit.',
+      path: '/guides/flux-vs-sdxl',
+      dateModified: GUIDE_LAST_UPDATED,
+      articleType: 'TechArticle',
+    }),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Flux vs SDXL Comparison',
+      itemListElement: FLUX_VS_SDXL_ROWS.map((row, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: row.model,
+        description: `${row.bestFor} — ${row.styles}`,
+      })),
+    },
+  ],
+};
+
+export const GUIDES_HUB_FAQ = [
+  {
+    question: 'What is the best AI image generator for beginners in 2026?',
+    answer:
+      'DreamBees and Adobe Firefly are beginner-friendly. DreamBees adds a free desktop app and local history. See our Stable Diffusion for beginners guide and best AI generators roundup.',
+  },
+  {
+    question: 'Are free AI image generators really free?',
+    answer:
+      'Many tools offer trial credits or watermarked outputs. Our free tier guide compares what DreamBees, Leonardo AI, Playground AI, and Bing Image Creator actually include.',
+  },
+  {
+    question: 'Can I use AI-generated art commercially?',
+    answer:
+      'Commercial rights vary by platform and tier. Paid DreamBees plans include commercial use — see our AI art commercial use guide for tier comparisons.',
+  },
+  {
+    question: 'Should I use Flux or SDXL for AI art?',
+    answer:
+      'Flux excels at photorealism and text-in-image; SDXL wins for anime and illustration. See our Flux vs SDXL guide for a full model comparison.',
+  },
+  {
+    question: 'What is the best anime AI image generator?',
+    answer:
+      'DreamBees, NovelAI, and Midjourney each excel at different anime workflows. See our best anime AI generator guide and NovelAI alternative page.',
+  },
+  {
+    question: 'What is the best photorealistic AI image generator?',
+    answer:
+      'DreamBees, Adobe Firefly, and Midjourney each excel at different realism workflows. See our best photorealistic AI generator guide and Flux vs SDXL comparison.',
+  },
+] as const;
+
 export const GUIDES_HUB_SEO: PageSeoConfig = {
   title: 'AI Art Guides (2026) | DreamBees — Comparisons & Free Tier Picks',
   description:
@@ -534,8 +901,10 @@ export const GUIDES_HUB_SEO: PageSeoConfig = {
     webPageSchema(
       '/guides',
       'AI Art Guides (2026) | DreamBees',
-      'Expert guides for choosing AI image generators in 2026.',
+      'Expert guides for choosing AI image generators in 2026 — best picks, free tiers, commercial use, and prompt writing.',
       '/assets/zap_market_preview.png',
+      GUIDE_LAST_UPDATED,
+      { speakable: true },
     ),
     {
       '@context': 'https://schema.org',
@@ -545,6 +914,7 @@ export const GUIDES_HUB_SEO: PageSeoConfig = {
         { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
       ],
     },
+    faqSchema([...GUIDES_HUB_FAQ]),
     collectionPageSchema(
       '/guides',
       'AI Art Guides',
@@ -568,7 +938,7 @@ export const GUIDES_HUB_SEO: PageSeoConfig = {
   ],
 };
 
-export { PICKS as BEST_AI_PICKS, FREE_TIER_PICKS, COMMERCIAL_TIER_ROWS, PROMPT_TIPS };
+export { PICKS as BEST_AI_PICKS, ANIME_PICKS as BEST_ANIME_PICKS, PHOTOREAL_PICKS as BEST_PHOTOREAL_PICKS, FREE_TIER_PICKS, COMMERCIAL_TIER_ROWS, PROMPT_TIPS };
 
 export function getGuidePage(slug: string): GuidePage | undefined {
   return GUIDE_PAGES.find((g) => g.slug === slug);
@@ -580,6 +950,18 @@ export function bestAiImageGeneratorMetadata() {
 
 export function freeAiImageGeneratorMetadata() {
   return pageMetadata(FREE_AI_IMAGE_GENERATOR_SEO);
+}
+
+export function fluxVsSdxlMetadata() {
+  return pageMetadata(FLUX_VS_SDXL_SEO);
+}
+
+export function bestAnimeAiImageGeneratorMetadata() {
+  return pageMetadata(BEST_ANIME_AI_IMAGE_GENERATOR_SEO);
+}
+
+export function bestPhotorealisticAiImageGeneratorMetadata() {
+  return pageMetadata(BEST_PHOTOREALISTIC_AI_IMAGE_GENERATOR_SEO);
 }
 
 export function guidesHubMetadata() {

@@ -26,6 +26,13 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [Civitai alternative](https://dreambeesai.com/alternatives/civitai)
 - [Bing Image Creator alternative](https://dreambeesai.com/alternatives/bing-image-creator)
 - [Canva AI alternative](https://dreambeesai.com/alternatives/canva-ai)
+- [Playground AI alternative](https://dreambeesai.com/alternatives/playground-ai)
+- [NightCafe alternative](https://dreambeesai.com/alternatives/nightcafe)
+- [StarryAI alternative](https://dreambeesai.com/alternatives/starryai)
+- [GetImg.ai alternative](https://dreambeesai.com/alternatives/getimg-ai)
+- [NovelAI alternative](https://dreambeesai.com/alternatives/novelai)
+- [Fotor alternative](https://dreambeesai.com/alternatives/fotor)
+- [DeepAI alternative](https://dreambeesai.com/alternatives/deepai)
 
 ## Guides
 - [Guides hub](https://dreambeesai.com/guides): All AI art buying guides
@@ -34,6 +41,9 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [Stable Diffusion for beginners](https://dreambeesai.com/guides/stable-diffusion-for-beginners)
 - [AI art commercial use](https://dreambeesai.com/guides/ai-art-commercial-use)
 - [How to write AI art prompts](https://dreambeesai.com/guides/how-to-write-ai-art-prompts)
+- [Flux vs SDXL guide](https://dreambeesai.com/guides/flux-vs-sdxl)
+- [Best anime AI generator](https://dreambeesai.com/guides/best-anime-ai-image-generator)
+- [Best photorealistic AI generator](https://dreambeesai.com/guides/best-photorealistic-ai-image-generator)
 
 ## Use cases
 - [Use cases hub](https://dreambeesai.com/use-cases): All creator workflow guides
@@ -48,6 +58,9 @@ DreamBees is an AI art studio for creators who want Stable Diffusion–class gen
 - [AI product photography](https://dreambeesai.com/use-cases/product-photography-ai)
 - [AI social media art](https://dreambeesai.com/use-cases/social-media-ai-art)
 - [AI logo & branding](https://dreambeesai.com/use-cases/logo-branding-ai)
+- [AI book cover art](https://dreambeesai.com/use-cases/book-cover-ai-art)
+- [AI print-on-demand art](https://dreambeesai.com/use-cases/print-on-demand-ai-art)
+- [AI interior design](https://dreambeesai.com/use-cases/interior-design-ai-art)
 
 ## Differentiators
 - Credit packs (Zaps) never expire on one-time purchases

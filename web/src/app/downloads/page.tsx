@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { SeoRelatedLinks } from '@/components/SeoRelatedLinks';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { 
@@ -2330,7 +2331,7 @@ export default function DownloadsPage() {
                     <ChevronDown size={16} className={`faq-chevron ${faqOpenIndex === 0 ? 'open' : ''}`} />
                   </button>
                   <div className={`faq-answer ${faqOpenIndex === 0 ? 'open' : ''}`}>
-                    <p>
+                    <p className="seo-faq-answer">
                       {detectedOS === 'mac' 
                         ? 'No. Drag the app icon to your Applications folder in Step 2. No terminal configuration is required.'
                         : detectedOS === 'windows' 
@@ -2346,7 +2347,7 @@ export default function DownloadsPage() {
                     <ChevronDown size={16} className={`faq-chevron ${faqOpenIndex === 1 ? 'open' : ''}`} />
                   </button>
                   <div className={`faq-answer ${faqOpenIndex === 1 ? 'open' : ''}`}>
-                    <p>Yes. You can keep using the web app, install the desktop client later, or use both with the same DreamBees account.</p>
+                    <p className="seo-faq-answer">Yes. You can keep using the web app, install the desktop client later, or use both with the same DreamBees account.</p>
                   </div>
                 </div>
 
@@ -2356,7 +2357,17 @@ export default function DownloadsPage() {
                     <ChevronDown size={16} className={`faq-chevron ${faqOpenIndex === 2 ? 'open' : ''}`} />
                   </button>
                   <div className={`faq-answer ${faqOpenIndex === 2 ? 'open' : ''}`}>
-                    <p>Cloud-boost uses our server cluster to synthesize images in 1-2 seconds, while local-first operations use your CPU/GPU for slower offline processing.</p>
+                    <p className="seo-faq-answer">Cloud-boost uses our server cluster to synthesize images in 1-2 seconds, while local-first operations use your CPU/GPU for slower offline processing.</p>
+                  </div>
+                </div>
+
+                <div className="faq-item">
+                  <button className="faq-question" onClick={() => setFaqOpenIndex(faqOpenIndex === 3 ? null : 3)}>
+                    <span>Is DreamBees Lite free to download?</span>
+                    <ChevronDown size={16} className={`faq-chevron ${faqOpenIndex === 3 ? 'open' : ''}`} />
+                  </button>
+                  <div className={`faq-answer ${faqOpenIndex === 3 ? 'open' : ''}`}>
+                    <p className="seo-faq-answer">Yes. DreamBees Lite is free for macOS, Windows, and Linux. The Dreamer tier includes daily free generations — no credit card required.</p>
                   </div>
                 </div>
               </div>
@@ -2376,6 +2387,7 @@ export default function DownloadsPage() {
         </section>
 
         {/* FOOTER CTA */}
+        <SeoRelatedLinks className="mb-10" />
         <section className="footer-cta">
           <h2>Pick your DreamBees workflow</h2>
           <p>Open the web app instantly, or download the desktop companion for a focused local-first workspace.</p>

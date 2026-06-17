@@ -17,6 +17,7 @@
     "deploy:web:firebase": "npm run build:web:release:firebase && firebase deploy --only hosting",
     "seo:indexnow": "node web/scripts/ping-indexnow.mjs",
     "seo:verify-routes": "node web/scripts/verify-marketing-routes.mjs",
+    "seo:install-githooks": "git config core.hooksPath scripts/githooks && chmod +x scripts/githooks/pre-commit",
     "deploy:web:firebase:indexnow": "npm run deploy:web:firebase && npm run seo:indexnow",
     "build:release:firebase": "vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --win --linux && npm run prepare:electron-downloads",
     "build:release:firebase:notarized": "npm run preflight:mac-release && vite build && electron-builder -c.mac.notarize=true && npm run prepare:electron-downloads",

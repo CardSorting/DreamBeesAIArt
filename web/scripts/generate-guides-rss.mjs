@@ -37,6 +37,21 @@ const GUIDE_RSS_ENTRIES = [
     title: 'How to Write AI Art Prompts (2026)',
     description: 'Practical prompt structure for Stable Diffusion, Flux, and anime models.',
   },
+  {
+    slug: 'flux-vs-sdxl',
+    title: 'Flux vs SDXL (2026)',
+    description: 'When to use Flux vs SDXL for photorealism, illustration, and workflow fit.',
+  },
+  {
+    slug: 'best-anime-ai-image-generator',
+    title: 'Best Anime AI Image Generator (2026)',
+    description: 'Honest anime AI art generator comparison — DreamBees, NovelAI, Midjourney, and more.',
+  },
+  {
+    slug: 'best-photorealistic-ai-image-generator',
+    title: 'Best Photorealistic AI Image Generator (2026)',
+    description: 'Honest photorealistic AI art generator comparison — DreamBees, Firefly, Midjourney, DeepAI, and more.',
+  },
 ];
 
 function escapeXml(s) {

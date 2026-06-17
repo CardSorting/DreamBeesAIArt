@@ -7,7 +7,7 @@ import { SeoBreadcrumbs } from '@/components/SeoBreadcrumbs';
 import { SeoJsonLd } from '@/components/SeoJsonLd';
 import { SeoTopicCluster } from '@/components/SeoTopicCluster';
 import { SeoLastUpdated } from '@/components/SeoLastUpdated';
-import { GUIDE_PAGES, GUIDES_HUB_SEO, GUIDE_LAST_UPDATED, guidesHubMetadata } from '@/lib/guides';
+import { GUIDE_PAGES, GUIDES_HUB_FAQ, GUIDES_HUB_SEO, GUIDE_LAST_UPDATED, guidesHubMetadata } from '@/lib/guides';
 
 export const metadata: Metadata = guidesHubMetadata();
 
@@ -22,8 +22,8 @@ export default function GuidesHubPage() {
         <div className="text-center mb-10">
           <SeoLastUpdated dateTime={GUIDE_LAST_UPDATED} className="border-amber-500/25 bg-amber-500/10 text-amber-200 mb-4" />
           <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">AI art guides</h1>
-          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            Honest buying guides for AI image generators — not affiliate fluff. Compare free tiers, desktop apps, and who each tool is best for.
+          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed seo-speakable">
+            Honest buying guides for AI image generators — not affiliate fluff. Compare free tiers, desktop apps, commercial rights, and who each tool is best for.
           </p>
         </div>
         <ul className="grid gap-4 list-none m-0 p-0">
@@ -45,6 +45,17 @@ export default function GuidesHubPage() {
             </li>
           ))}
         </ul>
+        <section className="mt-10 mb-6" aria-labelledby="guides-hub-faq-heading">
+          <h2 id="guides-hub-faq-heading" className="text-xl font-black mb-4 text-center">Frequently asked questions</h2>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 m-0">
+            {GUIDES_HUB_FAQ.map((item) => (
+              <div key={item.question} className="p-4 rounded-xl border border-white/10 bg-white/[0.03]">
+                <dt className="font-bold text-sm text-zinc-100 mb-2">{item.question}</dt>
+                <dd className="text-xs text-zinc-400 leading-relaxed m-0 seo-faq-answer">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <div className="mt-10 flex flex-col items-center gap-6">
           <SeoTopicCluster />
           <div className="flex flex-wrap gap-3 justify-center">

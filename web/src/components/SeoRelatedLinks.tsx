@@ -76,9 +76,22 @@ export function SeoRelatedLinks({ currentSlug, className = '' }: SeoRelatedLinks
             <li><Link href="/alternatives/civitai" className="hover:text-white font-semibold">Civitai alternative →</Link></li>
             <li><Link href="/alternatives/bing-image-creator" className="hover:text-white font-semibold">Bing Image Creator alternative →</Link></li>
             <li><Link href="/alternatives/canva-ai" className="hover:text-white font-semibold">Canva AI alternative →</Link></li>
+            <li><Link href="/alternatives/playground-ai" className="hover:text-white font-semibold">Playground AI alternative →</Link></li>
+            <li><Link href="/alternatives/nightcafe" className="hover:text-white font-semibold">NightCafe alternative →</Link></li>
+            <li><Link href="/alternatives/starryai" className="hover:text-white font-semibold">StarryAI alternative →</Link></li>
+            <li><Link href="/alternatives/getimg-ai" className="hover:text-white font-semibold">GetImg.ai alternative →</Link></li>
+            <li><Link href="/alternatives/novelai" className="hover:text-white font-semibold">NovelAI alternative →</Link></li>
+            <li><Link href="/alternatives/fotor" className="hover:text-white font-semibold">Fotor alternative →</Link></li>
+            <li><Link href="/alternatives/deepai" className="hover:text-white font-semibold">DeepAI alternative →</Link></li>
             <li><Link href="/use-cases/product-photography-ai" className="hover:text-white font-semibold">Product photography AI →</Link></li>
             <li><Link href="/use-cases/social-media-ai-art" className="hover:text-white font-semibold">Social media AI art →</Link></li>
             <li><Link href="/use-cases/logo-branding-ai" className="hover:text-white font-semibold">Logo &amp; branding AI →</Link></li>
+            <li><Link href="/use-cases/book-cover-ai-art" className="hover:text-white font-semibold">Book cover AI art →</Link></li>
+            <li><Link href="/use-cases/print-on-demand-ai-art" className="hover:text-white font-semibold">Print-on-demand AI art →</Link></li>
+            <li><Link href="/use-cases/interior-design-ai-art" className="hover:text-white font-semibold">Interior design AI →</Link></li>
+            <li><Link href="/guides/flux-vs-sdxl" className="hover:text-white font-semibold">Flux vs SDXL guide →</Link></li>
+            <li><Link href="/guides/best-anime-ai-image-generator" className="hover:text-white font-semibold">Best anime AI generator →</Link></li>
+            <li><Link href="/guides/best-photorealistic-ai-image-generator" className="hover:text-white font-semibold">Best photoreal AI generator →</Link></li>
             <li><Link href="/guides" className="hover:text-white font-semibold">All guides →</Link></li>
             <li><Link href="/guides/free-ai-image-generator" className="hover:text-white font-semibold">Free AI generators →</Link></li>
             <li><Link href="/guides/best-ai-image-generator" className="hover:text-white font-semibold">Best AI generators (2026) →</Link></li>

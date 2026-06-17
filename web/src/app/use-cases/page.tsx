@@ -8,7 +8,7 @@ import { SeoJsonLd } from '@/components/SeoJsonLd';
 import { SeoTopicCluster } from '@/components/SeoTopicCluster';
 import { SeoLastUpdated } from '@/components/SeoLastUpdated';
 import { CONTENT_LAST_REVIEWED } from '@/lib/seo';
-import { USE_CASE_PAGES, USE_CASES_HUB_SEO, useCasesHubMetadata } from '@/lib/use-cases';
+import { USE_CASE_PAGES, USE_CASES_HUB_FAQ, USE_CASES_HUB_SEO, useCasesHubMetadata } from '@/lib/use-cases';
 
 export const metadata: Metadata = useCasesHubMetadata();
 
@@ -25,8 +25,8 @@ export default function UseCasesHubPage() {
           <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">
             AI art use cases
           </h1>
-          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            Purpose-built guides for anime illustrators, photorealism seekers, privacy-focused creators, and anyone tired of Discord-only workflows.
+          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed seo-speakable">
+            Purpose-built guides for anime illustrators, interior designers, book cover authors, social creators, photorealism seekers, and privacy-focused workflows — no Discord required.
           </p>
         </div>
         <ul className="grid gap-4 list-none m-0 p-0">
@@ -47,6 +47,17 @@ export default function UseCasesHubPage() {
             </li>
           ))}
         </ul>
+        <section className="mt-10 mb-6" aria-labelledby="uc-hub-faq-heading">
+          <h2 id="uc-hub-faq-heading" className="text-xl font-black mb-4 text-center">Frequently asked questions</h2>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 m-0">
+            {USE_CASES_HUB_FAQ.map((item) => (
+              <div key={item.question} className="p-4 rounded-xl border border-white/10 bg-white/[0.03]">
+                <dt className="font-bold text-sm text-zinc-100 mb-2">{item.question}</dt>
+                <dd className="text-xs text-zinc-400 leading-relaxed m-0 seo-faq-answer">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <div className="mt-10 text-center">
           <SeoTopicCluster className="mb-6" />
           <Link

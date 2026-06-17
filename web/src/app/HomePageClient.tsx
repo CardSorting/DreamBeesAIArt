@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ChevronDown, Clock, Cloud, Cpu, Download, ImagePlus, Lock, Monitor, Sparkles, Zap } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
+import { HOME_FAQ_ITEMS } from '@/lib/seo';
 
 const features = [
   { title: 'Easy to start', body: 'Write a simple idea, choose a style, and generate without learning complex settings.', icon: Sparkles },
@@ -13,12 +14,7 @@ const features = [
   { title: 'Private by default', body: 'Work locally first, then use cloud power only when you choose to.', icon: Lock },
 ];
 
-const faqs = [
-  { q: 'Is DreamBees beginner friendly?', a: 'Yes. DreamBees uses a simple flow: describe your idea, choose a style, generate, and save — without learning complex Stable Diffusion settings.' },
-  { q: 'Do I have to install the desktop app?', a: 'No. You can start in the web app, install the desktop app later, or use both with the same account.' },
-  { q: 'Can DreamBees use cloud GPU power?', a: 'Yes. Cloud generation is an optional boost. Work locally by default and use cloud only when you choose.' },
-  { q: 'What makes DreamBees different from Midjourney?', a: 'DreamBees offers a free desktop client, credit packs that never expire, local-first privacy, and subscription pause. Read our Midjourney alternative guide for the full breakdown.' },
-];
+const faqs = HOME_FAQ_ITEMS.map((item) => ({ q: item.question, a: item.answer }));
 
 const styles: Record<string, React.CSSProperties> = {
   page: {
@@ -486,7 +482,7 @@ export default function Home() {
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
             <div style={styles.eyebrow}><Sparkles size={16} /> Simple AI image creation</div>
             <h1 style={styles.h1}>Create AI images without the confusing setup.</h1>
-            <p style={styles.lead}>Start in the browser, install the focused desktop studio when you want it, and keep cloud power available from either workflow.</p>
+            <p className="seo-speakable" style={styles.lead}>Start in the browser, install the focused desktop studio when you want it, and keep cloud power available from either workflow.</p>
             <div className="landing-actions" style={styles.heroActions}>
               <Link href="/auth" style={styles.buttonPrimary}>Open Studio <ArrowRight size={20} /></Link>
               <Link href={DESKTOP_DOWNLOADS_URL} style={styles.buttonSecondary}>Desktop Download <Download size={20} /></Link>
@@ -503,7 +499,7 @@ export default function Home() {
 
         <section id="privacy" className="landing-section" style={{ ...styles.section, paddingTop: 0 }}><div className="landing-privacy" style={styles.privacy}><div><div style={styles.eyebrow}><Lock size={16} /> Privacy</div><h2 style={styles.h2}>Local-first, explained simply.</h2></div><div style={styles.rows}>{[['Your prompts and history are organized on your desktop.', Monitor], ['Use optional cloud power only when you choose it.', Cloud], ['Simple labels replace unnecessary technical jargon.', Sparkles]].map(([copy, Icon]) => { const I = Icon as any; return <div key={String(copy)} style={styles.row}><I size={20} color="#86efac" /> {String(copy)}</div>; })}</div></div></section>
 
-        <section id="faq" className="landing-section" style={{ ...styles.section, paddingTop: 0 }}><div style={styles.faq}><SectionHeader eyebrow="FAQ" title="Quick answers." center />{faqs.map((faq, i) => { const open = activeFaq === i; return <div key={faq.q} style={styles.faqItem}><button type="button" onClick={() => setActiveFaq(open ? null : i)} style={styles.faqButton}>{faq.q}<ChevronDown size={20} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 160ms' }} /></button><AnimatePresence initial={false}>{open && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}><p style={{ ...styles.cardText, padding: '0 20px 20px', margin: 0 }}>{faq.a}</p></motion.div>}</AnimatePresence></div>; })}</div></section>
+        <section id="faq" className="landing-section" style={{ ...styles.section, paddingTop: 0 }}><div style={styles.faq}><SectionHeader eyebrow="FAQ" title="Quick answers." center />{faqs.map((faq, i) => { const open = activeFaq === i; return <div key={faq.q} style={styles.faqItem}><button type="button" onClick={() => setActiveFaq(open ? null : i)} style={styles.faqButton}>{faq.q}<ChevronDown size={20} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 160ms' }} /></button><AnimatePresence initial={false}>{open && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}><p className="seo-faq-answer" style={{ ...styles.cardText, padding: '0 20px 20px', margin: 0 }}>{faq.a}</p></motion.div>}</AnimatePresence></div>; })}</div></section>
 
         <section id="download" className="landing-section" style={{ ...styles.section, paddingTop: 0 }}><div style={styles.cta}><h2 style={{ ...styles.h2, color: '#111' }}>Choose the web app, the desktop app, or both.</h2><p style={{ margin: '18px auto 0', maxWidth: 620, color: 'rgba(0,0,0,0.68)', fontSize: 18, lineHeight: 1.6, fontWeight: 750 }}>Use DreamBees in the browser when you want instant access, then install the native app for a focused local-first workspace.</p><div className="landing-actions" style={{ ...styles.heroActions, justifyContent: 'center', marginTop: 30 }}><Link href="/auth" style={{ ...styles.buttonPrimary, background: '#111', color: '#fff' }}>Open Studio <ArrowRight size={20} /></Link><Link href={DESKTOP_DOWNLOADS_URL} style={{ ...styles.buttonSecondary, border: '1px solid rgba(17,17,17,0.2)', color: '#111', background: 'rgba(255,255,255,0.55)' }}>View Desktop Download <Download size={20} /></Link></div><p style={{ margin: '12px auto 0', maxWidth: 620, color: 'rgba(0,0,0,0.56)', fontSize: 13, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>web app available now · macOS, Windows, & Linux installers available · shared account</p></div></section>
         <section className="landing-section" style={{ ...styles.section, paddingTop: 0, paddingBottom: 48 }}>
@@ -516,14 +512,27 @@ export default function Home() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
               <Link href="/guides/free-ai-image-generator" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Free AI generators</Link>
               <Link href="/guides/best-ai-image-generator" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Best AI generators 2026</Link>
+              <Link href="/guides/best-anime-ai-image-generator" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Best anime AI</Link>
+              <Link href="/guides/best-photorealistic-ai-image-generator" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Best photoreal AI</Link>
               <Link href="/guides/stable-diffusion-for-beginners" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Stable Diffusion beginners</Link>
+              <Link href="/guides/flux-vs-sdxl" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Flux vs SDXL</Link>
               <Link href="/alternatives/midjourney" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Midjourney</Link>
               <Link href="/alternatives/canva-ai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Canva AI</Link>
+              <Link href="/alternatives/playground-ai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Playground</Link>
+              <Link href="/alternatives/nightcafe" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs NightCafe</Link>
+              <Link href="/alternatives/starryai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs StarryAI</Link>
+              <Link href="/alternatives/getimg-ai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs GetImg</Link>
+              <Link href="/alternatives/novelai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs NovelAI</Link>
+              <Link href="/alternatives/fotor" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Fotor</Link>
+              <Link href="/alternatives/deepai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs DeepAI</Link>
               <Link href="/alternatives/bing-image-creator" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Bing</Link>
               <Link href="/alternatives/ideogram" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>vs Ideogram</Link>
               <Link href="/use-cases/ai-art-without-discord" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>AI art without Discord</Link>
               <Link href="/use-cases/social-media-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Social media AI</Link>
               <Link href="/use-cases/logo-branding-ai" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Logo &amp; branding AI</Link>
+              <Link href="/use-cases/book-cover-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Book cover AI</Link>
+              <Link href="/use-cases/print-on-demand-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Print-on-demand AI</Link>
+              <Link href="/use-cases/interior-design-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Interior design AI</Link>
               <Link href="/use-cases/flux-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Flux AI art</Link>
               <Link href="/use-cases/private-local-ai-art" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Private local AI art</Link>
               <Link href="/guides/ai-art-commercial-use" style={{ ...styles.buttonSecondary, fontSize: 13, padding: '10px 16px' }}>Commercial use</Link>

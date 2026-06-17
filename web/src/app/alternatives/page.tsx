@@ -7,7 +7,7 @@ import { SeoBreadcrumbs } from '@/components/SeoBreadcrumbs';
 import { SeoJsonLd } from '@/components/SeoJsonLd';
 import { SeoTopicCluster } from '@/components/SeoTopicCluster';
 import { SeoLastUpdated } from '@/components/SeoLastUpdated';
-import { ALTERNATIVE_PAGES, ALTERNATIVES_HUB_SEO, alternativesHubMetadata, ALTERNATIVE_LAST_UPDATED } from '@/lib/alternatives';
+import { ALTERNATIVE_PAGES, ALTERNATIVES_HUB_FAQ, ALTERNATIVES_HUB_SEO, alternativesHubMetadata, ALTERNATIVE_LAST_UPDATED } from '@/lib/alternatives';
 
 export const metadata: Metadata = alternativesHubMetadata();
 
@@ -24,8 +24,8 @@ export default function AlternativesHubPage() {
           <h1 className="text-3xl md:text-5xl font-black tracking-tight mb-3">
             AI art generator alternatives
           </h1>
-          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            Honest guides for creators comparing DreamBees to Midjourney, Leonardo AI, Adobe Firefly, and self-hosted Stable Diffusion.
+          <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed seo-speakable">
+            Honest comparison guides for DreamBees vs Midjourney, Leonardo AI, Adobe Firefly, Canva AI, Playground AI, NightCafe, StarryAI, GetImg.ai, NovelAI, Fotor, DeepAI, Bing Image Creator, and self-hosted Stable Diffusion.
           </p>
         </div>
         <ul className="grid gap-4 list-none m-0 p-0">
@@ -46,6 +46,17 @@ export default function AlternativesHubPage() {
             </li>
           ))}
         </ul>
+        <section className="mt-10 mb-6" aria-labelledby="alt-hub-faq-heading">
+          <h2 id="alt-hub-faq-heading" className="text-xl font-black mb-4 text-center">Frequently asked questions</h2>
+          <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 m-0">
+            {ALTERNATIVES_HUB_FAQ.map((item) => (
+              <div key={item.question} className="p-4 rounded-xl border border-white/10 bg-white/[0.03]">
+                <dt className="font-bold text-sm text-zinc-100 mb-2">{item.question}</dt>
+                <dd className="text-xs text-zinc-400 leading-relaxed m-0 seo-faq-answer">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
         <div className="mt-10 text-center">
           <SeoTopicCluster className="mb-6" />
           <Link
