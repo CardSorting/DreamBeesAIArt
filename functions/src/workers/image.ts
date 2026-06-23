@@ -145,6 +145,7 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
 
     const docRef = db.collection("generation_queue").doc(requestId);
     let debitedCost = 1;
+    let isAdminBypass = false;
 
     // --- DETERMINISTIC LOCK: Atomic State Transition ---
     try {
@@ -153,6 +154,7 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
             if (!doc.exists) { throw new Error("Job document missing"); }
             const data = doc.data() as any;
             debitedCost = data.cost || debitedCost;
+            isAdminBypass = Boolean(data.isAdminBypass);
 
             if (['processing', 'completed'].includes(data.status)) {
                 throw new Error(`IDEMPOTENCY_BLOCK: Status is ${data.status}`);
@@ -373,7 +375,7 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
     } catch (error: any) {
         forensic.fail(error);
 
-        if (userId && !userId.startsWith('anonymous')) {
+        if (userId && !userId.startsWith('anonymous') && !isAdminBypass && debitedCost > 0) {
             try {
                 // RECORD FAILURE FOR CIRCUIT BREAKER
                 await SubstrateHealth.recordFailure(modelId, error.message);

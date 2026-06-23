@@ -38,6 +38,13 @@
         }
       },
       {
+        "source": "/admin/generation/**",
+        "function": {
+          "functionId": "adminGeneration",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/sitemap.xml",
         "function": "web"
       },
