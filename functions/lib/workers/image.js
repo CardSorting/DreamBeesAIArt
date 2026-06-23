@@ -116,6 +116,7 @@ export const processImageTask = async (req) => {
     });
     const docRef = db.collection("generation_queue").doc(requestId);
     let debitedCost = 1;
+    let isAdminBypass = false;
     // --- DETERMINISTIC LOCK: Atomic State Transition ---
     try {
         await db.runTransaction(async (t) => {
@@ -125,6 +126,7 @@ export const processImageTask = async (req) => {
             }
             const data = doc.data();
             debitedCost = data.cost || debitedCost;
+            isAdminBypass = Boolean(data.isAdminBypass);
             if (['processing', 'completed'].includes(data.status)) {
                 throw new Error(`IDEMPOTENCY_BLOCK: Status is ${data.status}`);
             }
@@ -315,7 +317,7 @@ export const processImageTask = async (req) => {
     }
     catch (error) {
         forensic.fail(error);
-        if (userId && !userId.startsWith('anonymous')) {
+        if (userId && !userId.startsWith('anonymous') && !isAdminBypass && debitedCost > 0) {
             try {
                 // RECORD FAILURE FOR CIRCUIT BREAKER
                 await SubstrateHealth.recordFailure(modelId, error.message);
