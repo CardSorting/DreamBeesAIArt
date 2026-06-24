@@ -100,15 +100,15 @@ const MODELS = [
         previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png']
     },
     {
-        id: 'fwaun',
-        name: 'Fwaun',
-        description: 'Soft flat-color anime style with cute deformed proportions. Auto-applies style trigger tags.',
+        id: 'hassaku',
+        name: 'Hassaku',
+        description: 'Hassaku illustration style with clean lines and classical anime rendering.',
         type: 'Image',
         order: 19,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png']
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
+        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
+        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png']
     },
     {
         id: 'kiwimix',

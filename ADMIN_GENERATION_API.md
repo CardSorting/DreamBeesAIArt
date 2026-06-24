@@ -49,7 +49,7 @@ All backend model IDs are supported:
 | `nova-3d-cg-xl` | PREMIUM | 3D/CGI quality tags |
 | `z-image-turbo-a100` | FAST | 1–9 steps |
 | `anima` | STANDARD | Anima family (Modal) |
-| `fwaun` | STANDARD | Anima family |
+| `hassaku` | STANDARD | Anima family |
 | `kiwimix` | STANDARD | Anima family |
 | `nova-furry-xl` | STANDARD | SDXL |
 | `scyrax-pastel` | STANDARD | SDXL |

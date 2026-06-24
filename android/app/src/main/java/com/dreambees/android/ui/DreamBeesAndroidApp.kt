@@ -825,7 +825,7 @@ private fun StyleDetailBottomSheet(
             Spacer(Modifier.height(8.dp))
 
             val recommendation = when (model.id) {
-                "anima", "fwaun" -> "Great for Cute Anime"
+                "anima", "hassaku" -> "Great for Cute Anime"
                 "z-image-turbo-a100" -> "Fastest Generation"
                 "wai-illustrious" -> "Ultra High Definition"
                 "nova-3d-cg-xl" -> "Beautiful 3D Lighting"
@@ -1406,7 +1406,7 @@ private fun StylePickerBottomSheet(
         val matchesSearch = model.name.contains(searchQuery, ignoreCase = true) ||
                 model.description.contains(searchQuery, ignoreCase = true)
         val matchesCategory = when (category) {
-            "Anime" -> model.description.contains("anime", ignoreCase = true) || model.id in setOf("anima", "fwaun", "kiwimix")
+            "Anime" -> model.description.contains("anime", ignoreCase = true) || model.id in setOf("anima", "hassaku", "kiwimix")
             "Realistic" -> model.description.contains("photo", ignoreCase = true) || model.id in setOf("wai-illustrious")
             "3D" -> model.description.contains("3d", ignoreCase = true) || model.id in setOf("nova-3d-cg-xl")
             "Fast" -> model.id == "z-image-turbo-a100"
@@ -1940,7 +1940,7 @@ private fun StyleCard(model: DreamBeeModel, selected: Boolean, onClick: () -> Un
                         "z-image-turbo-a100" -> "Fastest ⚡"
                         "wai-illustrious" -> "Trending 🔥"
                         "nova-3d-cg-xl" -> "Popular 🌟"
-                        "fwaun" -> "Cozy 🌸"
+                        "hassaku" -> "Classic 🌸"
                         "kiwimix" -> "Vibrant 🎨"
                         "scyrax-pastel" -> "Dreamy ☁️"
                         "veretoon-v10" -> "Comic 🎭"

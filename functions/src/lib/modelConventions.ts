@@ -22,13 +22,13 @@ export const MODEL_IDS = {
     NOVA_3D: 'nova-3d-cg-xl',
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
     ANIMA: 'anima',
-    FWAUN: 'fwaun',
+    HASSAKU: 'hassaku',
     KIWIMIX: 'kiwimix'
 } as const;
 
 export const ANIMA_FAMILY_MODELS = [
     MODEL_IDS.ANIMA,
-    MODEL_IDS.FWAUN,
+    MODEL_IDS.HASSAKU,
     MODEL_IDS.KIWIMIX
 ] as const;
 
@@ -73,7 +73,7 @@ export const MODEL_GENERATION_PARAMS = {
         defaultCfg: 4.5,
         hiresFix: false
     },
-    [MODEL_IDS.FWAUN]: {
+    [MODEL_IDS.HASSAKU]: {
         defaultSteps: 30,
         defaultScheduler: 'FlowMatchEuler',
         defaultCfg: 4.5,
@@ -104,7 +104,7 @@ export const MODEL_CATEGORIES = {
         'crystal-cuteness',
         'veretoon-v10',
         'anima',
-        'fwaun',
+        'hassaku',
         'kiwimix'
     ]
 } as const;

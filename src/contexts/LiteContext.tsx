@@ -106,10 +106,10 @@ const BUILTIN_MODELS: AIModel[] = [
         isActive: true
     },
     {
-        id: 'fwaun',
-        name: 'Fwaun',
-        description: 'Soft flat-color anime style with cute deformed proportions. Auto-applies style trigger tags.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/fwaun.png',
+        id: 'hassaku',
+        name: 'Hassaku',
+        description: 'Hassaku illustration style with clean lines and classical anime rendering.',
+        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
         type: 'Image',
         order: 19,
         isActive: true

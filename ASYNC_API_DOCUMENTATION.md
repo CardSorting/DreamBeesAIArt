@@ -17,10 +17,10 @@ There is no authentication layer in the current FastAPI app. CORS is open for br
 | Model ID | Description |
 |----------|-------------|
 | `anima` | Anima Base v1.0 Diffusers (`circlestone-labs/Anima-Base-v1.0-Diffusers`) |
-| `fwaun` | Fwaun checkpoint loaded from `fwaunAnima_v11.safetensors` |
 | `kiwimix` | Kiwimix checkpoint loaded from `kiwimixAnima_v1.safetensors` |
+| `hassaku` | Hassaku checkpoint loaded from `hassakuAnima_v1Style.safetensors` |
 
-The service supports multiple models. `model` can be `"anima"`, `"fwaun"`, or `"kiwimix"`. If omitted, it defaults to `"anima"`.
+The service supports multiple models. `model` can be `"anima"`, `"kiwimix"`, or `"hassaku"`. If omitted, it defaults to `"anima"`.
 
 ---
 
@@ -28,8 +28,7 @@ The service supports multiple models. `model` can be `"anima"`, `"fwaun"`, or `"
 
 - Jobs are stored in Modal state and generated in the background by the `AnimaInference` worker.
 - Completed images are stored as `{job_id}.png` in the Modal volume and returned as raw PNG bytes.
-- **Dynamic Model Loading**: Switching model targets (e.g. from `anima` to `fwaun`) will trigger a dynamic weights reload in the worker, adding approximately 10-15 seconds of latency to the first request. Subsequent requests for the same model are processed instantly.
-- **fwaun Trigger Word**: If `model` is set to `"fwaun"`, the backend automatically appends the trigger word `, deformed, flat color, no lineart, cropped background, simple background,` to the positive prompt before generation.
+- **Dynamic Model Loading**: Switching model targets (e.g. from `anima` to `kiwimix`) will trigger a dynamic weights reload in the worker, adding approximately 10-15 seconds of latency to the first request. Subsequent requests for the same model are processed instantly.
 - Default render size is `1024x1024` unless `width` and `height` are both supplied.
 - `aspect_ratio`, `seed`, and `webhook_url` are accepted by the request schema for compatibility, but the current worker does not apply them.
 - `cfg`, `scheduler`, `pag_scale`, and `sag_scale` are accepted by the schema. The current Anima pipeline call uses `prompt`, `steps`, `width`, and `height`; scheduler/guidance values are retained for API compatibility.
@@ -170,7 +169,7 @@ Submits a background generation job and returns immediately.
 | Field | Type | Required | Default | Constraints / Notes |
 |-------|------|----------|---------|---------------------|
 | `prompt` | string | Yes | none | Must be non-empty. |
-| `model` | string | No | `anima` | Supported values: `anima`, `fwaun`, `kiwimix`. Controls which model checkpoint is loaded for inference. |
+| `model` | string | No | `anima` | Supported values: `anima`, `kiwimix`, `hassaku`. Controls which model checkpoint is loaded for inference. |
 | `negative_prompt` | string | No | `""` | Used by prompt preprocessing, though the current Anima pipeline does not pass a negative prompt directly. |
 | `steps` | integer | No | `30` | Minimum `1`, maximum `100`. |
 | `cfg` | number | No | `4.5` | Minimum `1.0`, maximum `20.0`; compatibility field. |
