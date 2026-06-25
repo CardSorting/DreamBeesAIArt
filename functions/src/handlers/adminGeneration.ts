@@ -7,16 +7,16 @@ import {
     buildAdminJobPollPath,
     normalizeAdminGenerationPath,
     resolveAdminGenerationOperation
-} from "../lib/generationPaths.js";
+} from "../generation/paths.js";
 import {
     ADMIN_SYSTEM_USER_ID,
     buildAdminRequestId,
     isActiveJobStatus
-} from "../lib/generationContract.js";
-import { buildQueuedGenerationDocument } from "../lib/generationQueueDocument.js";
-import { fetchGenerationQueueDoc, generationQueueDoc } from "../lib/generationQueueRepository.js";
-import { formatAdminGenerationJobStatus } from "../lib/generationJobView.js";
-import { enqueueResolvedGenerationTask } from "../lib/generationEnqueue.js";
+} from "../generation/contract.js";
+import { buildQueuedGenerationDocument } from "../generation/queue-document.js";
+import { fetchGenerationQueueDoc, generationQueueDoc } from "../generation/queue-repository.js";
+import { formatAdminGenerationJobStatus } from "../generation/job-view.js";
+import { enqueueResolvedGenerationTask } from "../generation/enqueue.js";
 import {
     sendAccepted,
     sendForbidden,
@@ -25,7 +25,7 @@ import {
     sendMethodNotAllowed,
     sendNotFound,
     sendRateLimited
-} from "../lib/generationHttp.js";
+} from "../generation/http.js";
 import {
     MODEL_IDS,
     MODEL_CATEGORIES,

@@ -17,9 +17,9 @@ import {
   buildRequestId,
   buildZapRequestId,
   isActiveJobStatus
-} from '../lib/generationContract.js';
-import { generationQueueDoc } from '../lib/generationQueueRepository.js';
-import { buildQueuedGenerationDocument } from '../lib/generationQueueDocument.js';
+} from '../generation/contract.js';
+import { generationQueueDoc } from '../generation/queue-repository.js';
+import { buildQueuedGenerationDocument } from '../generation/queue-document.js';
 
 export interface GenerationResult {
   requestId: string;

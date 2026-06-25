@@ -44,13 +44,6 @@ export const isValidRequestId = (id: string): boolean =>
     SAFE_REQUEST_ID_PATTERN.test(id) &&
     !id.includes("..");
 
-export const isAdminRequestId = (id: string): boolean =>
-    isValidRequestId(id) && id.startsWith(REQUEST_ID_PREFIX.ADMIN);
-
-export const isUserRequestId = (id: string): boolean =>
-    isValidRequestId(id) &&
-    (id.startsWith(REQUEST_ID_PREFIX.ZAP) || id.startsWith(REQUEST_ID_PREFIX.REQUEST));
-
 export const buildAdminRequestId = (idempotencyKey?: string | null): string => {
     if (idempotencyKey) {
         return `${REQUEST_ID_PREFIX.ADMIN}${sanitizeIdempotencyKey(idempotencyKey)}`;

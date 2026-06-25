@@ -4,7 +4,7 @@
  */
 
 import { db } from "../firebaseInit.js";
-import { GENERATION_QUEUE_COLLECTION, isValidRequestId } from "./generationContract.js";
+import { GENERATION_QUEUE_COLLECTION, isValidRequestId } from "./contract.js";
 
 export const generationQueueCollection = () =>
     db.collection(GENERATION_QUEUE_COLLECTION);

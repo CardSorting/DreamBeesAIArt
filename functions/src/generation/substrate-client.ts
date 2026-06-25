@@ -8,8 +8,8 @@
  * Used by the image worker; centralizes submit/poll logic and response parsing.
  */
 
-import { fetchWithTimeout } from "./utils.js";
-import { buildSubstratePollUrls, buildSubstrateSubmitUrl } from "./generationPaths.js";
+import { fetchWithTimeout } from "../lib/utils.js";
+import { buildSubstratePollUrls, buildSubstrateSubmitUrl } from "./paths.js";
 
 export type SubstratePollResult =
     | { kind: "pending" }

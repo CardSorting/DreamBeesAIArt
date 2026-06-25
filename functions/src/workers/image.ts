@@ -6,9 +6,9 @@ import { isValidModelId } from "../lib/modelConventions.js";
 import { ForensicLogger } from "../lib/forensics.js";
 import { SubstrateHealth } from "../lib/substrateHealth.js";
 import { DEFAULT_ASPECT_RATIO, Sanitizer } from "../domain/models/ImageGenerationRequest.js";
-import { executeSubstrateGeneration } from "../lib/substrateClient.js";
-import { buildSubstrateRequestBody } from "../lib/substrateRequestBuilder.js";
-import { generationQueueDoc } from "../lib/generationQueueRepository.js";
+import { executeSubstrateGeneration } from "../generation/substrate-client.js";
+import { buildSubstrateRequestBody } from "../generation/substrate-request-builder.js";
+import { generationQueueDoc } from "../generation/queue-repository.js";
 
 /**
  * Main worker for image generation tasks

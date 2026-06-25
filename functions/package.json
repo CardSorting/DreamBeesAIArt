@@ -40,8 +40,8 @@
     },
     "private": true,
     "imports": {
-        "#substrate/client": "./lib/lib/substrateClient.js",
-        "#generation/contract": "./lib/lib/generationContract.js",
-        "#generation/repository": "./lib/lib/generationQueueRepository.js"
+        "#substrate/client": "./lib/generation/substrate-client.js",
+        "#generation/contract": "./lib/generation/contract.js",
+        "#generation/repository": "./lib/generation/queue-repository.js"
     }
 }

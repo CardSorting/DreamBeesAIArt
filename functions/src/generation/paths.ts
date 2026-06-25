@@ -8,7 +8,7 @@
  * Prevents path collisions, ambiguous subpath matches, and internal path leakage.
  */
 
-import { isValidRequestId } from "./generationContract.js";
+import { isValidRequestId } from "./contract.js";
 
 // ==============================================================================
 // Substrate (Modal inference) API paths

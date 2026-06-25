@@ -1,9 +1,9 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { db, getFunctions } from "../firebaseInit.js";
 import { handleError } from "../lib/utils.js";
-import { assertValidRequestId } from "../lib/generationContract.js";
-import { formatGenerationJobStatus } from "../lib/generationJobView.js";
-import { fetchGenerationQueueDoc, generationQueueCollection, generationQueueDoc } from "../lib/generationQueueRepository.js";
+import { assertValidRequestId } from "../generation/contract.js";
+import { formatGenerationJobStatus } from "../generation/job-view.js";
+import { fetchGenerationQueueDoc, generationQueueCollection, generationQueueDoc } from "../generation/queue-repository.js";
 export const handleGetGenerationHistory = async (request) => {
     const uid = request.auth.uid;
     if (!uid) {

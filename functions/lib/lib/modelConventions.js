@@ -120,17 +120,4 @@ export function getModelEndpoint(modelId) {
     }
     return MODEL_ENDPOINTS[modelId] || SDXL_ENDPOINT;
 }
-// ==============================================================================
-// Export everything for easy importing
-// ==============================================================================
-export default {
-    MODEL_IDS,
-    MODEL_ENDPOINTS,
-    MODEL_GENERATION_PARAMS,
-    MODEL_CATEGORIES,
-    MODEL_COSTS,
-    isValidModelId,
-    getModelCost,
-    getModelEndpoint
-};
 //# sourceMappingURL=modelConventions.js.map

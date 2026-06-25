@@ -11,9 +11,9 @@ import { logger } from '../lib/utils.js';
 import { SubstrateHealth } from '../lib/substrateHealth.js';
 import { Wallet } from '../lib/wallet.js';
 import { FieldValue } from '../firebaseInit.js';
-import { buildRequestId, buildZapRequestId, isActiveJobStatus } from '../lib/generationContract.js';
-import { generationQueueDoc } from '../lib/generationQueueRepository.js';
-import { buildQueuedGenerationDocument } from '../lib/generationQueueDocument.js';
+import { buildRequestId, buildZapRequestId, isActiveJobStatus } from '../generation/contract.js';
+import { generationQueueDoc } from '../generation/queue-repository.js';
+import { buildQueuedGenerationDocument } from '../generation/queue-document.js';
 export class ImageGenerationOrchestrator {
     /**
      * Handle a generation request end-to-end

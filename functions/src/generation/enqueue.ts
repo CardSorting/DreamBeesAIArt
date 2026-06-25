@@ -3,9 +3,9 @@ import { DEFAULT_ASPECT_RATIO } from "../domain/models/ImageGenerationRequest.js
 import {
     IMAGE_TASK_TYPE,
     WORKER_QUEUE_PATH
-} from "./generationContract.js";
-import { generationQueueDoc } from "./generationQueueRepository.js";
-import { logger } from "./utils.js";
+} from "./contract.js";
+import { generationQueueDoc } from "./queue-repository.js";
+import { logger } from "../lib/utils.js";
 
 export type ImageGenerationTaskPayload = {
     taskType: typeof IMAGE_TASK_TYPE;

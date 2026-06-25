@@ -2,7 +2,7 @@
  * Stable job status projections for HTTP and callable APIs.
  */
 
-import { resolveTimestamp } from "./generationQueueRepository.js";
+import { resolveTimestamp } from "./queue-repository.js";
 
 export type GenerationJobStatusView = {
     id: string;

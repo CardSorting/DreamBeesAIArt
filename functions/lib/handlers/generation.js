@@ -1,7 +1,7 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { db } from "../firebaseInit.js";
 import { handleError, logger } from "../lib/utils.js";
-import { enqueueImageGenerationTaskWithRetry } from "../lib/generationEnqueue.js";
+import { enqueueImageGenerationTaskWithRetry } from "../generation/enqueue.js";
 // Core orchestration layer
 import { ImageGenerationOrchestrator } from "../core/ImageGenerationOrchestrator.js";
 /**

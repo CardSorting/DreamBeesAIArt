@@ -4,7 +4,7 @@
  */
 
 import { FieldValue } from "../firebaseInit.js";
-import { GENERATION_JOB_STATUS } from "./generationContract.js";
+import { GENERATION_JOB_STATUS } from "./contract.js";
 
 export type QueuedGenerationDocumentInput = {
     userId: string;

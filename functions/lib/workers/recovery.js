@@ -2,8 +2,8 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { db, FieldValue } from "../firebaseInit.js";
 import { logger, retryOperation } from "../lib/utils.js";
 import { Wallet } from "../lib/wallet.js";
-import { buildImageGenerationTaskPayload, enqueueImageGenerationTask } from "../lib/generationEnqueue.js";
-import { generationQueueCollection } from "../lib/generationQueueRepository.js";
+import { buildImageGenerationTaskPayload, enqueueImageGenerationTask } from "../generation/enqueue.js";
+import { generationQueueCollection } from "../generation/queue-repository.js";
 /**
  * Scheduled function to clean up stale jobs and RESUSCITATE stuck jobs.
  * Runs every 5 minutes for high-velocity health.

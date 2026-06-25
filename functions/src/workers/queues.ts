@@ -4,7 +4,7 @@ import { processImageTask } from "./image.js";
 import { processCleanupTasks } from "./cleanup.js";
 import { logger } from "../lib/utils.js";
 import { ForensicLogger } from "../lib/forensics.js";
-import { IMAGE_TASK_TYPE } from "../lib/generationContract.js";
+import { IMAGE_TASK_TYPE } from "../generation/contract.js";
 
 // --- SECURITY: Define allowed task types to prevent injection attacks ---
 const SAFE_TASK_TYPES = [

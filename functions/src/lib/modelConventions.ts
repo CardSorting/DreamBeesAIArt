@@ -4,8 +4,6 @@
  * Centralizes all model-related identifiers, endpoints, and parameters.
  */
 
-import { MODELS_DB } from './constants.js';
-
 // ==============================================================================
 // 1. Model ID Definitions (Domain Layer)
 // ==============================================================================
@@ -135,18 +133,3 @@ export function getModelEndpoint(modelId: string): string {
     }
     return MODEL_ENDPOINTS[modelId as keyof typeof MODEL_ENDPOINTS] || SDXL_ENDPOINT;
 }
-
-// ==============================================================================
-// Export everything for easy importing
-// ==============================================================================
-
-export default {
-    MODEL_IDS,
-    MODEL_ENDPOINTS,
-    MODEL_GENERATION_PARAMS,
-    MODEL_CATEGORIES,
-    MODEL_COSTS,
-    isValidModelId,
-    getModelCost,
-    getModelEndpoint
-};

@@ -1,5 +1,5 @@
 import { HttpsError } from "firebase-functions/v2/https";
-import { generationQueueCollection } from "../lib/generationQueueRepository.js";
+import { generationQueueCollection } from "../generation/queue-repository.js";
 import { db } from "../firebaseInit.js";
 import { logger } from "../lib/utils.js";
 import { hashKey } from "../lib/apiKey.js";

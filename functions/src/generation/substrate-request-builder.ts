@@ -3,7 +3,7 @@
  * Centralizes per-model inference conventions (steps, cfg, hires_fix, etc.).
  */
 
-import { isAnimaFamilyModel } from "./modelConventions.js";
+import { isAnimaFamilyModel } from "../lib/modelConventions.js";
 
 export type SubstrateRequestParams = {
     modelId: string;
