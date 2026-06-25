@@ -14,13 +14,19 @@ export class CostOrchestrator {
         const now = new Date();
         const todayStr = `${now.getUTCFullYear()}-${(now.getUTCMonth() + 1).toString().padStart(2, '0')}-${now.getUTCDate().toString().padStart(2, '0')}`;
         const userTier = userData?.tier || 'free';
-        // 1. Handle Anima model (free but not unlimited)
-        if (modelId === 'anima') {
-            const animaDate = userData?.animaDate;
-            const animaCount = userData?.animaCount || 0;
-            const currentTodayCount = (animaDate === todayStr) ? animaCount : 0;
+        // 1. Handle Flux 2 Klein 9B model (free but not unlimited, drips/refreshes every 5 hours)
+        if (modelId === 'flux-2-klein-9b') {
+            const lastRefreshedAt = userData?.fluxKleinLastRefreshedAt?.toMillis
+                ? userData.fluxKleinLastRefreshedAt.toMillis()
+                : (userData?.fluxKleinLastRefreshedAt || 0);
+            const now = Date.now();
+            const FIVE_HOURS = 5 * 60 * 60 * 1000;
+            let currentWindowCount = userData?.fluxKleinCount || 0;
+            if (now - lastRefreshedAt >= FIVE_HOURS) {
+                currentWindowCount = 0;
+            }
             let freeLimit = 5; // Default Free tier limit
-            let overageCost = MODEL_COSTS.STANDARD; // 0.25 zaps
+            let overageCost = MODEL_COSTS.FAST; // 0.5 zaps (Fast tier)
             if (userTier === 'architect') {
                 freeLimit = 50;
                 overageCost = 0.05;
@@ -33,7 +39,7 @@ export class CostOrchestrator {
             if (isApiKeyRequest) {
                 return overageCost;
             }
-            if (currentTodayCount < freeLimit) {
+            if (currentWindowCount < freeLimit) {
                 return 0;
             }
             return overageCost;

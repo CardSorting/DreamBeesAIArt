@@ -232,8 +232,9 @@ function EmptyState({ title, body, actionLabel, onAction }: { title: string; bod
 }
 
 const getBaseZapCost = (modelId: string): string => {
-    if (modelId === 'anima') return 'Free';
+    if (modelId === 'flux-2-klein-9b') return 'Free';
     if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) return '1.0 Zap';
+    if (modelId === 'anima') return '0.25 Zap';
     return '0.5 Zap';
 };
 
@@ -264,7 +265,7 @@ function ModelCard({
 
     return (
         <article
-            className={`style-card glass-immersive ${isSelected ? 'selected' : ''}`}
+            className={`style-card glass-immersive ${isSelected ? 'selected' : ''} ${model.id === 'flux-2-klein-9b' ? 'highlighted-free-offer' : ''}`}
             onClick={handleSelect}
             onKeyDown={handleKeyDown}
             onMouseEnter={() => import('./Generator')}
@@ -284,7 +285,7 @@ function ModelCard({
                     {isSelected ? (
                         <span className="badge selected-badge"><IconMagic size={10} fill="currentColor" /> Selected</span>
                     ) : (
-                        <span className={`badge cost-badge ${model.id === 'anima' ? 'free-badge' : ''}`}>
+                        <span className={`badge cost-badge ${model.id === 'flux-2-klein-9b' ? 'free-badge' : ''}`}>
                             <IconZap size={10} /> {getBaseZapCost(model.id)}
                         </span>
                     )}
@@ -296,6 +297,11 @@ function ModelCard({
                 <div>
                     <span className="style-eyebrow">{profile.plainTag}</span>
                     <h3>{model.name}</h3>
+                    {model.id === 'flux-2-klein-9b' && (
+                        <div className="free-refresh-notice">
+                            ⚡ Free 5-hour refill offer
+                        </div>
+                    )}
                 </div>
                 <p className="style-description">{model.description}</p>
                 <div className="style-best-for">

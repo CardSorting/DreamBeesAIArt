@@ -147,12 +147,21 @@ export class ImageGenerationOrchestrator {
               const nowDate = new Date();
               const todayStr = `${nowDate.getUTCFullYear()}-${(nowDate.getUTCMonth() + 1).toString().padStart(2, '0')}-${nowDate.getUTCDate().toString().padStart(2, '0')}`;
 
-              if (sanitizedRequest.modelId === 'anima') {
-                  if (userData.animaDate === todayStr) {
-                      updates.animaCount = FieldValue.increment(1);
+              if (sanitizedRequest.modelId === 'flux-2-klein-9b') {
+                  const lastRefreshedAt = userData.fluxKleinLastRefreshedAt?.toMillis
+                      ? userData.fluxKleinLastRefreshedAt.toMillis()
+                      : (userData.fluxKleinLastRefreshedAt || 0);
+                  const now = Date.now();
+                  const FIVE_HOURS = 5 * 60 * 60 * 1000;
+
+                  if (now - lastRefreshedAt >= FIVE_HOURS) {
+                      updates.fluxKleinCount = 1;
+                      updates.fluxKleinLastRefreshedAt = FieldValue.serverTimestamp();
                   } else {
-                      updates.animaCount = 1;
-                      updates.animaDate = todayStr;
+                      updates.fluxKleinCount = FieldValue.increment(1);
+                      if (!userData.fluxKleinLastRefreshedAt) {
+                          updates.fluxKleinLastRefreshedAt = FieldValue.serverTimestamp();
+                      }
                   }
               } else {
                   const isFastOrStandard = MODEL_CATEGORIES.FAST.includes(sanitizedRequest.modelId as any) || MODEL_CATEGORIES.STANDARD.includes(sanitizedRequest.modelId as any);
