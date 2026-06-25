@@ -13,8 +13,7 @@ import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { executeSubstrateGeneration } from "#substrate/client";
-// [REMOVED] import { LoadBalancer } from "../workers/image.js";
-// [REMOVED] const loadBalancer = new LoadBalancer();
+import { loadEnv, requireB2Credentials } from "./load-env.mjs";
 
 const ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
 const DEFAULT_MODEL_ID = 'rin-anime-blend';
@@ -22,34 +21,19 @@ const DEFAULT_MODEL_ID = 'rin-anime-blend';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// --- Load Environment ---
-const envPath = path.resolve(__dirname, "../.env");
-try {
-    const envFile = await fs.readFile(envPath, "utf-8");
-    envFile.split("\n").forEach(line => {
-        const [key, value] = line.split("=");
-        if (key && value && !key.startsWith("#")) {
-            process.env[key.trim()] = value.trim();
-        }
-    });
-} catch {
-    console.warn("Could not read .env file, assuming env vars are set.");
+const loadedEnv = await loadEnv();
+if (!loadedEnv) {
+    console.warn("No .env file found — using existing environment variables.");
 }
 
-// --- Configuration ---
-const B2_ENDPOINT = process.env.B2_ENDPOINT || process.env.VITE_B2_ENDPOINT;
-const B2_REGION = process.env.B2_REGION || process.env.VITE_B2_REGION;
-const B2_BUCKET = process.env.B2_BUCKET || process.env.VITE_B2_BUCKET;
-const B2_KEY_ID = process.env.B2_KEY_ID || process.env.VITE_B2_KEY_ID;
-const B2_APP_KEY = process.env.B2_APP_KEY || process.env.VITE_B2_APP_KEY;
-const B2_PUBLIC_URL = process.env.B2_PUBLIC_URL || process.env.VITE_B2_PUBLIC_URL;
-
-if (!B2_KEY_ID || !B2_APP_KEY) {
-    console.error("Missing B2 Credentials in .env");
-    process.exit(1);
-}
-
-// --- Init Firebase ---
+const {
+    B2_ENDPOINT,
+    B2_REGION,
+    B2_BUCKET,
+    B2_KEY_ID,
+    B2_APP_KEY,
+    B2_PUBLIC_URL
+} = requireB2Credentials();
 try {
     initializeApp({ projectId: "dreambees-alchemist" });
 } catch {
