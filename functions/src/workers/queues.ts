@@ -1,22 +1,17 @@
 
 import { onTaskDispatched } from "firebase-functions/v2/tasks";
-
+import { processImageTask } from "./image.js";
+import { processCleanupTasks } from "./cleanup.js";
+import { logger } from "../lib/utils.js";
+import { ForensicLogger } from "../lib/forensics.js";
+import { IMAGE_TASK_TYPE } from "../lib/generationContract.js";
 
 // --- SECURITY: Define allowed task types to prevent injection attacks ---
 const SAFE_TASK_TYPES = [
-    'image',
-    'cleanup-resource'
+    IMAGE_TASK_TYPE,
+    "cleanup-resource"
 ];
 // ----------------------------------------------------------------------
-
-import { processImageTask } from "./image.js";
-
-
-import { processCleanupTasks } from "./cleanup.js";
-
-import { logger } from "../lib/utils.js";
-import { ForensicLogger } from "../lib/forensics.js";
-
 
 /**
  * Shared Processor Logic
@@ -24,7 +19,7 @@ import { ForensicLogger } from "../lib/forensics.js";
 const processTask = async (req: { data: any }, workerName: string): Promise<any> => {
     const { taskType, ...data } = req.data;
     const startTime = Date.now();
-    const requestId = data.requestId || 'unknown';
+    const requestId = data.requestId || "unknown";
 
     const forensic = new ForensicLogger({
         requestId,
@@ -34,28 +29,26 @@ const processTask = async (req: { data: any }, workerName: string): Promise<any>
         startTime
     });
 
-    forensic.checkpoint('start');
+    forensic.checkpoint("start");
 
     try {
         let result: any;
-        
+
         // --- SECURITY: Validate task type to prevent injection attacks ---
         if (!SAFE_TASK_TYPES.includes(taskType)) {
             forensic.fail(new Error(`Unauthorized task type: ${taskType}`));
             throw new Error(`Unauthorized task type: ${taskType}`);
         }
         // ---------------------------------------------------------------
-        
+
         switch (taskType) {
-            case 'image':
+            case IMAGE_TASK_TYPE:
                 result = await processImageTask(req);
                 break;
 
-
-            case 'cleanup-resource':
+            case "cleanup-resource":
                 result = await processCleanupTasks(req);
                 break;
-
 
             default:
                 throw new Error(`Unknown task type: ${taskType}`);
@@ -109,5 +102,3 @@ export const backgroundWorker = onTaskDispatched(
     },
     (req) => processTask(req, "BackgroundWorker")
 );
-
-

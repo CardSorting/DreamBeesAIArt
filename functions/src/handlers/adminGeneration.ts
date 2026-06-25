@@ -1,17 +1,37 @@
-import { db, FieldValue, getFunctions } from "../firebaseInit.js";
+import { db, FieldValue } from "../firebaseInit.js";
 import { authorizeAdminRequest } from "../lib/adminGate.js";
 import { logger } from "../lib/utils.js";
 import { PromptPreprocessor } from "../core/PromptPreprocessor.js";
 import { SubstrateHealth } from "../lib/substrateHealth.js";
+import {
+    buildAdminJobPollPath,
+    normalizeAdminGenerationPath,
+    resolveAdminGenerationOperation
+} from "../lib/generationPaths.js";
+import {
+    ADMIN_SYSTEM_USER_ID,
+    buildAdminRequestId,
+    isActiveJobStatus
+} from "../lib/generationContract.js";
+import { buildQueuedGenerationDocument } from "../lib/generationQueueDocument.js";
+import { fetchGenerationQueueDoc, generationQueueDoc } from "../lib/generationQueueRepository.js";
+import { formatAdminGenerationJobStatus } from "../lib/generationJobView.js";
+import { enqueueResolvedGenerationTask } from "../lib/generationEnqueue.js";
+import {
+    sendAccepted,
+    sendForbidden,
+    sendInvalidJobId,
+    sendJson,
+    sendMethodNotAllowed,
+    sendNotFound,
+    sendRateLimited
+} from "../lib/generationHttp.js";
 import {
     MODEL_IDS,
     MODEL_CATEGORIES,
     MODEL_GENERATION_PARAMS,
     getModelCost
 } from "../lib/modelConventions.js";
-import { DEFAULT_ASPECT_RATIO } from "../domain/models/ImageGenerationRequest.js";
-
-export const ADMIN_SYSTEM_USER_ID = "_admin_generation";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
@@ -35,35 +55,21 @@ const consumeRateLimit = (principal: string, ip: string): { allowed: boolean; re
     return { allowed: true };
 };
 
-const normalizePath = (rawPath: string): string => {
-    const path = rawPath.split("?")[0] || "/";
-    return path
-        .replace(/^\/adminGeneration/i, "")
-        .replace(/^\/admin\/generation/i, "")
-        .replace(/\/+$/, "") || "/";
-};
-
-const json = (res: any, status: number, body: Record<string, unknown>) => {
-    res.status(status).json(body);
-};
-
 const requireAdmin = async (req: any, res: any): Promise<{ principal: string } | null> => {
     const auth = await authorizeAdminRequest(req, "ADMIN_GENERATION_KEY");
     if (!auth.authorized) {
         logger.warn("[AdminGeneration] Unauthorized access attempt", {
             principal: auth.principal,
             reason: auth.reason,
-            ip: req.ip,
-            path: req.path
+            ip: req.ip
         });
-        json(res, 403, { success: false, error: "forbidden" });
+        sendForbidden(res);
         return null;
     }
 
     const rateLimit = consumeRateLimit(auth.principal, req.ip || "unknown");
     if (!rateLimit.allowed) {
-        res.set("Retry-After", String(rateLimit.retryAfterSeconds || 60));
-        json(res, 429, { success: false, error: "rate_limited" });
+        sendRateLimited(res, rateLimit.retryAfterSeconds || 60);
         return null;
     }
 
@@ -93,30 +99,9 @@ const listModels = () => {
     return { success: true, models, count: models.length };
 };
 
-async function enqueueAdminGenerationTask(requestId: string, source: Record<string, unknown>): Promise<void> {
-    const taskData = {
-        taskType: "image",
-        requestId,
-        userId: ADMIN_SYSTEM_USER_ID,
-        prompt: source.prompt,
-        negative_prompt: source.negative_prompt || "",
-        modelId: source.modelId || "wai-illustrious",
-        steps: source.steps || 30,
-        cfg: source.cfg || 7.0,
-        aspectRatio: source.aspectRatio || DEFAULT_ASPECT_RATIO,
-        scheduler: source.scheduler || "DPM++ 2M Karras"
-    };
-
-    const LOCATION = "us-central1";
-    const queue = getFunctions().taskQueue(`locations/${LOCATION}/functions/urgentWorker`);
-    await queue.enqueue(taskData);
-}
-
 const handleGenerate = async (req: any, res: any, principal: string) => {
     const body = req.body || {};
-    const requestId = body.idempotencyKey
-        ? `admin_${body.idempotencyKey}`
-        : `admin_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    const requestId = buildAdminRequestId(body.idempotencyKey);
 
     const firebaseContext = {
         ...body,
@@ -132,12 +117,12 @@ const handleGenerate = async (req: any, res: any, principal: string) => {
         sanitizedRequest = processed;
     } catch (error) {
         const message = error instanceof Error ? error.message : "Invalid request";
-        return json(res, 400, { success: false, error: "invalid_request", message });
+        return sendJson(res, 400, { success: false, error: "invalid_request", message });
     }
 
     const isHealthy = await SubstrateHealth.isHealthy(sanitizedRequest.modelId);
     if (!isHealthy) {
-        return json(res, 503, {
+        return sendJson(res, 503, {
             success: false,
             error: "provider_degraded",
             message: `Provider for ${sanitizedRequest.modelId} is currently degraded.`
@@ -148,41 +133,37 @@ const handleGenerate = async (req: any, res: any, principal: string) => {
     let shouldEnqueue = true;
 
     await db.runTransaction(async (t) => {
-        const queueRef = db.collection("generation_queue").doc(requestId);
+        const queueRef = generationQueueDoc(requestId);
         const existing = await t.get(queueRef);
         if (existing.exists) {
             const status = (existing.data() as { status?: string })?.status;
-            if (status && ["queued", "processing", "completed"].includes(status)) {
+            if (isActiveJobStatus(status)) {
                 shouldEnqueue = false;
                 return;
             }
         }
 
-        t.set(queueRef, {
+        t.set(queueRef, buildQueuedGenerationDocument({
             userId: ADMIN_SYSTEM_USER_ID,
             prompt: sanitizedRequest.prompt,
-            negative_prompt: sanitizedRequest.negativePrompt,
+            negativePrompt: sanitizedRequest.negativePrompt,
             modelId: sanitizedRequest.modelId,
             aspectRatio: safeParams.aspectRatio,
             steps: safeParams.steps,
             cfg: safeParams.cfg,
             seed: sanitizedRequest.seed,
             scheduler: sanitizedRequest.scheduler,
-            status: "queued",
-            stage: "queued",
-            progress: 8,
             cost: 0,
             debited: false,
             isAdminBypass: true,
             isApiKeyRequest: false,
-            adminPrincipal: principal,
-            createdAt: FieldValue.serverTimestamp()
-        });
+            adminPrincipal: principal
+        }));
     });
 
     if (shouldEnqueue) {
         try {
-            await enqueueAdminGenerationTask(requestId, {
+            await enqueueResolvedGenerationTask(requestId, ADMIN_SYSTEM_USER_ID, {
                 prompt: sanitizedRequest.prompt,
                 negative_prompt: sanitizedRequest.negativePrompt,
                 modelId: sanitizedRequest.modelId,
@@ -191,17 +172,14 @@ const handleGenerate = async (req: any, res: any, principal: string) => {
                 aspectRatio: safeParams.aspectRatio,
                 scheduler: sanitizedRequest.scheduler
             });
-            await db.collection("generation_queue").doc(requestId).update({
-                enqueuedAt: FieldValue.serverTimestamp()
-            });
         } catch (enqueueError) {
             logger.error("[AdminGeneration] Enqueue failed", enqueueError);
-            await db.collection("generation_queue").doc(requestId).update({
+            await generationQueueDoc(requestId).update({
                 status: "failed",
                 error: "Failed to enqueue generation task",
                 failedAt: FieldValue.serverTimestamp()
             }).catch(() => { });
-            return json(res, 500, { success: false, error: "enqueue_failed", requestId });
+            return sendJson(res, 500, { success: false, error: "enqueue_failed", requestId });
         }
     }
 
@@ -211,48 +189,30 @@ const handleGenerate = async (req: any, res: any, principal: string) => {
         principal
     });
 
-    return json(res, 202, {
+    return sendAccepted(res, {
         success: true,
         requestId,
         modelId: sanitizedRequest.modelId,
         costZaps: 0,
         creditBypass: true,
         status: "queued",
-        pollUrl: `/jobs/${requestId}`
+        pollUrl: buildAdminJobPollPath(requestId)
     });
 };
 
-const handleJobStatus = async (req: any, res: any, jobId: string) => {
-    if (!jobId) {
-        return json(res, 400, { success: false, error: "missing_job_id" });
+const handleJobStatus = async (res: any, jobId: string) => {
+    const result = await fetchGenerationQueueDoc(jobId);
+    if (result.kind === "invalid_id") {
+        return sendInvalidJobId(res);
+    }
+    if (result.kind === "not_found") {
+        return sendNotFound(res);
+    }
+    if (!result.data.isAdminBypass) {
+        return sendForbidden(res);
     }
 
-    const doc = await db.collection("generation_queue").doc(jobId).get();
-    if (!doc.exists) {
-        return json(res, 404, { success: false, error: "not_found" });
-    }
-
-    const data = doc.data() as Record<string, any>;
-    if (!data.isAdminBypass) {
-        return json(res, 403, { success: false, error: "forbidden" });
-    }
-
-    return json(res, 200, {
-        success: true,
-        id: doc.id,
-        status: data.status,
-        stage: data.stage,
-        progress: data.progress,
-        modelId: data.modelId,
-        imageUrl: data.imageUrl || null,
-        thumbnailUrl: data.thumbnailUrl || null,
-        lqip: data.lqip || null,
-        error: data.error || null,
-        costZaps: 0,
-        creditBypass: true,
-        createdAt: data.createdAt?.toDate?.()?.toISOString?.() || data.createdAt,
-        completedAt: data.completedAt?.toDate?.()?.toISOString?.() || data.completedAt
-    });
+    return sendJson(res, 200, formatAdminGenerationJobStatus(result.id, result.data));
 };
 
 export const handleAdminGeneration = async (req: any, res: any) => {
@@ -265,23 +225,28 @@ export const handleAdminGeneration = async (req: any, res: any) => {
         return res.status(204).end();
     }
 
-    const path = normalizePath(req.path || "/");
+    const operation = resolveAdminGenerationOperation(
+        req.method || "GET",
+        normalizeAdminGenerationPath(req.path || "/")
+    );
+
     const auth = await requireAdmin(req, res);
     if (!auth) return;
 
-    if (req.method === "GET" && (path === "/" || path === "/models")) {
-        return json(res, 200, listModels());
+    switch (operation.kind) {
+        case "list_models":
+            return sendJson(res, 200, listModels());
+        case "get_job_status":
+            return handleJobStatus(res, operation.jobId);
+        case "submit_generate":
+            return handleGenerate(req, res, auth.principal);
+        case "invalid_job_id":
+            return sendInvalidJobId(res);
+        case "method_not_allowed":
+            return sendMethodNotAllowed(res, operation.allowed);
+        case "not_found":
+        default:
+            res.set("Allow", "GET, POST, OPTIONS");
+            return sendNotFound(res);
     }
-
-    const jobMatch = path.match(/^\/jobs\/([^/]+)$/);
-    if (req.method === "GET" && jobMatch) {
-        return handleJobStatus(req, res, decodeURIComponent(jobMatch[1]));
-    }
-
-    if (req.method === "POST" && (path === "/generate" || path === "/")) {
-        return handleGenerate(req, res, auth.principal);
-    }
-
-    res.set("Allow", "GET, POST, OPTIONS");
-    return json(res, 404, { success: false, error: "not_found", path });
 };

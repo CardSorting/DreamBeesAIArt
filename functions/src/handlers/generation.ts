@@ -1,8 +1,8 @@
 import { HttpsError } from "firebase-functions/v2/https";
-import { db, FieldValue, getFunctions } from "../firebaseInit.js";
+import { db } from "../firebaseInit.js";
 import { handleError, logger } from "../lib/utils.js";
 import { RequestWithAuth } from "../types/functions.js";
-import { DEFAULT_ASPECT_RATIO } from "../domain/models/ImageGenerationRequest.js";
+import { enqueueImageGenerationTaskWithRetry } from "../lib/generationEnqueue.js";
 // Core orchestration layer
 import { ImageGenerationOrchestrator, GenerationResult, GenerationError } from "../core/ImageGenerationOrchestrator.js";
 
@@ -74,7 +74,7 @@ export const handleCreateGenerationRequest = async (request: RequestWithAuth<any
     const requestId = generatedResult.requestId;
 
     if (generatedResult.shouldEnqueue !== false) {
-      enqueueGenerationTaskWithRetry(requestId, firebaseContext, finalUid).catch((enqueueErr) => {
+      enqueueImageGenerationTaskWithRetry(requestId, firebaseContext, finalUid).catch((enqueueErr) => {
         logger.error(`[Generation Handler] Enqueue failed for ${requestId}`, enqueueErr);
       });
     }
@@ -87,62 +87,3 @@ export const handleCreateGenerationRequest = async (request: RequestWithAuth<any
     throw handleError(error, { uid, modelId: data.modelId });
   }
 };
-
-const ENQUEUE_MAX_ATTEMPTS = 2;
-
-async function enqueueGenerationTaskWithRetry(
-  requestId: string,
-  ctx: any,
-  userId: string
-): Promise<void> {
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= ENQUEUE_MAX_ATTEMPTS; attempt++) {
-    try {
-      await enqueueGenerationTask(requestId, ctx, userId);
-      await db.collection('generation_queue').doc(requestId).update({
-        enqueuedAt: FieldValue.serverTimestamp(),
-        enqueueAttempts: attempt
-      }).catch(() => { });
-      return;
-    } catch (err) {
-      lastError = err;
-      logger.warn(`[Generation Handler] Enqueue attempt ${attempt} failed for ${requestId}`, err);
-    }
-  }
-  await db.collection('generation_queue').doc(requestId).update({
-    enqueueError: lastError instanceof Error ? lastError.message : 'Enqueue failed',
-    lastEnqueueAttempt: FieldValue.serverTimestamp()
-  }).catch(() => { });
-  throw lastError;
-}
-
-/**
- * Help: Enqueue generation task for worker (Infrastructure)
- */
-async function enqueueGenerationTask(
-  requestId: string,
-  ctx: any,
-  userId: string
-): Promise<void> {
-  const queueDoc = await db.collection('generation_queue').doc(requestId).get();
-  const queued = queueDoc.exists ? queueDoc.data() as any : {};
-  const source = { ...ctx, ...queued };
-  const { prompt, negative_prompt, modelId, steps, cfg, aspectRatio, scheduler } = source;
-
-  const taskData = {
-    taskType: 'image',
-    requestId,
-    userId,
-    prompt,
-    negative_prompt,
-    modelId: modelId || "wai-illustrious",
-    steps: steps || 30,
-    cfg: cfg || 7.0,
-    aspectRatio: aspectRatio || DEFAULT_ASPECT_RATIO,
-    scheduler: scheduler || 'DPM++ 2M Karras'
-  };
-
-  const LOCATION = "us-central1";
-  const queue = getFunctions().taskQueue(`locations/${LOCATION}/functions/urgentWorker`);
-  await queue.enqueue(taskData);
-}

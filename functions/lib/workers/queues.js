@@ -1,20 +1,21 @@
 import { onTaskDispatched } from "firebase-functions/v2/tasks";
-// --- SECURITY: Define allowed task types to prevent injection attacks ---
-const SAFE_TASK_TYPES = [
-    'image',
-    'cleanup-resource'
-];
-// ----------------------------------------------------------------------
 import { processImageTask } from "./image.js";
 import { processCleanupTasks } from "./cleanup.js";
 import { ForensicLogger } from "../lib/forensics.js";
+import { IMAGE_TASK_TYPE } from "../lib/generationContract.js";
+// --- SECURITY: Define allowed task types to prevent injection attacks ---
+const SAFE_TASK_TYPES = [
+    IMAGE_TASK_TYPE,
+    "cleanup-resource"
+];
+// ----------------------------------------------------------------------
 /**
  * Shared Processor Logic
  */
 const processTask = async (req, workerName) => {
     const { taskType, ...data } = req.data;
     const startTime = Date.now();
-    const requestId = data.requestId || 'unknown';
+    const requestId = data.requestId || "unknown";
     const forensic = new ForensicLogger({
         requestId,
         workerName,
@@ -22,7 +23,7 @@ const processTask = async (req, workerName) => {
         userId: data.userId,
         startTime
     });
-    forensic.checkpoint('start');
+    forensic.checkpoint("start");
     try {
         let result;
         // --- SECURITY: Validate task type to prevent injection attacks ---
@@ -32,10 +33,10 @@ const processTask = async (req, workerName) => {
         }
         // ---------------------------------------------------------------
         switch (taskType) {
-            case 'image':
+            case IMAGE_TASK_TYPE:
                 result = await processImageTask(req);
                 break;
-            case 'cleanup-resource':
+            case "cleanup-resource":
                 result = await processCleanupTasks(req);
                 break;
             default:

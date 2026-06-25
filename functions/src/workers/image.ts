@@ -1,123 +1,14 @@
 import { db, FieldValue } from "../firebaseInit.js";
 import { Wallet } from "../lib/wallet.js";
-import { getS3Client, fetchWithTimeout, logger, retryOperation } from "../lib/utils.js";
+import { getS3Client, logger, retryOperation } from "../lib/utils.js";
 import { B2_BUCKET, B2_PUBLIC_URL } from "../lib/constants.js";
-import { isValidModelId, isAnimaFamilyModel } from "../lib/modelConventions.js";
+import { isValidModelId } from "../lib/modelConventions.js";
 import { ForensicLogger } from "../lib/forensics.js";
 import { SubstrateHealth } from "../lib/substrateHealth.js";
 import { DEFAULT_ASPECT_RATIO, Sanitizer } from "../domain/models/ImageGenerationRequest.js";
-
-type ModelPollResult =
-    | { kind: 'pending' }
-    | { kind: 'empty' }
-    | { kind: 'image'; buffer: Buffer };
-
-function findImagePayload(value: unknown): string | null {
-    if (!value) return null;
-
-    if (typeof value === 'string') {
-        const trimmed = value.trim();
-        if (
-            trimmed.startsWith('http://') ||
-            trimmed.startsWith('https://') ||
-            trimmed.startsWith('data:image/') ||
-            /^[A-Za-z0-9+/=\r\n]+$/.test(trimmed)
-        ) {
-            return trimmed;
-        }
-        return null;
-    }
-
-    if (Array.isArray(value)) {
-        for (const item of value) {
-            const match = findImagePayload(item);
-            if (match) return match;
-        }
-        return null;
-    }
-
-    if (typeof value === 'object') {
-        const record = value as Record<string, unknown>;
-        const preferredKeys = [
-            'image',
-            'image_url',
-            'imageUrl',
-            'url',
-            'output',
-            'result',
-            'data',
-            'artifact',
-            'artifacts'
-        ];
-
-        for (const key of preferredKeys) {
-            const match = findImagePayload(record[key]);
-            if (match) return match;
-        }
-    }
-
-    return null;
-}
-
-async function imagePayloadToBuffer(payload: string): Promise<Buffer> {
-    if (payload.startsWith('http://') || payload.startsWith('https://')) {
-        const res = await fetchWithTimeout(payload, {
-            headers: { "User-Agent": "DreamBees/1.1" },
-            timeout: 60000
-        });
-        if (!res.ok) {
-            throw new Error(`Generated image download failed (${res.status})`);
-        }
-        return Buffer.from(await res.arrayBuffer());
-    }
-
-    const base64 = payload.startsWith('data:image/')
-        ? payload.slice(payload.indexOf(',') + 1)
-        : payload;
-    return Buffer.from(base64.replace(/\s/g, ''), 'base64');
-}
-
-async function parseModelPollResponse(res: Response): Promise<ModelPollResult> {
-    if (res.status === 202) return { kind: 'pending' };
-    if (res.status === 404) return { kind: 'empty' };
-
-    const contentType = res.headers.get('content-type') || '';
-    if (res.ok && contentType.includes('image/')) {
-        return { kind: 'image', buffer: Buffer.from(await res.arrayBuffer()) };
-    }
-
-    if (contentType.includes('application/json')) {
-        const payload = await res.json() as Record<string, unknown>;
-        const status = typeof payload.status === 'string' ? payload.status.toLowerCase() : '';
-        const error = payload.error || payload.message || payload.detail;
-
-        if (!res.ok || ['failed', 'error', 'cancelled', 'canceled'].includes(status)) {
-            throw new Error(`SDXL generation failed: ${String(error || `status ${res.status}`)}`);
-        }
-
-        const imagePayload = findImagePayload(payload);
-        if (imagePayload) {
-            return { kind: 'image', buffer: await imagePayloadToBuffer(imagePayload) };
-        }
-
-        if (['queued', 'running', 'generating', 'processing', 'pending', 'started'].includes(status)) {
-            return { kind: 'pending' };
-        }
-
-        if (['completed', 'complete', 'succeeded', 'success', 'done'].includes(status)) {
-            throw new Error("SDXL generation completed without an image payload");
-        }
-
-        return { kind: 'empty' };
-    }
-
-    if (!res.ok) {
-        const body = await res.text().catch(() => '');
-        throw new Error(`SDXL result request failed (${res.status})${body ? `: ${body.slice(0, 300)}` : ''}`);
-    }
-
-    return { kind: 'empty' };
-}
+import { executeSubstrateGeneration } from "../lib/substrateClient.js";
+import { buildSubstrateRequestBody } from "../lib/substrateRequestBuilder.js";
+import { generationQueueDoc } from "../lib/generationQueueRepository.js";
 
 /**
  * Main worker for image generation tasks
@@ -143,7 +34,7 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
         startTime: Date.now()
     });
 
-    const docRef = db.collection("generation_queue").doc(requestId);
+    const docRef = generationQueueDoc(requestId);
     let debitedCost = 1;
     let isAdminBypass = false;
 
@@ -195,113 +86,38 @@ export const processImageTask = async (req: { data: any }): Promise<void> => {
             imageBuffer = await (async () => {
                 logger.info(`[${requestId}] Running SDXL generation for model: ${modelId}`);
 
-                let finalSteps = steps || 30;
-                let finalCfg = cfg || 7;
-                let finalScheduler = scheduler || 'DPM++ 2M Karras';
-                let hires_fix = false;
-                let finalPrompt = prompt;
-
-                if (modelId === 'wai-illustrious') {
-                    hires_fix = true;
-                }
-                else if (modelId === 'z-image-turbo-a100') {
-                    finalSteps = Math.min(Math.max(steps || 8, 1), 9);
-                    finalCfg = cfg || 7;
-                    finalScheduler = scheduler || 'DPM++ 2M Karras';
-                    hires_fix = false;
-                }
-                else if (modelId === 'nova-3d-cg-xl') {
-                    hires_fix = true;
-                    const qualityTags = ", 3d render, cgi, masterwork, ultra detailed, cinematic lighting";
-                    if (!finalPrompt.toLowerCase().includes("3d render")) {
-                        finalPrompt = `${finalPrompt}${qualityTags}`;
-                    }
-                }
-                else if (isAnimaFamilyModel(modelId)) {
-                    finalSteps = steps || 30;
-                    finalCfg = cfg || 4.5;
-                    finalScheduler = scheduler || 'FlowMatchEuler';
-                    hires_fix = false;
-                }
-
-                const body = (() => {
-                    if (modelId === 'z-image-turbo-a100') {
-                        return {
-                            prompt: finalPrompt,
-                            negative_prompt,
-                            steps: finalSteps,
-                            aspect_ratio: safeAspectRatio,
-                            width: resolution.width,
-                            height: resolution.height
-                        };
-                    }
-                    return {
-                        prompt: finalPrompt,
-                        model: modelId || "wai-illustrious",
-                        negative_prompt,
-                        steps: finalSteps,
-                        cfg: finalCfg,
-                        width: resolution.width,
-                        height: resolution.height,
-                        scheduler: finalScheduler,
-                        hires_fix
-                    };
-                })();
+                const body = buildSubstrateRequestBody({
+                    modelId,
+                    prompt,
+                    negative_prompt,
+                    steps,
+                    cfg,
+                    scheduler,
+                    aspectRatio: safeAspectRatio,
+                    width: resolution.width,
+                    height: resolution.height
+                });
 
                 const { getModelEndpoint } = await import("../lib/modelConventions.js");
                 const endpoint = getModelEndpoint(modelId);
 
-                const submitResponse = await fetchWithTimeout(`${endpoint}/generate`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "User-Agent": "DreamBees/1.1"
-                    },
-                    body: JSON.stringify(body),
-                    timeout: 120000
-                });
-
-                if (!submitResponse.ok) { throw new Error(`SDXL Submission Failed (${submitResponse.status})`); }
-
-                const { job_id } = await submitResponse.json() as any;
                 let lastPersistedPollProgress = 20;
                 let lastPersistedPollAt = Date.now();
                 await docRef.update({ stage: "generating", progress: lastPersistedPollProgress }).catch(() => { });
 
-                for (let poll = 0; poll < 120; poll++) {
-                    const delayMs = poll === 0 ? 300 : Math.min(600 + poll * 280, 2800);
-                    await new Promise(r => setTimeout(r, delayMs));
-                    const pollProgress = Math.min(75, 20 + poll * 3);
-                    const now = Date.now();
-                    if (
-                        pollProgress >= lastPersistedPollProgress + 5 ||
-                        now - lastPersistedPollAt >= 8000
-                    ) {
-                        lastPersistedPollProgress = pollProgress;
-                        lastPersistedPollAt = now;
-                        docRef.update({ stage: "generating", progress: pollProgress }).catch(() => { });
-                    }
-
-                    const [resultRes, jobsRes] = await Promise.all([
-                        fetchWithTimeout(`${endpoint}/result/${job_id}`, { timeout: 12000 }).catch(() => null),
-                        fetchWithTimeout(`${endpoint}/jobs/${job_id}`, { timeout: 12000 }).catch(() => null)
-                    ]);
-
-                    let pending = false;
-                    for (const res of [resultRes, jobsRes]) {
-                        if (!res) continue;
-                        const parsed = await parseModelPollResponse(res);
-                        if (parsed.kind === 'pending') {
-                            pending = true;
-                            continue;
-                        }
-                        if (parsed.kind === 'image') {
-                            return parsed.buffer;
+                return executeSubstrateGeneration(endpoint, body, {
+                    onProgress: async ({ progress: pollProgress }) => {
+                        const now = Date.now();
+                        if (
+                            pollProgress >= lastPersistedPollProgress + 5 ||
+                            now - lastPersistedPollAt >= 8000
+                        ) {
+                            lastPersistedPollProgress = pollProgress;
+                            lastPersistedPollAt = now;
+                            await docRef.update({ stage: "generating", progress: pollProgress }).catch(() => { });
                         }
                     }
-                    if (pending) continue;
-                }
-                throw new Error("SDXL generation timed out");
+                });
             })();
 
 

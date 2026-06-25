@@ -1,8 +1,9 @@
 import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import path from 'path';
-import fs from 'fs/promises';
-import { fileURLToPath } from 'url';
+import path from "path";
+import fs from "fs/promises";
+import { fileURLToPath } from "url";
+import { GENERATION_QUEUE_COLLECTION } from "#generation/contract";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,7 +28,7 @@ const db = getFirestore();
 
 async function checkStatus() {
     const rid = 'test_wai_illustrious_1769490859562';
-    const doc = await db.collection('generation_queue').doc(rid).get();
+    const doc = await db.collection(GENERATION_QUEUE_COLLECTION).doc(rid).get();
 
     if (!doc.exists) {
         console.log(`Document ${rid} not found.`);

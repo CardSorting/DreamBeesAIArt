@@ -1,4 +1,5 @@
 import { HttpsError } from "firebase-functions/v2/https";
+import { generationQueueCollection } from "../lib/generationQueueRepository.js";
 import { db } from "../firebaseInit.js";
 import { logger } from "../lib/utils.js";
 import { hashKey } from "../lib/apiKey.js";
@@ -158,7 +159,7 @@ export const handleGetApiUsageStats = async (request) => {
     try {
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        const snapshot = await db.collection('generation_queue')
+        const snapshot = await generationQueueCollection()
             .where('userId', '==', uid)
             .where('isApiKeyRequest', '==', true)
             .where('createdAt', '>=', thirtyDaysAgo)

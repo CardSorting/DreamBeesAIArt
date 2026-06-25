@@ -1,7 +1,9 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { db, FieldValue, getFunctions } from "../firebaseInit.js";
+import { db, FieldValue } from "../firebaseInit.js";
 import { logger, retryOperation } from "../lib/utils.js";
 import { Wallet } from "../lib/wallet.js";
+import { buildImageGenerationTaskPayload, enqueueImageGenerationTask } from "../lib/generationEnqueue.js";
+import { generationQueueCollection } from "../lib/generationQueueRepository.js";
 /**
  * Scheduled function to clean up stale jobs and RESUSCITATE stuck jobs.
  * Runs every 5 minutes for high-velocity health.
@@ -11,12 +13,12 @@ export const staleJobCleanup = onSchedule("every 5 minutes", async (_event) => {
     const staleThreshold = new Date(Date.now() - 20 * 60 * 1000);
     const resuscitationThreshold = new Date(Date.now() - 90 * 1000);
     try {
-        const staleJobs = await db.collection("generation_queue")
+        const staleJobs = await generationQueueCollection()
             .where("status", "in", ["queued", "processing"])
             .where("createdAt", "<=", staleThreshold)
             .limit(50)
             .get();
-        const resuscitateJobs = await db.collection("generation_queue")
+        const resuscitateJobs = await generationQueueCollection()
             .where("status", "==", "queued")
             .where("createdAt", "<=", resuscitationThreshold)
             .where("createdAt", ">", staleThreshold)
@@ -69,7 +71,6 @@ export const staleJobCleanup = onSchedule("every 5 minutes", async (_event) => {
         }
         if (!resuscitateJobs.empty) {
             logger.info(`Resuscitating ${resuscitateJobs.docs.length} stuck queued jobs`);
-            const queue = getFunctions().taskQueue("locations/us-central1/functions/urgentWorker");
             for (const doc of resuscitateJobs.docs) {
                 const data = doc.data();
                 const requestId = doc.id;
@@ -77,19 +78,9 @@ export const staleJobCleanup = onSchedule("every 5 minutes", async (_event) => {
                     continue;
                 }
                 logger.info(`[RESUSCITATE] Re-enqueuing job ${requestId}`, { userId: data.userId });
-                await queue.enqueue({
-                    taskType: "image",
-                    requestId,
-                    userId: data.userId,
-                    prompt: data.prompt,
-                    negative_prompt: data.negative_prompt,
-                    modelId: data.modelId,
-                    steps: data.steps,
-                    cfg: data.cfg,
-                    aspectRatio: data.aspectRatio,
-                    scheduler: data.scheduler,
-                    resuscitated: true
-                }).catch(err => logger.error(`Resuscitation failed for ${requestId}`, err));
+                const payload = buildImageGenerationTaskPayload(requestId, data.userId, data);
+                payload.resuscitated = true;
+                await enqueueImageGenerationTask(payload).catch(err => logger.error(`Resuscitation failed for ${requestId}`, err));
                 await doc.ref.update({
                     enqueuedAt: FieldValue.serverTimestamp(),
                     resuscitationCount: FieldValue.increment(1),

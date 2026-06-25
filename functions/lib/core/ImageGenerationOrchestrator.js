@@ -11,6 +11,9 @@ import { logger } from '../lib/utils.js';
 import { SubstrateHealth } from '../lib/substrateHealth.js';
 import { Wallet } from '../lib/wallet.js';
 import { FieldValue } from '../firebaseInit.js';
+import { buildRequestId, buildZapRequestId, isActiveJobStatus } from '../lib/generationContract.js';
+import { generationQueueDoc } from '../lib/generationQueueRepository.js';
+import { buildQueuedGenerationDocument } from '../lib/generationQueueDocument.js';
 export class ImageGenerationOrchestrator {
     /**
      * Handle a generation request end-to-end
@@ -20,8 +23,8 @@ export class ImageGenerationOrchestrator {
         const startTime = Date.now();
         // 1. Identify Anchor (requestId or idempotencyKey)
         const requestId = request.idempotencyKey
-            ? `zap_${request.idempotencyKey}`
-            : (request.requestId || this.generateRequestId());
+            ? buildZapRequestId(request.idempotencyKey)
+            : (request.requestId || buildRequestId());
         const forensic = new ForensicLogger({
             requestId,
             workerName: 'Orchestrator',
@@ -61,11 +64,11 @@ export class ImageGenerationOrchestrator {
             // 6. ATOMIC SUBMISSION: Transactional Debit + Queue Document + Daily Usage updates
             let shouldEnqueue = true;
             await database.runTransaction(async (t) => {
-                const queueRef = database.collection('generation_queue').doc(requestId);
+                const queueRef = generationQueueDoc(requestId);
                 const existing = await t.get(queueRef);
                 if (existing.exists) {
                     const st = existing.data()?.status;
-                    if (['queued', 'processing', 'completed'].includes(st)) {
+                    if (isActiveJobStatus(st)) {
                         shouldEnqueue = false;
                         forensic.checkpoint('idempotent_hit');
                         return;
@@ -164,31 +167,21 @@ export class ImageGenerationOrchestrator {
      */
     static async queueRequestInTransaction(request, requestId, cost, t, database, isApiKeyRequest = false) {
         const safeParams = request.getSafeParameters();
-        const ref = database.collection('generation_queue').doc(requestId);
-        t.set(ref, {
+        const ref = generationQueueDoc(requestId);
+        t.set(ref, buildQueuedGenerationDocument({
             userId: request.requestorUid,
             prompt: request.prompt,
-            negative_prompt: request.negativePrompt,
+            negativePrompt: request.negativePrompt,
             modelId: request.modelId,
             aspectRatio: safeParams.aspectRatio,
             steps: safeParams.steps,
             cfg: safeParams.cfg,
             seed: request.seed,
             scheduler: request.scheduler,
-            status: 'queued',
-            stage: 'queued',
-            progress: 8,
             cost,
             debited: true,
-            isApiKeyRequest,
-            createdAt: FieldValue.serverTimestamp()
-        });
-    }
-    /**
-     * Generate unique request ID
-     */
-    static generateRequestId() {
-        return `req_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+            isApiKeyRequest
+        }));
     }
 }
 //# sourceMappingURL=ImageGenerationOrchestrator.js.map

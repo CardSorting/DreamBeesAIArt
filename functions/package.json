@@ -38,5 +38,10 @@
         "eslint": "^9.39.2",
         "typescript": "^5.0.0"
     },
-    "private": true
+    "private": true,
+    "imports": {
+        "#substrate/client": "./lib/lib/substrateClient.js",
+        "#generation/contract": "./lib/lib/generationContract.js",
+        "#generation/repository": "./lib/lib/generationQueueRepository.js"
+    }
 }

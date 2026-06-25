@@ -1,6 +1,9 @@
 import { HttpsError } from "firebase-functions/v2/https";
 import { db, getFunctions } from "../firebaseInit.js";
 import { handleError } from "../lib/utils.js";
+import { assertValidRequestId } from "../lib/generationContract.js";
+import { formatGenerationJobStatus } from "../lib/generationJobView.js";
+import { fetchGenerationQueueDoc, generationQueueCollection, generationQueueDoc } from "../lib/generationQueueRepository.js";
 export const handleGetGenerationHistory = async (request) => {
     const uid = request.auth.uid;
     if (!uid) {
@@ -8,12 +11,12 @@ export const handleGetGenerationHistory = async (request) => {
     }
     const { limit: l = 20, startAfterId, startAfterCreatedAt } = request.data;
     try {
-        let q = db.collection('generation_queue').where('userId', '==', uid).where('status', '==', 'completed').orderBy('createdAt', 'desc').limit(l);
+        let q = generationQueueCollection().where('userId', '==', uid).where('status', '==', 'completed').orderBy('createdAt', 'desc').limit(l);
         if (startAfterCreatedAt) {
             q = q.startAfter(new Date(startAfterCreatedAt));
         }
         else if (startAfterId) {
-            const doc = await db.collection('generation_queue').doc(startAfterId).get();
+            const doc = await generationQueueDoc(startAfterId).get();
             if (doc.exists) {
                 q = q.startAfter(doc);
             }
@@ -50,25 +53,19 @@ export const handleGetGenerationStatus = async (request) => {
         throw new HttpsError('invalid-argument', "Missing jobId");
     }
     try {
-        const doc = await db.collection('generation_queue').doc(jobId).get();
-        if (!doc.exists) {
+        assertValidRequestId(jobId);
+        const result = await fetchGenerationQueueDoc(jobId);
+        if (result.kind === "invalid_id") {
+            throw new HttpsError('invalid-argument', "Invalid jobId");
+        }
+        if (result.kind === "not_found") {
             throw new HttpsError('not-found', "Generation job not found");
         }
-        const data = doc.data();
+        const data = result.data;
         if (data.userId !== uid) {
             throw new HttpsError('permission-denied', "Unauthorized access to job status");
         }
-        return {
-            id: doc.id,
-            status: data.status,
-            stage: data.stage,
-            progress: data.progress,
-            imageUrl: data.imageUrl || null,
-            thumbnailUrl: data.thumbnailUrl || null,
-            error: data.error || null,
-            createdAt: data.createdAt?.toDate?.()?.toISOString() || data.createdAt,
-            completedAt: data.completedAt?.toDate?.()?.toISOString() || data.completedAt
-        };
+        return formatGenerationJobStatus(result.id, data);
     }
     catch (e) {
         if (e instanceof HttpsError)

@@ -11,6 +11,7 @@ import sharp from "sharp";
 import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
+import { executeSubstrateGeneration } from "#substrate/client";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,52 +82,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function generateWithSDXL(prompt) {
     console.log(`   [SDXL] Submitting: ${prompt.substring(0, 60)}...`);
-
-    const body = {
+    const buffer = await executeSubstrateGeneration(ENDPOINT, {
         prompt,
         model: MODEL_ID,
         steps: 30,
         width: 1024,
         height: 1024
-    };
-
-    const res = await fetch(`${ENDPOINT}/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+    }, {
+        pollIntervalMs: 4000,
+        onPending: () => process.stdout.write(".")
     });
-
-    if (!res.ok) throw new Error(`Modal Submission Failed: ${res.status}`);
-    const { job_id } = await res.json();
-
-    for (let poll = 0; poll < 120; poll++) {
-        await sleep(4000);
-        let resultRes = await fetch(`${ENDPOINT}/result/${job_id}`);
-        if (resultRes.status === 404) resultRes = await fetch(`${ENDPOINT}/jobs/${job_id}`);
-
-        if (resultRes.status === 202) {
-            process.stdout.write(".");
-            continue;
-        }
-
-        if (resultRes.ok) {
-            const ct = resultRes.headers.get("content-type") || "";
-            if (ct.includes("image/")) {
-                console.log("\n   [SDXL] ✓ Received Image Buffer");
-                return Buffer.from(await resultRes.arrayBuffer());
-            } else if (ct.includes("application/json")) {
-                const statusJson = await resultRes.json();
-                if (['generating', 'queued', 'processing'].includes(statusJson.status)) {
-                    process.stdout.write(".");
-                    continue;
-                }
-                if (statusJson.status === 'failed') {
-                    throw new Error(`Generation failed: ${statusJson.error || 'Unknown error'}`);
-                }
-            }
-        }
-    }
-    throw new Error("Generation timed out");
+    console.log("\n   [SDXL] ✓ Received Image Buffer");
+    return buffer;
 }
 
 async function processAndUpload(imageBuffer, prompt, title, index, aesthetic) {
