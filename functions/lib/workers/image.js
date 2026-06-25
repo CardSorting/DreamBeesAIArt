@@ -1,6 +1,6 @@
 import { db, FieldValue } from "../firebaseInit.js";
 import { Wallet } from "../lib/wallet.js";
-import { getS3Client, logger, retryOperation } from "../lib/utils.js";
+import { getS3Client, logger, retryOperation, fetchWithRetry } from "../lib/utils.js";
 import { B2_BUCKET, B2_PUBLIC_URL } from "../lib/constants.js";
 import { isValidModelId } from "../lib/modelConventions.js";
 import { ForensicLogger } from "../lib/forensics.js";
@@ -70,6 +70,39 @@ export const processImageTask = async (req) => {
             throw new Error(`Unsupported model ID: ${modelId}`);
         }
         imageBuffer = await (async () => {
+            if (modelId === 'flux-2-dev' || modelId === 'flux-2-klein-9b') {
+                logger.info(`[${requestId}] Running Cloudflare Workers AI generation for model: ${modelId}`);
+                const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+                const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+                if (!accountId || !apiToken) {
+                    throw new Error("Missing Cloudflare credentials");
+                }
+                const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/${modelId}`;
+                // Construct multipart form data
+                const form = new FormData();
+                form.append('prompt', prompt);
+                form.append('width', String(resolution.width));
+                form.append('height', String(resolution.height));
+                if (steps) {
+                    form.append('steps', String(steps));
+                }
+                // Request wrapper to serialize boundary
+                const formResponse = new Response(form);
+                const formContentType = formResponse.headers.get('content-type');
+                const formBuffer = Buffer.from(await formResponse.arrayBuffer());
+                await docRef.update({ stage: "generating", progress: 20 }).catch(() => { });
+                const response = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiToken}`,
+                        'Content-Type': formContentType
+                    },
+                    body: formBuffer,
+                    timeout: 120000
+                });
+                await docRef.update({ stage: "generating", progress: 60 }).catch(() => { });
+                return Buffer.from(await response.arrayBuffer());
+            }
             logger.info(`[${requestId}] Running SDXL generation for model: ${modelId}`);
             const body = buildSubstrateRequestBody({
                 modelId,

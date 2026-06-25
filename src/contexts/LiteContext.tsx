@@ -109,7 +109,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'hassaku',
         name: 'Hassaku',
         description: 'Hassaku illustration style with clean lines and classical anime rendering.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
+        image: '/models/hassaku.png',
         type: 'Image',
         order: 19,
         isActive: true
@@ -148,6 +148,24 @@ const BUILTIN_MODELS: AIModel[] = [
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         type: 'Generator',
         order: 23,
+        isActive: true
+    },
+    {
+        id: 'flux-2-dev',
+        name: 'Flux 2 Dev',
+        description: 'Highly realistic and detailed images with state-of-the-art prompt adherence and multi-reference support.',
+        image: '/models/flux-2-dev.png',
+        type: 'Generator',
+        order: 24,
+        isActive: true
+    },
+    {
+        id: 'flux-2-klein-9b',
+        name: 'Flux 2 Klein 9B',
+        description: 'Ultra-fast distilled image model unifies image generation and editing in a single model with state-of-the-art speed.',
+        image: '/models/flux-2-klein-9b.png',
+        type: 'Image',
+        order: 25,
         isActive: true
     }
 ];

@@ -106,9 +106,9 @@ const MODELS = [
         type: 'Image',
         order: 19,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/hassaku.png']
+        image: '/models/hassaku.png',
+        thumbnail: '/models/hassaku.png',
+        previewImages: ['/models/hassaku.png']
     },
     {
         id: 'kiwimix',
@@ -153,6 +153,28 @@ const MODELS = [
         image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
         previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png']
+    },
+    {
+        id: 'flux-2-dev',
+        name: 'Flux 2 Dev',
+        description: 'Highly realistic and detailed images with state-of-the-art prompt adherence and multi-reference support.',
+        type: 'Generator',
+        order: 24,
+        isActive: true,
+        image: '/models/flux-2-dev.png',
+        thumbnail: '/models/flux-2-dev.png',
+        previewImages: ['/models/flux-2-dev.png']
+    },
+    {
+        id: 'flux-2-klein-9b',
+        name: 'Flux 2 Klein 9B',
+        description: 'Ultra-fast distilled image model unifies image generation and editing in a single model with state-of-the-art speed.',
+        type: 'Image',
+        order: 25,
+        isActive: true,
+        image: '/models/flux-2-klein-9b.png',
+        thumbnail: '/models/flux-2-klein-9b.png',
+        previewImages: ['/models/flux-2-klein-9b.png']
     }
 ];
 

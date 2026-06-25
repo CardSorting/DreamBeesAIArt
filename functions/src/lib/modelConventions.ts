@@ -21,7 +21,9 @@ export const MODEL_IDS = {
     Z_IMAGE_TURBO: 'z-image-turbo-a100',
     ANIMA: 'anima',
     HASSAKU: 'hassaku',
-    KIWIMIX: 'kiwimix'
+    KIWIMIX: 'kiwimix',
+    FLUX_2_DEV: 'flux-2-dev',
+    FLUX_2_KLEIN: 'flux-2-klein-9b'
 } as const;
 
 export const ANIMA_FAMILY_MODELS = [
@@ -82,6 +84,12 @@ export const MODEL_GENERATION_PARAMS = {
         defaultScheduler: 'FlowMatchEuler',
         defaultCfg: 4.5,
         hiresFix: false
+    },
+    [MODEL_IDS.FLUX_2_DEV]: {
+        defaultSteps: 25
+    },
+    [MODEL_IDS.FLUX_2_KLEIN]: {
+        defaultSteps: 25
     }
 } as const;
 
@@ -91,8 +99,8 @@ export const MODEL_GENERATION_PARAMS = {
 
 export const MODEL_CATEGORIES = {
     ULTRA: [] as readonly string[],
-    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl'],
-    FAST: ['z-image-turbo-a100'],
+    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-dev'],
+    FAST: ['z-image-turbo-a100', 'flux-2-klein-9b'],
     STANDARD: [
         'nova-furry-xl',
         'scyrax-pastel',
@@ -130,6 +138,10 @@ export function getModelEndpoint(modelId: string): string {
     const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
     if (isAnimaFamilyModel(modelId)) {
         return MODEL_ENDPOINTS[MODEL_IDS.ANIMA];
+    }
+    if (modelId === MODEL_IDS.FLUX_2_DEV || modelId === MODEL_IDS.FLUX_2_KLEIN) {
+        const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || 'your_cloudflare_account_id';
+        return `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/${modelId}`;
     }
     return MODEL_ENDPOINTS[modelId as keyof typeof MODEL_ENDPOINTS] || SDXL_ENDPOINT;
 }
