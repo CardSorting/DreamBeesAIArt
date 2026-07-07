@@ -38,10 +38,13 @@ export const buildSubstrateRequestBody = (params: SubstrateRequestParams): Recor
 
     if (modelId === "wai-illustrious") {
         hires_fix = true;
-    } else if (modelId === "z-image-turbo-a100") {
+    } else if (modelId === "z-image-turbo-rtx6000") {
         finalSteps = Math.min(Math.max(steps || 8, 1), 9);
-        finalCfg = cfg || 7;
-        finalScheduler = scheduler || "DPM++ 2M Karras";
+        finalCfg = cfg || 0.0;
+        hires_fix = false;
+    } else if (modelId === "z-image-base-rtx6000") {
+        finalSteps = Math.min(Math.max(steps || 28, 1), 28);
+        finalCfg = cfg || 5.0;
         hires_fix = false;
     } else if (modelId === "nova-3d-cg-xl") {
         hires_fix = true;
@@ -56,7 +59,7 @@ export const buildSubstrateRequestBody = (params: SubstrateRequestParams): Recor
         hires_fix = false;
     }
 
-    if (modelId === "z-image-turbo-a100") {
+    if (modelId === "z-image-turbo-rtx6000" || modelId === "z-image-base-rtx6000") {
         return {
             prompt: finalPrompt,
             negative_prompt,

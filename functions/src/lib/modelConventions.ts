@@ -11,14 +11,14 @@
 export const MODEL_IDS = {
     NOVA_FURRY: 'nova-furry-xl',
     SCYRAX_PASTEL: 'scyrax-pastel',
-    ANI_DETOX: 'ani-detox',
     WAI_ILLUSTRIOUS: 'wai-illustrious',
     RIN_ANIME_BLEND: 'rin-anime-blend',
     RIN_ANIME_POPCUTE: 'rin-anime-popcute',
     CRYSTAL_CUTENESS: 'crystal-cuteness',
     VERETOON_V10: 'veretoon-v10',
     NOVA_3D: 'nova-3d-cg-xl',
-    Z_IMAGE_TURBO: 'z-image-turbo-a100',
+    ZIT_TURBO: 'z-image-turbo-rtx6000',
+    ZIT_BASE: 'z-image-base-rtx6000',
     ANIMA: 'anima',
     HASSAKU: 'hassaku',
     KIWIMIX: 'kiwimix',
@@ -43,7 +43,8 @@ export type ModelID = (typeof MODEL_IDS)[keyof typeof MODEL_IDS];
 // ==============================================================================
 
 export const MODEL_ENDPOINTS = {
-    [MODEL_IDS.Z_IMAGE_TURBO]: 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run',
+    [MODEL_IDS.ZIT_TURBO]: 'https://mariecoderinc--zit-rtx6000-stable-fastapi-app.modal.run',
+    [MODEL_IDS.ZIT_BASE]: 'https://mariecoderinc--zit-rtx6000-stable-base-fastapi-app.modal.run',
     [MODEL_IDS.ANIMA]: 'https://mariecoderinc--anima-inference-animainference-web.modal.run'
 } as const;
 
@@ -63,9 +64,18 @@ export const MODEL_GENERATION_PARAMS = {
         hiresFix: true,
         qualityTags: ", 3d render, cgi, masterwork, ultra detailed, cinematic lighting"
     },
-    [MODEL_IDS.Z_IMAGE_TURBO]: {
+
+    [MODEL_IDS.ZIT_TURBO]: {
         defaultSteps: 8,
-        maxSteps: 9
+        maxSteps: 9,
+        defaultCfg: 0.0,
+        hiresFix: false
+    },
+    [MODEL_IDS.ZIT_BASE]: {
+        defaultSteps: 28,
+        maxSteps: 28,
+        defaultCfg: 5.0,
+        hiresFix: false
     },
     [MODEL_IDS.ANIMA]: {
         defaultSteps: 30,
@@ -99,12 +109,11 @@ export const MODEL_GENERATION_PARAMS = {
 
 export const MODEL_CATEGORIES = {
     ULTRA: [] as readonly string[],
-    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-dev'],
-    FAST: ['z-image-turbo-a100', 'flux-2-klein-9b'],
+    PREMIUM: ['wai-illustrious', 'nova-3d-cg-xl', 'flux-2-dev', 'z-image-turbo-rtx6000', 'z-image-base-rtx6000'],
+    FAST: ['flux-2-klein-9b'],
     STANDARD: [
         'nova-furry-xl',
         'scyrax-pastel',
-        'ani-detox',
         'rin-anime-blend',
         'rin-anime-popcute',
         'crystal-cuteness',
@@ -135,7 +144,7 @@ export function getModelCost(modelId: string): number {
 // ==============================================================================
 
 export function getModelEndpoint(modelId: string): string {
-    const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
+    const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-rtx6000-omniinferencertx-dad1ae.modal.run';
     if (isAnimaFamilyModel(modelId)) {
         return MODEL_ENDPOINTS[MODEL_IDS.ANIMA];
     }

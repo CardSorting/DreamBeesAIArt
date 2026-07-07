@@ -16,7 +16,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { executeSubstrateGeneration } from "#substrate/client";
 
-const ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
+const ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-rtx6000-omniinferencertx-dad1ae.modal.run';
 const DEFAULT_MODEL_ID = 'rin-anime-blend';
 
 const __filename = fileURLToPath(import.meta.url);

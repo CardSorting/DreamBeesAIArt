@@ -37,7 +37,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'nova-furry-xl',
         name: 'Nova Furry XL',
         description: 'Optimized for furry art and anthropomorphic characters. Auto-tags quality prompts.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-furry-xl.png',
+        image: '/models/nova-furry-xl.png',
         type: 'SDXL',
         order: 3,
         isActive: true
@@ -46,25 +46,16 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'scyrax-pastel',
         name: 'Scyrax Pastel',
         description: 'Soft, pastel color palettes and dreamy atmospheres.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png',
+        image: '/models/scyrax-pastel.png',
         type: 'SDXL',
         order: 6,
-        isActive: true
-    },
-    {
-        id: 'ani-detox',
-        name: 'Ani Detox',
-        description: 'Clean, crisp anime style with high detail.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/ani-detox.png',
-        type: 'SDXL',
-        order: 7,
         isActive: true
     },
     {
         id: 'wai-illustrious',
         name: 'Wai Illustrious',
         description: 'High-quality illustrations with enforced quality tags and custom High-Res Fix workflow.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png',
+        image: '/models/wai-illustrious.png',
         type: 'SDXL',
         order: 12,
         isActive: true
@@ -73,7 +64,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'rin-anime-blend',
         name: 'Rin Anime Blend',
         description: 'A smooth blend of popular anime models for high-quality results.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-blend.png',
+        image: '/models/rin-anime-blend.png',
         type: 'SDXL',
         order: 14,
         isActive: true
@@ -82,16 +73,25 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'rin-anime-popcute',
         name: 'Rin Anime Popcute',
         description: 'Bright, vibrant, and cute anime style with popping colors.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-popcute.png',
+        image: '/models/rin-anime-popcute.png',
         type: 'SDXL',
         order: 15,
         isActive: true
     },
     {
-        id: 'z-image-turbo-a100',
-        name: 'Z-Image Turbo',
-        description: 'Ultra-fast image generation model optimized for quick iteration on A100 GPUs.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
+        id: 'z-image-turbo-rtx6000',
+        name: 'Z-Image Turbo RTX 6000',
+        description: 'Ultra-fast anime & general image generation powered by Z-Image-Turbo on RTX 6000.',
+        image: '/models/z-image-turbo-rtx6000.png',
+        type: 'Image',
+        order: 16,
+        isActive: true
+    },
+    {
+        id: 'z-image-base-rtx6000',
+        name: 'Z-Image Base RTX 6000',
+        description: 'High-quality image generation powered by Z-Image Base on RTX 6000.',
+        image: '/models/z-image-base-rtx6000.png',
         type: 'Image',
         order: 17,
         isActive: true
@@ -100,7 +100,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'anima',
         name: 'Anima',
         description: 'Anime illustration model powered by circlestone-labs/Anima Base v1.0.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png',
+        image: '/models/anima.png',
         type: 'Image',
         order: 18,
         isActive: true
@@ -118,7 +118,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'kiwimix',
         name: 'Kiwimix',
         description: 'Vibrant anime illustration blend with bright colors and cheerful aesthetics.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png',
+        image: '/models/kiwimix.png',
         type: 'Image',
         order: 20,
         isActive: true
@@ -127,7 +127,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'crystal-cuteness',
         name: 'Crystal Cuteness',
         description: 'Adorable and sparkling aesthetics for high-quality cute art.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png',
+        image: '/models/crystal-cuteness.png',
         type: 'SDXL',
         order: 21,
         isActive: true
@@ -136,7 +136,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'veretoon-v10',
         name: 'Veretoon V1.0',
         description: 'Vibrant toon-style illustrations with clean outlines.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png',
+        image: '/models/veretoon-v10.png',
         type: 'SDXL',
         order: 22,
         isActive: true
@@ -145,7 +145,7 @@ const BUILTIN_MODELS: AIModel[] = [
         id: 'nova-3d-cg-xl',
         name: 'Nova 3D CG XL',
         description: 'Premium SDXL model optimized for high-quality 3D and CGI art with extreme detail.',
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
+        image: '/models/nova-3d-cg-xl.png',
         type: 'Generator',
         order: 23,
         isActive: true
@@ -1169,19 +1169,14 @@ export function LiteProvider({ children }: { children: ReactNode }) {
         if (modelId === 'anima') return 0;
         const isPremiumUser = tier === 'pro' || tier === 'architect';
         
-        // 1. PREMIUM: wai-illustrious, nova-3d-cg-xl (always costs 1.0 zaps for all tiers)
-        if (['wai-illustrious', 'nova-3d-cg-xl'].includes(modelId)) {
+        // 1. PREMIUM: wai-illustrious, nova-3d-cg-xl, z-image-turbo-rtx6000, z-image-base-rtx6000 (always costs 1.0 zaps for all tiers)
+        if (['wai-illustrious', 'nova-3d-cg-xl', 'z-image-turbo-rtx6000', 'z-image-base-rtx6000'].includes(modelId)) {
             return 1.0;
         }
         
         // For FAST and STANDARD tiers: free/unlimited (0) for subscribers (isPremiumUser), standard cost for free users
         if (isPremiumUser) {
             return 0;
-        }
-        
-        // 3. FAST: z-image-turbo-a100 (costs 0.5 zaps)
-        if (modelId === 'z-image-turbo-a100') {
-            return 0.5;
         }
         
         // 4. STANDARD: others (costs 0.25 zaps)

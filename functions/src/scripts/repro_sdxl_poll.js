@@ -1,6 +1,6 @@
 import { executeSubstrateGeneration } from "#substrate/client";
 
-const ENDPOINT = "https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run";
+const ENDPOINT = "https://mariecoderinc--sdxl-multi-model-rtx6000-omniinferencertx-dad1ae.modal.run";
 
 async function run() {
     const body = {

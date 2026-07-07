@@ -1,19 +1,20 @@
-const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-a100-omniinferencea100-web.modal.run';
-const Z_IMAGE_ENDPOINT = 'https://mariecoderinc--zit-a100-stable-fastapi-app.modal.run';
+const SDXL_ENDPOINT = 'https://mariecoderinc--sdxl-multi-model-rtx6000-omniinferencertx-dad1ae.modal.run';
+const ZIT_TURBO_ENDPOINT = 'https://mariecoderinc--zit-rtx6000-stable-fastapi-app.modal.run';
+const ZIT_BASE_ENDPOINT = 'https://mariecoderinc--zit-rtx6000-stable-base-fastapi-app.modal.run';
 const ANIMA_ENDPOINT = 'https://mariecoderinc--anima-inference-animainference-web.modal.run';
 
 const models = process.argv.slice(2);
 const modelIds = models.length ? models : [
   'nova-furry-xl',
   'scyrax-pastel',
-  'ani-detox',
   'wai-illustrious',
   'rin-anime-blend',
   'rin-anime-popcute',
   'crystal-cuteness',
   'veretoon-v10',
   'nova-3d-cg-xl',
-  'z-image-turbo-a100',
+  'z-image-turbo-rtx6000',
+  'z-image-base-rtx6000',
   'anima',
   'hassaku',
   'kiwimix'
@@ -23,7 +24,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function endpointFor(modelId) {
   if (modelId === 'anima' || modelId === 'hassaku' || modelId === 'kiwimix') return ANIMA_ENDPOINT;
-  return modelId === 'z-image-turbo-a100' ? Z_IMAGE_ENDPOINT : SDXL_ENDPOINT;
+  if (modelId === 'z-image-turbo-rtx6000') return ZIT_TURBO_ENDPOINT;
+  if (modelId === 'z-image-base-rtx6000') return ZIT_BASE_ENDPOINT;
+  return SDXL_ENDPOINT;
 }
 
 function bodyFor(modelId) {
@@ -40,20 +43,24 @@ function bodyFor(modelId) {
     };
   }
 
-  const common = {
-    prompt: `backend contract test for ${modelId}, small golden bee icon on a clean studio table`,
-    negative_prompt: 'low quality, blurry, watermark',
-    steps: modelId === 'z-image-turbo-a100' ? 8 : 8,
-    width: 1024,
-    height: 1024
-  };
-
-  if (modelId === 'z-image-turbo-a100') {
+  if (modelId === 'z-image-turbo-rtx6000' || modelId === 'z-image-base-rtx6000') {
     return {
-      ...common,
+      prompt: `backend contract test for ${modelId}, small golden bee icon on a clean studio table`,
+      negative_prompt: 'low quality, blurry, watermark',
+      steps: modelId === 'z-image-turbo-rtx6000' ? 8 : 28,
+      width: 1024,
+      height: 1024,
       aspect_ratio: '1:1'
     };
   }
+
+  const common = {
+    prompt: `backend contract test for ${modelId}, small golden bee icon on a clean studio table`,
+    negative_prompt: 'low quality, blurry, watermark',
+    steps: 8,
+    width: 1024,
+    height: 1024
+  };
 
   return {
     ...common,

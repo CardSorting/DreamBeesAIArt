@@ -18,9 +18,9 @@ const MODELS = [
         type: 'SDXL',
         order: 3,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-furry-xl.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-furry-xl.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-furry-xl.png']
+        image: '/models/nova-furry-xl.png',
+        thumbnail: '/models/nova-furry-xl.png',
+        previewImages: ['/models/nova-furry-xl.png']
     },
     {
         id: 'scyrax-pastel',
@@ -29,21 +29,11 @@ const MODELS = [
         type: 'SDXL',
         order: 6,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/scyrax-pastel.png']
+        image: '/models/scyrax-pastel.png',
+        thumbnail: '/models/scyrax-pastel.png',
+        previewImages: ['/models/scyrax-pastel.png']
     },
-    {
-        id: 'ani-detox',
-        name: 'Ani Detox',
-        description: 'Clean, crisp anime style with high detail.',
-        type: 'SDXL',
-        order: 7,
-        isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/ani-detox.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/ani-detox.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/ani-detox.png']
-    },
+
     {
         id: 'wai-illustrious',
         name: 'Wai Illustrious',
@@ -51,9 +41,9 @@ const MODELS = [
         type: 'SDXL',
         order: 12,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/wai-illustrious.png']
+        image: '/models/wai-illustrious.png',
+        thumbnail: '/models/wai-illustrious.png',
+        previewImages: ['/models/wai-illustrious.png']
     },
     {
         id: 'rin-anime-blend',
@@ -62,9 +52,9 @@ const MODELS = [
         type: 'SDXL',
         order: 14,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-blend.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-blend.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-blend.png']
+        image: '/models/rin-anime-blend.png',
+        thumbnail: '/models/rin-anime-blend.png',
+        previewImages: ['/models/rin-anime-blend.png']
     },
     {
         id: 'rin-anime-popcute',
@@ -73,20 +63,31 @@ const MODELS = [
         type: 'SDXL',
         order: 15,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-popcute.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-popcute.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/rin-anime-popcute.png']
+        image: '/models/rin-anime-popcute.png',
+        thumbnail: '/models/rin-anime-popcute.png',
+        previewImages: ['/models/rin-anime-popcute.png']
     },
     {
-        id: 'z-image-turbo-a100',
-        name: 'Z-Image Turbo',
-        description: 'Ultra-fast image generation model optimized for quick iteration on A100 GPUs.',
+        id: 'z-image-turbo-rtx6000',
+        name: 'Z-Image Turbo RTX 6000',
+        description: 'Ultra-fast anime & general image generation powered by Z-Image-Turbo on RTX 6000.',
+        type: 'Image',
+        order: 16,
+        isActive: true,
+        image: '/models/z-image-turbo-rtx6000.png',
+        thumbnail: '/models/z-image-turbo-rtx6000.png',
+        previewImages: ['/models/z-image-turbo-rtx6000.png']
+    },
+    {
+        id: 'z-image-base-rtx6000',
+        name: 'Z-Image Base RTX 6000',
+        description: 'High-quality image generation powered by Z-Image Base on RTX 6000.',
         type: 'Image',
         order: 17,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/z-image-turbo-a100.png']
+        image: '/models/z-image-base-rtx6000.png',
+        thumbnail: '/models/z-image-base-rtx6000.png',
+        previewImages: ['/models/z-image-base-rtx6000.png']
     },
     {
         id: 'anima',
@@ -95,9 +96,9 @@ const MODELS = [
         type: 'Image',
         order: 18,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/anima.png']
+        image: '/models/anima.png',
+        thumbnail: '/models/anima.png',
+        previewImages: ['/models/anima.png']
     },
     {
         id: 'hassaku',
@@ -117,9 +118,9 @@ const MODELS = [
         type: 'Image',
         order: 20,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/kiwimix.png']
+        image: '/models/kiwimix.png',
+        thumbnail: '/models/kiwimix.png',
+        previewImages: ['/models/kiwimix.png']
     },
     {
         id: 'crystal-cuteness',
@@ -128,9 +129,9 @@ const MODELS = [
         type: 'SDXL',
         order: 21,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/crystal-cuteness.png']
+        image: '/models/crystal-cuteness.png',
+        thumbnail: '/models/crystal-cuteness.png',
+        previewImages: ['/models/crystal-cuteness.png']
     },
     {
         id: 'veretoon-v10',
@@ -139,9 +140,9 @@ const MODELS = [
         type: 'SDXL',
         order: 22,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/veretoon-v10.png']
+        image: '/models/veretoon-v10.png',
+        thumbnail: '/models/veretoon-v10.png',
+        previewImages: ['/models/veretoon-v10.png']
     },
     {
         id: 'nova-3d-cg-xl',
@@ -150,9 +151,9 @@ const MODELS = [
         type: 'Generator',
         order: 23,
         isActive: true,
-        image: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
-        thumbnail: 'https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png',
-        previewImages: ['https://cdn.dreambeesai.com/file/printeregg/assets/models/nova-3d-cg-xl.png']
+        image: '/models/nova-3d-cg-xl.png',
+        thumbnail: '/models/nova-3d-cg-xl.png',
+        previewImages: ['/models/nova-3d-cg-xl.png']
     },
     {
         id: 'flux-2-dev',

@@ -73,7 +73,7 @@ export class CostOrchestrator {
         return MODEL_COSTS.PREMIUM; // 1.0 zaps
     }
 
-    // 4. FAST (z-image-turbo-a100) and STANDARD tiers
+    // 4. FAST and STANDARD tiers
     if (isPremiumUser) {
         const fairUseLimit = userTier === 'architect' ? 300 : 100;
         const overageCost = userTier === 'architect' ? 0.05 : 0.1;

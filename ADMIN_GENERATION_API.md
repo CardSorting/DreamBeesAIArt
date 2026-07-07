@@ -53,7 +53,6 @@ All backend model IDs are supported:
 | `kiwimix` | STANDARD | Anima family |
 | `nova-furry-xl` | STANDARD | SDXL |
 | `scyrax-pastel` | STANDARD | SDXL |
-| `ani-detox` | STANDARD | SDXL |
 | `rin-anime-blend` | STANDARD | SDXL |
 | `rin-anime-popcute` | STANDARD | SDXL |
 | `crystal-cuteness` | STANDARD | SDXL |
